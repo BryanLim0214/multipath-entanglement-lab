@@ -1,13 +1,12 @@
 /**
- * Chapter 2, the claim (s2). The camera cranes up into the night sky, where the thread of time arcs
- * over the basin: one stop per click (years and facts cited in story/sources.md). Back down at the
- * hero's towns: one route against two routes that share no road. Then a hologram table rises and
- * the paper's turned-away share drops out of one hundred requests per side.
+ * Chapter 2, the claim (s2). The camera cranes up into the dusk sky, where the thread of time arcs
+ * over the basin, and glides along it without a click: each milestone lights up with its museum
+ * object and a short label (years and facts cited in story/sources.md). Then a hologram table
+ * rises and the paper's turned-away share drops out of one hundred requests per side.
  */
 import { makeBag, N, pinNumber } from '../scenes/common.js';
 import { escapeHtml, fillHtml } from '../text.js';
-import { show, W, THREE, makeBeads, PALETTE, TABLE, SHOTS, heroRoutes } from './world2.js';
-import { townTags } from './c1_world.js';
+import { show, W, THREE, makeBeads, PALETTE, TABLE, SHOTS } from './world2.js';
 
 let bag = null;
 
@@ -99,6 +98,52 @@ function tokens(cx, hex) {
   return { beads, pos };
 }
 
+/**
+ * Glide along the sky thread through a list of stops in one continuous move (no clicks): each stop
+ * lights up as the camera arrives, its museum object appears in focus, and a label gives the year
+ * and one plain line. Passed stops keep just their year, so a trail of years stays on screen.
+ * @param {object} ctx Talk context.
+ * @param {object} b Scene bag.
+ * @param {string[]} ids Stop ids.
+ * @param {boolean} instant Jump to the end state.
+ * @returns {Promise<void>} Resolves when the sweep ends.
+ */
+export async function threadSweep(ctx, b, ids, instant) {
+  const { sky } = W(ctx);
+  const list = ids.map((id) => sky.milestones.findIndex((m) => m.item.id === id));
+  const d = instant ? 0 : 1;
+  const current = b.token();
+  sky.milestones.forEach((m, i) => { if (i < list[0]) setStop(b, m, 0.5, 0); else setStop(b, m, 0, 0); });
+  const lastU = sky.milestones[list[list.length - 1]].u;
+  sky.strands.forEach((s) => b.to(s.u.progress, { value: Math.min(1, Math.max(s.u.progress.value, lastU + 0.02)), duration: (instant ? 0 : 3 + list.length * 3.4), ease: 'none' }));
+  const labels = [];
+  const props = W(ctx).props;
+  for (let k = 0; k < list.length; k++) {
+    const i = list[k];
+    const m = sky.milestones[i];
+    const pose = sky.pose(m.u, { side: 8.5 + (k % 2) * 2, height: 3.0 + (k % 2) * 0.8, back: 5.5, ahead: -1.6, lookUp: 2.9 });
+    const last = k === list.length - 1;
+    if (!instant) {
+      ctx.audio.sfx('flight', null, { dur: 2.6 });
+      await ctx.rails.fly(pose.pos, pose.look, { duration: k === 0 ? 3.2 : 2.6, lift: 0.8, drift: 0.12 });
+      if (!current()) return;
+    } else if (last) {
+      ctx.rails.cut(pose.pos, pose.look);
+    }
+    if (k > 0) setStop(b, sky.milestones[list[k - 1]], 0.5, d);
+    setStop(b, m, 1, d);
+    const side = new THREE.Vector3().crossVectors(m.tan, new THREE.Vector3(0, 1, 0)).normalize();
+    const objPos = m.stemTop.clone().addScaledVector(side, -0.3).add(new THREE.Vector3(0, 0.95, 0));
+    if (props && (last || !instant)) props.showObject(m.item.id, objPos);
+    ctx.look.set({ dof: true, focus: new THREE.Vector3(...pose.pos).distanceTo(objPos), bokeh: 0.7 }, { instant });
+    if (k > 0) labels[k - 1].set(`<span class="yr">${sky.milestones[list[k - 1]].item.year}</span>`);
+    const html = `<span class="yr">${m.item.year}</span><span class="kl">${fillHtml(m.item.kid || '', ctx.story.num)}</span>`;
+    labels.push(b.label(objPos.clone().addScaledVector(m.tan, 1.9).add(new THREE.Vector3(0, -0.5, 0)), html, { cls: 'mlabel', anchor: 'left', priority: 3 }));
+    if (!instant) ctx.audio.sfx('milestone', m.pos, { deg: i, oct: 4 });
+    if (!last && !(await b.wait(1.5 * d))) return;
+  }
+}
+
 export default {
   async mount(ctx, { fromStep }) {
     bag = makeBag(ctx);
@@ -107,7 +152,7 @@ export default {
     grid.reset(); grid.build(true);
     W(ctx).hero.raise(0);
     sky.group.visible = true;
-    if (fromStep >= 2) table.setVisible(true);
+    if (fromStep >= 1) table.setVisible(true);
   },
 
   async play(ctx, step, { instant }) {
@@ -116,32 +161,13 @@ export default {
     const ids = ctx.script.scenes.find((s) => s.id === 's2').steps[0].milestones;
     grid.reset();
     if (step === 0) {
-      ctx.look.set({ dof: true, focus: 15, bokeh: 1.4 }, { instant });
-      await threadStops(ctx, bag, ids, instant);
+      await threadSweep(ctx, bag, ids, instant);
       return;
     }
     ctx.hud.panel('');
     if (W(ctx).props) W(ctx).props.showObject(null);
     hero.raise(0);
-    if (step === 1) {
-      townTags(ctx, bag);
-      const shot = SHOTS.heroTowns(ctx);
-      ctx.rails.fly(shot.pos, shot.look, { duration: 4 * d, lift: 6 });
-      const r = heroRoutes(ctx);
-      if (!(await bag.wait(3 * d))) return;
-      const one = grid.arc(r.bestOne, PALETTE.sp, { lift: 1.0, duration: 1.4 * d + 0.01, instant, glow: 1.3 });
-      ctx.audio.sfx('served', grid.worldPos(r.bestOne[1]), { voice: 'sp', deg: 0 });
-      bag.label(grid.worldPos(r.bestOne[1]).add(new THREE.Vector3(0, 4.4, 0)), 'one route', { cls: 'tag3d sp big' });
-      if (!(await bag.wait(2.4 * d))) return;
-      one.fade(0.6 * d + 0.01);
-      r.split.forEach((nodes, j) => {
-        grid.arc(nodes, PALETTE.mp, { lift: 1.0 + j * 0.25, duration: 1.4 * d + 0.01, instant });
-        ctx.audio.sfx('served', grid.worldPos(nodes[1]), { voice: 'mp', deg: 2 + j * 2, delay: j * 0.25 });
-      });
-      bag.label(grid.worldPos(r.split[0][1]).add(new THREE.Vector3(0, 4.4, 0)), 'split: no shared road', { cls: 'tag3d mp big' });
-      return;
-    }
-    // Step 2: the claim, as one hundred requests per side on the hologram table.
+    // Step 1: the claim, as one hundred requests per side on the hologram table.
     table.group.visible = true;
     if (instant) table.setVisible(true); else table.rise(ctx.gsap, 1.8);
     if (!instant) ctx.audio.sfx('flight', null, { dur: 3.4 });

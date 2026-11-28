@@ -24,14 +24,15 @@ function roadShot(grid) {
 }
 
 /**
- * The prediction card for the side panel: the guess was committed before the first result.
+ * The prediction card for the side panel: the guess was saved (git) before the first result.
  * @param {object} num Story numbers. @returns {string} HTML.
  */
 function predictionCard(num) {
-  return `<div class="readout predict-card"><p class="label ext">the prediction, written first</p>
-    <p class="when"><span>guess committed</span><b>${num.predictionWhen}</b><code>${num.predictionHash}</code></p>
-    <p class="when"><span>first result</span><b>${num.firstResultWhen}</b><code>${num.firstResultHash}</code></p>
-    <p class="caption">Break the rule only on a request's last chance: at least ${num.extThreshold} fewer turned away.</p></div>`;
+  const day = (w) => String(w).split(' ').slice(0, 2).join(' ');
+  return `<div class="readout predict-card"><p class="label ext">our guess, written down first</p>
+    <p class="when"><span>guess saved</span><b>${day(num.predictionWhen)}</b></p>
+    <p class="when"><span>first result</span><b>${day(num.firstResultWhen)}</b></p>
+    <p class="caption">Break the rule only on a request's last chance.</p></div>`;
 }
 
 /**

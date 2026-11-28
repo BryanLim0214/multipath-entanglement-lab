@@ -1,5 +1,5 @@
 """Checks for the live talk in presentation/: its numbers come from data, both scripts are complete
-and fit 15 minutes, every milestone has a source, the hero request is real, the checklist snapshot
+and fit the run time (10 minutes for v2), every milestone has a source, the hero request is real, the checklist snapshot
 is current, every 3D asset is credited, and the vendored files are unchanged.
 
 v2 ("One request's night", story/script_v2.json, js/scenes2/) is the default talk; v1
@@ -17,10 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 PRES = ROOT / "presentation"
 PLACEHOLDER = re.compile(r"\{\{(?:pct:)?([A-Za-z0-9]+)\}\}")
 
-# name: (script, scene registry, scene count, scene whose kid lines may type years)
+# name: (script, scene registry, scene count, scene whose kid lines may type years, run time in s)
 SCRIPTS = {
-    "v1": ("story/script.json", "js/scenes/index.js", 13, "s1"),
-    "v2": ("story/script_v2.json", "js/scenes2/index.js", 11, "s2"),
+    "v1": ("story/script.json", "js/scenes/index.js", 13, "s1", 900),
+    "v2": ("story/script_v2.json", "js/scenes2/index.js", 11, "s2", 600),
 }
 
 
@@ -66,11 +66,12 @@ def test_percent_placeholders_are_fractions(name):
 
 
 @pytest.mark.parametrize("name", SCRIPTS)
-def test_scene_count_and_fifteen_minutes(name):
-    path, _, count, _ = SCRIPTS[name]
+def test_scene_count_and_run_time(name):
+    """v1 is the 15-minute cut; v2, the live talk, runs 10 minutes."""
+    path, _, count, _, seconds = SCRIPTS[name]
     script = load(path)
     assert [s["id"] for s in script["scenes"]] == [f"s{i}" for i in range(count)]
-    assert sum(s["budget_s"] for s in script["scenes"]) == 900
+    assert sum(s["budget_s"] for s in script["scenes"]) == seconds
 
 
 @pytest.mark.parametrize("name", SCRIPTS)
@@ -83,7 +84,7 @@ def test_every_step_has_three_levels_a_cue_and_notes(name):
 
 @pytest.mark.parametrize("name", SCRIPTS)
 def test_kid_lines_have_no_typed_numbers(name):
-    path, _, _, years_scene = SCRIPTS[name]
+    path, _, _, years_scene, _ = SCRIPTS[name]
     for scene, step in all_steps(load(path)):
         if scene["id"] == years_scene:
             continue  # years, each backed by story/sources.md
@@ -93,7 +94,7 @@ def test_kid_lines_have_no_typed_numbers(name):
 
 @pytest.mark.parametrize("name", SCRIPTS)
 def test_every_scene_has_a_module(name):
-    path, registry, _, _ = SCRIPTS[name]
+    path, registry, _, _, _ = SCRIPTS[name]
     index = (PRES / registry).read_text(encoding="utf-8")
     exported = re.search(r"export const SCENES = \{([^}]*)\}", index).group(1)
     for scene in load(path)["scenes"]:

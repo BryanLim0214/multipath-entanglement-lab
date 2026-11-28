@@ -60,12 +60,13 @@ export function createDetail(ctx, basin, props) {
   const roadUv = uv();
   asphalt.colorNode = Fn(() => {
     const u = roadUv.x; const v = roadUv.y;
-    const grain = mx_noise_float(positionWorld.xz.mul(9.0)).mul(0.012);
-    const patch = mx_noise_float(positionWorld.xz.mul(0.7)).mul(0.01);
-    const base = vec3(0.05, 0.052, 0.058).add(grain).add(patch);
+    const grain = mx_noise_float(positionWorld.xz.mul(9.0)).mul(0.03);
+    const patch = mx_noise_float(positionWorld.xz.mul(0.7)).mul(0.03);
+    const tyre = smoothstep(0.06, 0.0, abs(abs(u.sub(0.5)).sub(0.24))).mul(0.04);
+    const base = vec3(0.17, 0.165, 0.16).add(grain).add(patch).sub(tyre);
     const centre = smoothstep(0.022, 0.012, abs(u.sub(0.5))).mul(step(fract(v.div(0.55)), 0.5));
     const edges = smoothstep(0.02, 0.008, abs(abs(u.sub(0.5)).sub(0.43)));
-    return mix(mix(base, vec3(0.62, 0.5, 0.2), centre), vec3(0.55, 0.56, 0.58), edges);
+    return mix(mix(base, vec3(0.85, 0.62, 0.12), centre), vec3(0.8, 0.8, 0.78), edges);
   })();
   // Road paint is a little retroreflective: it catches the headlights and the moon.
   asphalt.emissiveNode = Fn(() => {
@@ -181,7 +182,9 @@ export function createDetail(ctx, basin, props) {
     t.top = Math.max(...crowns.map((c) => c.c.y + c.r));
   }
   if (trunkParts.length) {
-    const trunks = new THREE.Mesh(merge(trunkParts), new THREE.MeshStandardNodeMaterial({ color: 0x2a221b, roughness: 0.95 }));
+    const barkMat = new THREE.MeshStandardNodeMaterial({ roughness: 0.95 });
+    barkMat.colorNode = Fn(() => mix(vec3(0.22, 0.15, 0.1), vec3(0.4, 0.33, 0.26), mx_noise_float(positionWorld.mul(vec3(14.0, 40.0, 14.0))).mul(0.5).add(0.5)))();
+    const trunks = new THREE.Mesh(merge(trunkParts), barkMat);
     trunks.castShadow = true; trunks.receiveShadow = true;
     trunks.userData.kind = 'tree';
     trunks.userData.footprints = treeSpots.map((t) => ({ x: t.x, z: t.z, r: 0.08, minY: t.y - 0.03, maxY: t.top }));
@@ -191,9 +194,12 @@ export function createDetail(ctx, basin, props) {
     const leafGeo = new THREE.PlaneGeometry(1, 1.6);
     const leafMat = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.7, alphaTest: 0.5, transparent: false });
     const seed = hash(float(instanceIndex).mul(7.31));
+    // Each leaf carries its tree's colour (instance colour); the shader adds a vein, a lighter
+    // tip and a little leaf-to-leaf variation.
     leafMat.colorNode = Fn(() => {
-      const vein = smoothstep(0.06, 0.0, abs(uv().x.sub(0.5))).mul(0.25);
-      return mix(vec3(0.16, 0.21, 0.11), vec3(0.3, 0.36, 0.19), seed).mul(float(1).add(vein));
+      const vein = smoothstep(0.06, 0.0, abs(uv().x.sub(0.5))).mul(0.2);
+      const tip = smoothstep(0.3, 1.0, uv().y).mul(0.18);
+      return vec3(1).mul(seed.mul(0.35).add(0.8)).mul(float(1).add(vein).add(tip));
     })();
     leafMat.opacityNode = Fn(() => {
       const q = uv().sub(vec2(0.5, 0.5)).mul(vec2(2.0, 2.0));
@@ -209,8 +215,14 @@ export function createDetail(ctx, basin, props) {
     const total = treeSpots.reduce((n, t) => n + SHAPES[t.kind].leaves, 0);
     const leaves = new THREE.InstancedMesh(leafGeo, leafMat, total);
     let li = 0;
+    // November in West Texas: cottonwoods by the river turn gold, mesquite stays olive, juniper
+    // stays a dark blue-green.
+    const LEAF = { cottonwood: [[0.85, 0.6, 0.08], [0.7, 0.62, 0.12], [0.9, 0.45, 0.06]], mesquite: [[0.3, 0.38, 0.12], [0.38, 0.42, 0.16]], juniper: [[0.12, 0.24, 0.16], [0.16, 0.28, 0.18]] };
+    const leafCol = new THREE.Color();
     for (const t of treeSpots) {
       const S = SHAPES[t.kind];
+      const pal = LEAF[t.kind];
+      const tc = pal[Math.floor(rand() * pal.length)];
       for (let k = 0; k < S.leaves; k++) {
         const cr = t.crowns[k % t.crowns.length];
         // Leaves sit near the surface of each crown, a few inside, so the crown reads as foliage.
@@ -220,6 +232,8 @@ export function createDetail(ctx, basin, props) {
         dummy.rotation.set(rand() * 3.14, rand() * 6.28, rand() * 3.14);
         dummy.scale.setScalar(S.leaf * t.s * (0.7 + rand() * 0.6));
         dummy.updateMatrix();
+        const sun = 0.85 + rand() * 0.3;
+        leaves.setColorAt(li, leafCol.setRGB(tc[0] * sun, tc[1] * sun, tc[2] * sun));
         leaves.setMatrixAt(li++, dummy.matrix);
       }
     }
@@ -257,14 +271,25 @@ export function createDetail(ctx, basin, props) {
   // ---------- Desert brush: low dark shrubs, thicker along washes, thinning on rock ----------
   const bushCount = lite ? 0 : 2600;
   if (bushCount) {
-    const geo = new THREE.IcosahedronGeometry(1, 1);
-    geo.scale(1, 0.55, 1);
-    geo.translate(0, 0.35, 0);
+    // A shrub is a few lumpy, uneven lobes (not a ball), with twiggy noise in its surface.
+    const lobe = (ox, oy, oz, s) => {
+      const g = new THREE.IcosahedronGeometry(s, 1).toNonIndexed();
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i); const y = p.getY(i); const z = p.getZ(i);
+        const k = 1 + 0.32 * Math.sin(x * 9.1 + z * 4.3) * Math.cos(y * 7.7 + x * 3.1) + 0.12 * Math.sin(z * 17.0 + y * 11.0);
+        p.setXYZ(i, ox + x * k, oy + Math.max(y * k * 0.7, -0.2 * s), oz + z * k);
+      }
+      return g;
+    };
+    const geo = merge([lobe(0, 0.38, 0, 0.62), lobe(0.42, 0.26, 0.15, 0.45), lobe(-0.35, 0.24, -0.2, 0.42), lobe(0.05, 0.22, 0.42, 0.36)]);
     const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.95, metalness: 0 });
     mat.colorNode = Fn(() => {
       const v = hash(float(instanceIndex).mul(13.7));
-      // Sage and dry olive, light enough to read as plants under the moon rather than holes.
-      return mix(vec3(0.16, 0.18, 0.14), vec3(0.26, 0.27, 0.2), v);
+      const twig = mx_noise_float(positionLocal.mul(6.0)).mul(0.5).add(0.5);
+      // Sage, olive and dry straw, with darker gaps between the twigs.
+      const leaf = mix(mix(vec3(0.34, 0.38, 0.24), vec3(0.42, 0.42, 0.22), v), vec3(0.55, 0.47, 0.28), step(0.8, v));
+      return leaf.mul(twig.mul(0.5).add(0.65));
     })();
     const bushes = new THREE.InstancedMesh(geo, mat, bushCount);
     let n = 0;
@@ -274,8 +299,8 @@ export function createDetail(ctx, basin, props) {
       if (y < -0.05 || y > 3.2 || nearTown(x, z, 0.4) || onRoad(x, z) || !free(x, z, 0.25) || !freeOfTrees(x, z, 0.12)) continue;
       // Clumps: keep a bush with a probability that follows a slow noise-like pattern.
       if (Math.sin(x * 0.21) * Math.cos(z * 0.17) + rand() * 0.9 < 0.15) continue;
-      const s = 0.045 + Math.pow(rand(), 2) * 0.11;
-      dummy.position.set(x, y - 0.02, z);
+      const s = 0.065 + Math.pow(rand(), 2) * 0.1;
+      dummy.position.set(x, y - 0.008, z);
       dummy.rotation.set(0, rand() * 6.28, 0);
       dummy.scale.set(s * (0.8 + rand() * 0.6), s * (0.7 + rand() * 0.6), s * (0.8 + rand() * 0.6));
       dummy.updateMatrix();
@@ -290,9 +315,25 @@ export function createDetail(ctx, basin, props) {
   // ---------- Rocks: scattered stones, more of them toward the mesas ----------
   const rockCount = lite ? 0 : 520;
   if (rockCount) {
-    const geo = new THREE.DodecahedronGeometry(1, 0);
-    const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.9, metalness: 0 });
-    mat.colorNode = Fn(() => mix(vec3(0.24, 0.21, 0.18), vec3(0.36, 0.31, 0.26), hash(float(instanceIndex).mul(3.1))))();
+    // Faceted sandstone: an icosahedron pushed out of shape and flattened, so each stone is a
+    // different angular lump, banded like the mesas and lighter on top where sun bleaches it.
+    const base = new THREE.IcosahedronGeometry(1, 1).toNonIndexed();
+    const bp = base.attributes.position;
+    for (let i = 0; i < bp.count; i++) {
+      const x = bp.getX(i); const y = bp.getY(i); const z = bp.getZ(i);
+      const k = 0.78 + 0.3 * Math.abs(Math.sin(x * 3.7 + y * 2.3 + z * 5.1));
+      bp.setXYZ(i, x * k, y * k * 0.62, z * k);
+    }
+    base.computeVertexNormals();
+    const geo = base;
+    const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.88, metalness: 0, flatShading: true });
+    mat.colorNode = Fn(() => {
+      const v = hash(float(instanceIndex).mul(3.1));
+      const stone = mix(mix(vec3(0.5, 0.33, 0.22), vec3(0.68, 0.52, 0.38), v), vec3(0.42, 0.4, 0.38), step(0.85, v));
+      const band = sin(positionLocal.y.mul(9.0).add(v.mul(6.0))).mul(0.06).add(1.0);
+      const lichen = smoothstep(0.62, 0.8, mx_noise_float(positionLocal.mul(5.0))).mul(0.25);
+      return mix(stone.mul(band), vec3(0.55, 0.55, 0.32), lichen).mul(positionLocal.y.mul(0.25).add(0.95));
+    })();
     const rocks = new THREE.InstancedMesh(geo, mat, rockCount);
     let n = 0;
     for (let tries = 0; n < rockCount && tries < rockCount * 8; tries++) {
@@ -311,6 +352,47 @@ export function createDetail(ctx, basin, props) {
     rocks.userData.kind = 'rock';
     rocks.castShadow = true; rocks.receiveShadow = true;
     group.add(rocks);
+  }
+
+  // ---------- Dry grass: tufts of thin blades that bend in the wind ----------
+  const tuftCount = lite ? 0 : 9000;
+  if (tuftCount) {
+    const blades = [];
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * 6.28 + k * 0.37; const lean = 0.25 + (k % 3) * 0.12; const h = 0.75 + (k % 4) * 0.12;
+      const bx = Math.cos(a) * 0.08; const bz = Math.sin(a) * 0.08;
+      const tx = Math.cos(a) * lean; const tz = Math.sin(a) * lean;
+      const sx = -Math.sin(a) * 0.035; const sz = Math.cos(a) * 0.035;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute([bx - sx, 0, bz - sz, bx + sx, 0, bz + sz, tx, h, tz], 3));
+      blades.push(g);
+    }
+    const geo = merge(blades);
+    const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.9, side: THREE.DoubleSide });
+    const seedG = hash(float(instanceIndex).mul(5.13));
+    mat.colorNode = Fn(() => {
+      const tip = positionLocal.y.mul(0.5).add(0.6);
+      return mix(vec3(0.5, 0.4, 0.18), vec3(0.72, 0.6, 0.3), seedG).mul(tip);
+    })();
+    mat.positionNode = Fn(() => {
+      const w = sin(uTime.mul(2.2).add(positionWorld.x.mul(0.8)).add(positionWorld.z.mul(0.5))).mul(0.18).add(0.08);
+      return positionLocal.add(vec3(w.mul(positionLocal.y.mul(positionLocal.y)), 0, w.mul(0.5).mul(positionLocal.y)));
+    })();
+    const tufts = new THREE.InstancedMesh(geo, mat, tuftCount);
+    let n = 0;
+    for (let tries = 0; n < tuftCount && tries < tuftCount * 5; tries++) {
+      const r = 6 + Math.sqrt(rand()) * 58; const a = rand() * 6.28;
+      const x = Math.cos(a) * r; const z = Math.sin(a) * r;
+      const y = H(x, z);
+      if (y < -0.04 || y > 2.6 || nearTown(x, z, 0.3) || onRoad(x, z) || !free(x, z, 0.08)) continue;
+      const s = 0.05 + rand() * 0.07;
+      dummy.position.set(x, y - 0.005, z); dummy.rotation.set(0, rand() * 6.28, 0); dummy.scale.set(s, s * (0.8 + rand() * 0.5), s);
+      dummy.updateMatrix(); tufts.setMatrixAt(n++, dummy.matrix);
+    }
+    tufts.count = n;
+    tufts.receiveShadow = true;
+    tufts.userData.kind = 'grass';
+    group.add(tufts);
   }
 
   // ---------- Telephone poles with sagging wires along every highway ----------
@@ -399,46 +481,119 @@ export function createDetail(ctx, basin, props) {
     group.add(bridge);
   }
 
-  // ---------- Cars: headlights ahead, taillights behind, driving both ways ----------
-  const carCount = lite ? 8 : 26;
-  const lightGeo = new THREE.SphereGeometry(0.028, 6, 4);
+  // ---------- Traffic: cars and pickups with painted bodies, headlights that throw a pool of
+  // light on the road ahead, red taillights; highway traffic both ways, and local traffic on the
+  // town streets ----------
+  const curves = EDGES.map(([a, b]) => basin.roadCurve(a, b));
+  const paths = curves.map((c) => ({ at: (u, out) => c.getPointAt(u, out), tan: (u, out) => c.getTangentAt(u, out), lane: 0.09 }));
+  // Town streets: the block grid's street lines (period 2.25), inside each town.
+  const STREET = 2.25;
+  const townCars = [];
+  for (let id = 1; id <= 9; id++) {
+    const c = townXZ(id);
+    for (let n = -3; n <= 3; n++) {
+      const line = (Math.round((c.x + 1000) / STREET - 0.5) + n + 0.5) * STREET - 1000;
+      const off = line - c.x;
+      if (Math.abs(off) < 0.7 || Math.abs(off) > TOWN_R - 1.0) continue;
+      const L = Math.sqrt(TOWN_R * TOWN_R - off * off) - 0.6;
+      const A = new THREE.Vector3(line, 0, c.y - L); const B = new THREE.Vector3(line, 0, c.y + L);
+      paths.push({ at: (u, out) => out.copy(A).lerp(B, u), tan: (u, out) => out.copy(B).sub(A).normalize(), lane: 0.045, town: true });
+      townCars.push(paths.length - 1);
+    }
+  }
+  const carCount = lite ? 10 : 48;
+  const localCount = lite ? 0 : 30;
+  const total = carCount + localCount;
+  const bodyGeo = merge([
+    new THREE.BoxGeometry(0.075, 0.032, 0.16).translate(0, 0.024, 0),
+    new THREE.BoxGeometry(0.066, 0.026, 0.075).translate(0, 0.052, -0.01),
+  ]);
+  const bodyMat = new THREE.MeshStandardNodeMaterial({ roughness: 0.35, metalness: 0.55 });
+  const bodies = new THREE.InstancedMesh(bodyGeo, bodyMat, total);
+  const PAINT = [[0.7, 0.05, 0.04], [0.85, 0.85, 0.82], [0.05, 0.06, 0.08], [0.1, 0.25, 0.55], [0.55, 0.56, 0.58], [0.85, 0.55, 0.08], [0.15, 0.35, 0.22], [0.75, 0.75, 0.7]];
+  const paint = new THREE.Color();
+  for (let i = 0; i < total; i++) { const p = PAINT[Math.floor(rand() * PAINT.length)]; bodies.setColorAt(i, paint.setRGB(...p)); }
+  const lightGeo = new THREE.SphereGeometry(0.016, 6, 4);
   const headMat = new THREE.MeshBasicNodeMaterial({ color: 0xfff2d6 });
   glowMRT(headMat, float(1.4));
-  const tailMat = new THREE.MeshBasicNodeMaterial({ color: 0xff3020 });
+  const tailMat = new THREE.MeshBasicNodeMaterial({ color: 0xff2a18 });
   glowMRT(tailMat, float(1.1));
-  const heads = new THREE.InstancedMesh(lightGeo, headMat, carCount * 2);
-  const tails = new THREE.InstancedMesh(lightGeo, tailMat, carCount * 2);
-  heads.frustumCulled = false; tails.frustumCulled = false;
+  // The pool of headlight on the asphalt ahead of each car.
+  const beamGeo = new THREE.PlaneGeometry(0.16, 0.3).rotateX(-Math.PI / 2).translate(0, 0, 0.24);
+  const beamMat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  beamMat.colorNode = vec3(1.0, 0.86, 0.62);
+  beamMat.opacityNode = Fn(() => { const q = uv().sub(vec2(0.5, 0.0)); return smoothstep(0.5, 0.0, length(q.mul(vec2(2.2, 1.0)))).mul(0.35); })();
+  const heads = new THREE.InstancedMesh(lightGeo, headMat, total * 2);
+  const tails = new THREE.InstancedMesh(lightGeo, tailMat, total * 2);
+  const beams = new THREE.InstancedMesh(beamGeo, beamMat, total);
+  for (const m of [bodies, heads, tails, beams]) { m.frustumCulled = false; }
+  bodies.castShadow = true;
+  bodies.userData.kind = 'car';
   heads.userData.kind = 'carlight'; tails.userData.kind = 'carlight';
-  const curves = EDGES.map(([a, b]) => basin.roadCurve(a, b));
-  const cars = Array.from({ length: carCount }, (_, i) => ({ c: curves[i % curves.length], u: rand(), dir: rand() < 0.5 ? 1 : -1, speed: 0.025 + rand() * 0.03, lane: rand() < 0.5 ? 1 : -1 }));
-  group.add(heads, tails);
-  const P = new THREE.Vector3(); const T = new THREE.Vector3(); const S = new THREE.Vector3();
+  const cars = Array.from({ length: total }, (_, i) => {
+    const local = i >= carCount;
+    const pi = local ? townCars[i % townCars.length] : i % curves.length;
+    return { p: paths[pi], u: rand(), dir: rand() < 0.5 ? 1 : -1, speed: local ? 0.05 + rand() * 0.05 : 0.025 + rand() * 0.03 };
+  });
+  group.add(bodies, heads, tails, beams);
+  const P = new THREE.Vector3(); const T = new THREE.Vector3(); const S = new THREE.Vector3(); const base = new THREE.Vector3();
   ticks.push((dt) => {
     cars.forEach((car, i) => {
       car.u += car.dir * car.speed * dt;
       if (car.u > 1) car.u -= 1; if (car.u < 0) car.u += 1;
-      car.c.getPointAt(car.u, P); car.c.getTangentAt(car.u, T); T.multiplyScalar(car.dir);
+      car.p.at(car.u, P); car.p.tan(car.u, T); T.multiplyScalar(car.dir);
       S.set(-T.z, 0, T.x).normalize();
-      const base = P.clone().addScaledVector(S, 0.09 * car.lane * car.dir);
-      base.y = roadY(base.x, base.z) + 0.035;
-      // Fade the lights near the towns so cars appear to enter and leave them.
-      const fade = Math.min(1, Math.min(car.u, 1 - car.u) * 7);
+      base.copy(P).addScaledVector(S, -car.p.lane);
+      base.y = car.p.town ? H(base.x, base.z) + 0.004 : roadY(base.x, base.z);
+      // Cars shrink away at the ends of their road, so they enter and leave the towns.
+      const fade = Math.min(1, Math.min(car.u, 1 - car.u) * (car.p.town ? 10 : 7));
+      const yaw = Math.atan2(T.x, T.z);
+      dummy.position.copy(base); dummy.rotation.set(0, yaw, 0); dummy.scale.setScalar(fade); dummy.updateMatrix();
+      bodies.setMatrixAt(i, dummy.matrix);
+      dummy.position.y += 0.003; dummy.updateMatrix(); beams.setMatrixAt(i, dummy.matrix);
       for (let k = 0; k < 2; k++) {
-        const w = (k ? 1 : -1) * 0.035;
-        dummy.position.copy(base).addScaledVector(S, w).addScaledVector(T, 0.07); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(fade); dummy.updateMatrix();
+        const w = (k ? 1 : -1) * 0.026;
+        dummy.position.copy(base).addScaledVector(S, w).addScaledVector(T, 0.08); dummy.position.y += 0.026; dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(fade); dummy.updateMatrix();
         heads.setMatrixAt(i * 2 + k, dummy.matrix);
-        dummy.position.copy(base).addScaledVector(S, w).addScaledVector(T, -0.07); dummy.scale.setScalar(fade * 0.8); dummy.updateMatrix();
+        dummy.position.copy(base).addScaledVector(S, w).addScaledVector(T, -0.08); dummy.position.y += 0.026; dummy.scale.setScalar(fade * 0.9); dummy.updateMatrix();
         tails.setMatrixAt(i * 2 + k, dummy.matrix);
       }
     });
-    heads.instanceMatrix.needsUpdate = true; tails.instanceMatrix.needsUpdate = true;
+    for (const m of [bodies, heads, tails, beams]) m.instanceMatrix.needsUpdate = true;
   });
+
+  // ---------- Birds: a loose flock gliding toward the sunset, wings beating now and then ----------
+  if (!lite) {
+    const wing = new THREE.BufferGeometry();
+    wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.12, -0.5, 0.02, -0.05, 0, 0, -0.1, 0, 0, 0.12, 0, 0, -0.1, 0.5, 0.02, -0.05], 3));
+    wing.computeVertexNormals();
+    const birdMat = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
+    birdMat.colorNode = vec3(0.04, 0.03, 0.05);
+    const bseed = hash(float(instanceIndex).mul(9.7));
+    birdMat.positionNode = Fn(() => {
+      const beat = sin(uTime.mul(9.0).add(bseed.mul(40.0))).mul(step(0.0, sin(uTime.mul(0.7).add(bseed.mul(12.0)))));
+      return positionLocal.add(vec3(0, abs(positionLocal.x).mul(beat).mul(0.7), 0));
+    })();
+    const birds = new THREE.InstancedMesh(wing, birdMat, 26);
+    birds.frustumCulled = false;
+    const flock = Array.from({ length: 26 }, (_, i) => ({ o: new THREE.Vector3((rand() - 0.5) * 9, (rand() - 0.5) * 2.5, (rand() - 0.5) * 6), ph: rand() * 6.28, s: 0.35 + rand() * 0.2 }));
+    group.add(birds);
+    ticks.push((dt, t) => {
+      const k = (t * 0.004) % 1;
+      const cx = 40 - k * 110; const cz = -40 - k * 30; const cy = 20 + Math.sin(t * 0.13) * 2;
+      flock.forEach((b, i) => {
+        dummy.position.set(cx + b.o.x + Math.sin(t * 0.4 + b.ph) * 0.8, cy + b.o.y + Math.sin(t * 0.6 + b.ph) * 0.4, cz + b.o.z);
+        dummy.rotation.set(0, Math.atan2(-110, -30) + Math.sin(t * 0.3 + b.ph) * 0.2, Math.sin(t * 0.5 + b.ph) * 0.15);
+        dummy.scale.setScalar(b.s * Math.min(1, k * 12, (1 - k) * 12)); dummy.updateMatrix(); birds.setMatrixAt(i, dummy.matrix);
+      });
+      birds.instanceMatrix.needsUpdate = true;
+    });
+  }
 
   // ---------- Mist over the river: soft sheets that drift slowly ----------
   if (!lite) {
     const mistMat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
-    mistMat.colorNode = vec3(0.42, 0.5, 0.68);
+    mistMat.colorNode = vec3(0.62, 0.5, 0.6);
     mistMat.opacityNode = Fn(() => {
       const u = uv().sub(0.5);
       const edge = smoothstep(0.5, 0.15, length(u));

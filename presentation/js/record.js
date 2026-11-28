@@ -1,5 +1,5 @@
 /**
- * Record mode (?record): the talk plays itself on the 15-minute plan so a backup video can be
+ * Record mode (?record): the talk plays itself on the run-of-show plan so a backup video can be
  * captured. Each step gets its scene's budget divided by its steps. The live score is recorded
  * from the Tone.js output with a MediaRecorder; tools/record_backup.mjs collects it and the
  * screen capture and joins them with ffmpeg.

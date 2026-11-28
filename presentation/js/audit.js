@@ -89,6 +89,25 @@ export function installAudit(ctx) {
     const H = basin.heightAt;
     const items = solids();
     const problems = [];
+    // The thread of time and its milestone rings stay clear of the hills.
+    const sky = ctx.world.get('sky');
+    if (sky && basin) {
+      const Hg = basin.heightAt;
+      let worst = null;
+      for (const st of sky.strands) {
+        for (let k = 0; k <= 1500; k++) {
+          const p = st.curve.getPoint(k / 1500);
+          const gap = p.y - Hg(p.x, p.z);
+          if (gap < 0.25 && (!worst || gap < worst.gap)) worst = { gap, p };
+        }
+      }
+      if (worst) problems.push({ check: 'collision', what: `the thread of time passes ${worst.gap.toFixed(2)} from the ground at (${worst.p.x.toFixed(1)}, ${worst.p.z.toFixed(1)})` });
+      for (const m of sky.milestones) {
+        const low = m.pos.y - 1.28;
+        const g = Math.max(Hg(m.pos.x, m.pos.z), Hg(m.pos.x + 1.25, m.pos.z), Hg(m.pos.x - 1.25, m.pos.z), Hg(m.pos.x, m.pos.z + 1.25), Hg(m.pos.x, m.pos.z - 1.25));
+        if (low < g + 0.05) problems.push({ check: 'collision', what: `milestone ring ${m.item.id} sinks into the ground` });
+      }
+    }
     const roads = [];
     for (const [a, b] of [[1, 2], [2, 3], [4, 5], [5, 6], [7, 8], [8, 9], [1, 4], [2, 5], [3, 6], [4, 7], [5, 8], [6, 9]]) {
       const A = townXZ(a); const B = townXZ(b);

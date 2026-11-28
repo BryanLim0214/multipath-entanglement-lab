@@ -42,7 +42,8 @@ export default {
     /** Weather and music for the current q: 0 is a storm, 1 a clear night. */
     const weather = () => {
       const k = (state.q - 0.5) / 0.4;
-      ctx.look.set({ fog: 0.0105 + (1 - k) * 0.008, exposure: 0.82 + 0.26 * k }, { duration: 1.2 });
+      ctx.look.set({ fog: 0.005 + (1 - k) * 0.009, exposure: 0.82 + 0.26 * k }, { duration: 1.2 });
+      bag.to(W(ctx).basin.storm, { value: 1 - k, duration: 1.2 });
       ctx.audio.storm(1 - k);
       ctx.audio.brightness(k);
     };
@@ -108,6 +109,8 @@ export default {
     ctx.hud.panel('');
     ctx.audio.brightness(0.5);
     ctx.audio.storm(0);
+    ctx.gsap.killTweensOf(W(ctx).basin.storm);
+    W(ctx).basin.storm.value = 0;
     W(ctx).grid.reset();
     bag.dispose();
   },

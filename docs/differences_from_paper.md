@@ -28,13 +28,15 @@ Every number here comes from `results/partA_summary.md` and `data/paper_values.y
 
 **3. Γ of the ILP (held out).**
 - Ours is 0.25 to 0.15. The paper's is 0.70 to 0.52.
-- The ILP's objective counts served requests, not paths, so equally optimal solutions can split more or less often. Th**4. Compute time.**
+- The ILP's objective counts served requests, not paths, so equally optimal solutions can split more or less often. The number depends on which optimal plan the solver returns, so it is not well defined.
+- Our ILP also splits less often than our heuristic (0.25 against 0.64 at q = 0.5), the reverse of the paper (0.70 against 0.66). We did not investigate why.
+
+**4. Compute time.**
 - The paper reports 373 to 428 s per SP-ILP run and 783 to 873 s per MP-ILP run, with CPLEX on unknown hardware.
 - Ours are about 0.1 s and 1.2 to 1.5 s, with HiGHS on a path formulation (A26) and one thread per job.
 - The ordering matches. The absolute times are not comparable.
 - An earlier version of our SP-ILP was slower than MP-ILP and sometimes stopped at the 60 s limit. A smaller, equivalent single-path model fixed this without changing any blocking ratio at two decimals (A26).
 
-erse of the paper. We did not investigate why.
 
 ## Differences
 

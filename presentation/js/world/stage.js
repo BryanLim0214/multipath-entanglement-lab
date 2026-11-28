@@ -4,7 +4,7 @@
  * Glow is selective: only materials that set a glow amount through glowMRT() feed the bloom.
  */
 import * as THREE from 'three/webgpu';
-import { pass, mrt, output, float, uniform, vec2, vec3, vec4, screenUV, hash, mix, smoothstep, length, Fn } from 'three/tsl';
+import { pass, mrt, output, float, uniform, vec2, vec3, vec4, screenUV, hash, mix, smoothstep, length, Fn, fog, densityFogFactor, luminance } from 'three/tsl';
 
 /** One clock for every shader: advanced by the stage each frame (or by the capture clock), never by TSL `time`. */
 export const uTime = uniform(0);
@@ -57,6 +57,9 @@ export async function createStage(host, opts) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.fog);
   scene.fog = new THREE.FogExp2(PALETTE.fog, 0.016);
+  // The fog's density lives on scene.fog (the per-step look tweens it); its colour can be a node
+  // that depends on the view direction (setFogColor), so distance picks up the sky's colour.
+  const fogDensity = uniform(0.016);
   // A matte ground far below the set pieces catches the key light and gives the void a floor.
   const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 64), new THREE.MeshStandardNodeMaterial({ color: 0x121829, roughness: 0.96, metalness: 0 }));
   ground.rotation.x = -Math.PI / 2;
@@ -87,6 +90,7 @@ export async function createStage(host, opts) {
   const vignetteAmt = uniform(0.55);
   const fadeToBlack = uniform(0);
   const exposure = uniform(1);
+  const saturation = uniform(1);
   /**
    * The finishing grade shared by every full pipeline: exposure, vignette, grain, fade.
    * @param {object} base Color node (rgb).
@@ -97,7 +101,8 @@ export async function createStage(host, opts) {
     const vig = smoothstep(float(0.85), float(0.25), d).mul(vignetteAmt).add(float(1).sub(vignetteAmt));
     const px = screenUV.mul(vec2(1920.0, 1080.0)).floor();
     const n = hash(px.x.add(px.y.mul(1931.0)).add(uTime.mul(60.0).floor().mul(7919.0))).sub(0.5).mul(grainAmt);
-    const graded = base.mul(exposure).mul(vig).add(vec3(n));
+    const lit = base.mul(exposure);
+    const graded = mix(vec3(luminance(lit)), lit, saturation).mul(vig).add(vec3(n));
     return vec4(mix(graded, vec3(0), fadeToBlack), 1.0);
   })();
   const bloomed = color.add(vec4(bloomNode.rgb, 0));
@@ -142,6 +147,7 @@ export async function createStage(host, opts) {
     frameTimes.push(dt);
     if (frameTimes.length > 90) frameTimes.shift();
     uTime.value = clockOverride ? clockOverride() : t;
+    fogDensity.value = scene.fog.density;
     for (const fn of ticks) fn(dt, t);
     if (!usePost) lite.render();
     else if (useDof && dofAllowed) dofPipe.render();
@@ -166,7 +172,12 @@ export async function createStage(host, opts) {
       grainAmt.value = tier.grain;
       resize();
     },
-    uniforms: { bloomStrength, grainAmt, vignetteAmt, fadeToBlack, uTime, exposure, focus, focal, bokeh },
+    uniforms: { bloomStrength, grainAmt, vignetteAmt, fadeToBlack, uTime, exposure, saturation, focus, focal, bokeh },
+    /**
+     * Colour the fog with a node (for example the sky's colour in the view direction).
+     * @param {object} colorNode A TSL vec3 node.
+     */
+    setFogColor(colorNode) { scene.fogNode = fog(colorNode, densityFogFactor(fogDensity)); },
     /** @param {boolean} on Use the depth-of-field pipeline when the tier allows it. */
     setDof(on) { useDof = on; },
     /** @returns {boolean} Whether depth of field can run on this tier. */

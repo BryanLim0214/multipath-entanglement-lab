@@ -11,8 +11,8 @@
    "data/paper_values.yaml": "0dbb28623e7ada0281e5330f9c4df3edce82e1b4792c338f008bd85b1b8e2274",
    "ASSUMPTIONS.md": "5d840260858ee3ae481be4a9bb4319e9d41394eae2a8d7e2f4ba327e1a33c85e",
    "presentation/story/sources.md": "3c5333043114a195190d89da97f65f1e9d884773f488586ee4394ecb1abb5997",
-   "presentation/story/journey.json": "4503cd0e82cd523b6eb54bb8c0c04097e6aa0c01f539bd5d6225472b4ee7b9fa",
-   "presentation/data/checklist.json": "cfde723de9aacbf7df81bce3f1a902f7cd9c1c31aeae3440318616085623560b"
+   "presentation/story/journey.json": "6381f80b866432a1ce14d825675dcfc4420f23107836170bb111133f504095af",
+   "presentation/data/checklist.json": "9fb2ed991575dbb3d77f6fb54d3e5b21642223ac48c295229ab7081d7a86b6a5"
   }
  },
  "num": {
@@ -1490,7 +1490,7 @@
    "hash": "18b57b2",
    "dated_by": "first commit",
    "title": "Read the paper",
-   "kid": "We read the paper and wrote down every detail it leaves out, {{assumptionCount}} of them.",
+   "kid": "We read the paper line by line and wrote down the {{assumptionCount}} details it leaves out.",
    "fact": "Paper notes in our own words, and an assumption list the code cites line by line.",
    "evidence": "ASSUMPTIONS.md",
    "items": [
@@ -1514,7 +1514,7 @@
    "hash": "bb742b6",
    "dated_by": "first commit",
    "title": "Puzzles by hand first",
-   "kid": "We solved small networks with pencil and paper before writing the solver, then made the solver agree.",
+   "kid": "Before writing the program, we solved tiny networks by hand. Then the program had to get the same answers.",
    "fact": "The hand answers were committed before the solver existed; git proves the order.",
    "evidence": "tests/toy_expected.md",
    "items": [
@@ -1577,7 +1577,7 @@
    "hash": "185858b",
    "dated_by": "first commit",
    "title": "Plan, prediction, permission",
-   "kid": "We wrote a one-page plan with our guess for the extension, and our advisor approved it before any code.",
+   "kid": "A one-page plan, with our guess for the extension, approved by our advisor before any code.",
    "fact": "The scope note with our prediction was saved first ({{predictionWhen}}); the advisor's approval followed, before any project code.",
    "evidence": "docs/approvals/scope_approval.md",
    "items": [
@@ -1616,7 +1616,7 @@
    "hash": "ca63f20",
    "dated_by": "first commit",
    "title": "Part A: build both planners",
-   "kid": "We built the study's world, the best-possible planner and the quick planner, plus tests that catch bugs we planted on purpose.",
+   "kid": "Both planners, the best-possible one and the quick one, plus tests that catch bugs we planted on purpose.",
    "fact": "The quick planner never beats the best-possible one in any checked round.",
    "evidence": "src/qmp/ilp.py",
    "items": [
@@ -1650,7 +1650,7 @@
    "hash": "a8a2f20",
    "dated_by": "first commit",
    "title": "Part A: run it",
-   "kid": "Every setting ran {{seedsPartA}} times, with the same dice for every planner.",
+   "kid": "Every setting, {{seedsPartA}} times, with the same dice for every planner.",
    "fact": "Averages with 95% intervals, plotted next to the paper's printed numbers, and a list of every difference.",
    "evidence": "results/partA_small.csv",
    "items": [
@@ -1679,7 +1679,7 @@
    "hash": "a8a2f20",
    "dated_by": "first commit",
    "title": "Part C: our extension",
-   "kid": "We tested our own change to the quick planner, against the same baselines and the same dice.",
+   "kid": "Our own change to the quick planner, tested on the same dice.",
    "fact": "The prediction was written in Week 1, before any extension result existed.",
    "evidence": "results/partC.csv",
    "items": [
@@ -1703,7 +1703,7 @@
    "hash": "fad9941",
    "dated_by": "first commit",
    "title": "Part B: inside the simulator",
-   "kid": "We asked the same question in QuNetSim, {{pbSeeds}} runs per setting.",
+   "kid": "The same question inside the simulator, {{pbSeeds}} runs per setting.",
    "fact": "Chain, two-route map and grid; one route against split; real joins with a phone call and a correction.",
    "evidence": "results/partB.csv",
    "items": [
@@ -1752,7 +1752,7 @@
    "hash": "3dca1f2",
    "dated_by": "last commit",
    "title": "Write it up",
-   "kid": "A short report, slides, and a log of every request we made to an AI. The last rewrite made it readable with no background.",
+   "kid": "A short report, slides, and a log of every request we made to an AI.",
    "fact": "Report sections follow the lab's outline, with all three limits stated, and explain-back sheets for each week.",
    "evidence": "report/main.tex",
    "items": [
@@ -1837,7 +1837,7 @@
     },
     {
      "id": "P-script",
-     "req": "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; both run 15 minutes with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces",
+     "req": "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; v2 runs 10 minutes and v1 15, both with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces",
      "status": "PASS"
     },
     {

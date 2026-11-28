@@ -61,7 +61,20 @@ export function milestoneU(idx, n, year) {
  * @returns {object} Thread API.
  */
 export function createThread(ctx, o = {}) {
-  const spine = new THREE.CatmullRomCurve3((o.spine || SPINE_POINTS).map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+  let spine = new THREE.CatmullRomCurve3((o.spine || SPINE_POINTS).map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+  // Keep the whole thread, its helix and its milestone rings, clear of the hills: resample the
+  // path, lift every point that comes too close to the ground, smooth the lift, rebuild the curve.
+  if (o.ground) {
+    const CLEAR = 1.9;
+    const pts = spine.getSpacedPoints(240);
+    const lift = pts.map((p) => {
+      let g = -Infinity;
+      for (const [dx, dz] of [[0, 0], [1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]]) g = Math.max(g, o.ground(p.x + dx, p.z + dz));
+      return Math.max(0, g + CLEAR - p.y);
+    });
+    const smooth = lift.map((_, i) => { let m = 0; for (let k = -10; k <= 10; k++) m = Math.max(m, (lift[i + k] || 0) * (1 - Math.abs(k) / 11)); return m; });
+    if (smooth.some((v) => v > 0)) spine = new THREE.CatmullRomCurve3(pts.map((p, i) => p.clone().add(new THREE.Vector3(0, smooth[i], 0))), false, 'centripetal');
+  }
   const turns = o.turns ?? TURNS;
   const radius = (u) => 0.62 * Math.min(1, u / 0.012) * Math.min(1, (1 - u) / 0.05 + 0.15);
   const group = new THREE.Group();

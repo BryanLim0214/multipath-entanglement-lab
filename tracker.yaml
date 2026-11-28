@@ -202,7 +202,7 @@ items:
     check: {cmd: "python presentation/tools/export_story.py --check"}
   - id: P-script
     week: 4
-    req: "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; both run 15 minutes with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces"
+    req: "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; v2 runs 10 minutes and v1 15, both with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces"
     check: {cmd: "python -m pytest -q tests/test_presentation.py"}
   - id: P-sources
     week: 4

@@ -101,7 +101,7 @@ export default {
     ctx.audio.chord('dark');
     if (!instant) { ctx.audio.sfx('letterbox'); ctx.audio.hush(); }
     const longRoute = [7, 4, 5, 6, 9]; const shortRoute = [7, 8, 9];
-    ctx.look.set({ letterbox: 0.1, fog: 0.0145, exposure: 0.92 }, { instant, duration: 0.9 });
+    ctx.look.set({ letterbox: 0.1, fog: 0.008, exposure: 0.92 }, { instant, duration: 0.9 });
     ctx.hud.panel(readout([
       { label: 'one route: served', value: `${Math.round(N(ctx, 'pbFourGridSPnVardOne') * 100)}%`, cls: 'sp' },
       { label: 'split: served', value: `${Math.round(N(ctx, 'pbFourGridMPnVardOne') * 100)}%`, cls: 'mp' },

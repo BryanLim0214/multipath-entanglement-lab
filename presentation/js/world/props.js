@@ -90,6 +90,55 @@ function nightMaterials(root, u = {}) {
 }
 
 /**
+ * A typeset title page drawn on a canvas: journal header, title, authors, place, then two
+ * columns of body text shown as grey lines (too small to read, as on a real page at a distance).
+ * @param {{head: string[], title: string, who: string, where: string, cite: string}} pg Page text.
+ * @returns {THREE.CanvasTexture} Texture.
+ */
+function pageTexture(pg) {
+  const W = 1024; const Hh = 1325;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#f4efe3'; g.fillRect(0, 0, W, Hh);
+  // Paper grain and a slightly darker edge.
+  for (let i = 0; i < 2400; i++) { g.fillStyle = `rgba(120,100,70,${Math.random() * 0.05})`; g.fillRect(Math.random() * W, Math.random() * Hh, 2, 2); }
+  const edge = g.createRadialGradient(W / 2, Hh / 2, Hh * 0.35, W / 2, Hh / 2, Hh * 0.75);
+  edge.addColorStop(0, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(110,80,40,0.18)');
+  g.fillStyle = edge; g.fillRect(0, 0, W, Hh);
+  g.fillStyle = '#1d1a16';
+  g.font = '600 26px Georgia, serif';
+  g.fillText(pg.head[0], 80, 92); const hw = g.measureText(pg.head[1]).width; g.fillText(pg.head[1], W - 80 - hw, 92);
+  g.fillRect(80, 108, W - 160, 3);
+  // Title, wrapped and centred.
+  g.font = '700 50px Georgia, serif';
+  const words = pg.title.split(' '); const lines = []; let line = '';
+  for (const w of words) { const t = line ? `${line} ${w}` : w; if (g.measureText(t).width > W - 200) { lines.push(line); line = w; } else line = t; }
+  lines.push(line);
+  let y = 210;
+  for (const l of lines) { g.fillText(l, (W - g.measureText(l).width) / 2, y); y += 64; }
+  g.font = '600 28px Georgia, serif'; y += 20;
+  g.fillText(pg.who, (W - g.measureText(pg.who).width) / 2, y); y += 44;
+  g.font = 'italic 25px Georgia, serif';
+  g.fillText(pg.where, (W - g.measureText(pg.where).width) / 2, y); y += 70;
+  // Body: two columns of grey lines with paragraph breaks.
+  g.fillStyle = 'rgba(40,36,30,0.55)';
+  const colW = (W - 200) / 2;
+  for (const x0 of [80, 120 + colW]) {
+    for (let yy = y, k = 0; yy < Hh - 150; yy += 22, k++) {
+      if (k % 9 === 8) continue;
+      const w = k % 9 === 7 ? colW * (0.35 + Math.random() * 0.4) : colW * (0.94 + Math.random() * 0.06);
+      g.fillRect(x0, yy, w, 9);
+    }
+  }
+  g.fillStyle = '#1d1a16'; g.font = '22px Georgia, serif';
+  g.fillText(pg.cite, (W - g.measureText(pg.cite).width) / 2, Hh - 80);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/**
  * Scale a node so its bounding box has a given largest side.
  * @param {object} o Object. @param {number} size Target size.
  */
@@ -275,6 +324,16 @@ export function createProps(ctx, basin, assets) {
     H11: museum(desk, 'medal', 1.5, true),
     H12: museum(desk, 'paper', 1.7, true),
   };
+  // The two papers get real title pages, so the audience can read what each one is.
+  const byId = Object.fromEntries([...(ctx.story.timeline || []), ...(Array.isArray(ctx.story.history) ? ctx.story.history : [])].filter((h) => h && h.id).map((h) => [h.id, h]));
+  const pages = {
+    H1: { head: ['PHYSICAL REVIEW', 'VOLUME 47 · 1935'], title: 'Can Quantum-Mechanical Description of Physical Reality Be Considered Complete?', who: 'A. EINSTEIN, B. PODOLSKY AND N. ROSEN', where: 'Institute for Advanced Study, Princeton, New Jersey', cite: byId.H1 ? byId.H1.citation : '' },
+    H12: { head: ['IEEE GLOBECOM 2024', 'CAPE TOWN'], title: 'On the Concurrent Multipath Entanglement Distribution in Quantum Networks', who: 'J. HALDER, E. MATUS AND G. FETTWEIS', where: 'Technische Universität Dresden, Germany', cite: byId.H12 ? byId.H12.citation : '' },
+  };
+  for (const [id, pg] of Object.entries(pages)) {
+    const tex = pageTexture(pg);
+    objects[id].traverse((o) => { if (o.isMesh) { o.material.map = tex; o.material.color.set(0xffffff); o.material.needsUpdate = true; } });
+  }
   const museumLight = new THREE.PointLight(0xfff0dc, 0, 9, 1.2);
   ctx.scene.add(museumLight);
 

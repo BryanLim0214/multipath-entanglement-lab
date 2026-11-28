@@ -56,7 +56,7 @@ export const verdictScene = {
         bag.wait(5).then((ok) => { if (ok) props.receiver.wave(false); });
       }
       ctx.rails.cut(close.pos, close.look);
-      ctx.look.set({ fog: 0.008 }, { instant, duration: 6 });
+      ctx.look.set({ fog: 0.0042 }, { instant, duration: 6 });
       const wide = ctx.rails.frame([0, 2, 0], 30, 30, 34);
       ctx.rails.fly(wide.pos, wide.look, { duration: 14 * d, lift: 6, ease: 'power1.inOut', drift: 0.3 });
       ctx.audio.chord('s11');
@@ -68,7 +68,7 @@ export const verdictScene = {
         <li><span class="k new">new</span><span class="v">The spare-seat rule explains most of the quick planner's gap.</span></li></ul>`);
       return;
     }
-    ctx.look.set({ fog: 0.008 }, { instant: true });
+    ctx.look.set({ fog: 0.0042 }, { instant: true });
     const high = ctx.rails.frame([0, 0, 4], 34, 10, 62);
     ctx.rails.fly(high.pos, high.look, { duration: 6 * d, lift: 4, drift: 0.3 });
     ctx.audio.chord('s12');
@@ -97,7 +97,7 @@ export const epilogueScene = {
     const h = ctx.story.hero;
     const a = basin.townPos(h.from); const b = basin.townPos(h.to);
     const c = a.clone().lerp(b, 0.5);
-    ctx.look.set({ fog: 0.008 }, { instant: true });
+    ctx.look.set({ fog: 0.0042 }, { instant: true });
     ctx.rails.fly([c.x - 30, 14, c.z + 34], [c.x + 6, 4, c.z - 4], { duration: instant ? 0 : 5, lift: 6, drift: 0.25 });
   },
 

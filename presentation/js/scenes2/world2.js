@@ -98,7 +98,7 @@ export async function buildWorld(ctx, progress) {
   progress(0.55, 'Spinning the thread of time');
   await nextFrame();
   ctx.keep('sky', () => createThread(ctx, {
-    spine: SKY_SPINE, items: ctx.story.timeline, turns: 44,
+    spine: SKY_SPINE, items: ctx.story.timeline, turns: 44, ground: basin.heightAt,
     uFn: (i, n) => 0.05 + 0.9 * (i / (n - 1)),
   }));
   ctx.keep('landscape', () => createLandscape(ctx, { origin: [TABLE.x, TABLE.y + 0.3, TABLE.z - 0.5] }));
@@ -116,11 +116,13 @@ export async function buildWorld(ctx, progress) {
   table.group.scale.setScalar(0.001);
   table.reveal.value = 0;
   show(ctx, ['basin']);
-  // Night lighting: the stage's warm studio lights give way to the basin's moonlight.
+  // Dusk lighting: the stage's studio lights give way to the basin's sun, sky and moon, and the
+  // grade lifts colour a little so the projector does not wash it out.
   const L = ctx.stage.lights;
   L.hemi.intensity = 0.0; L.key.intensity = 0.0; L.rim.intensity = 0.0;
-  ctx.look.setBaseFog(0.0105);
-  ctx.stage.scene.fog.density = 0.0105;
+  ctx.stage.uniforms.saturation.value = 1.12;
+  ctx.look.setBaseFog(0.005);
+  ctx.stage.scene.fog.density = 0.005;
   // Behind the gate: a slow, high view of the basin.
   ctx.rails.cut([46, 30, 58], [0, 0, 4]);
   ctx.rails.setDrift(0.6);

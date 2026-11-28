@@ -118,7 +118,7 @@ async function boot() {
     document.body.classList.add('talk-started');
     gsap.to(gate, { opacity: 0, duration: reduced ? 0 : 1.2, ease: 'power2.inOut', onComplete: () => { gate.hidden = true; } });
     if (params.has('record')) {
-      // Backup video: record the score and let the talk play itself on the 15-minute plan.
+      // Backup video: record the score and let the talk play itself on the run-of-show plan.
       const { recordScore, autoplay } = await import('./record.js');
       const rec = window.Tone ? recordScore() : null;
       director.start();

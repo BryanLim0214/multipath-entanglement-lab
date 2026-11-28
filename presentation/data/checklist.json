@@ -1,7 +1,7 @@
 {
  "note": "Written by presentation/tools/snapshot_checklist.py from the tracker's last run and git history.",
  "tracker_run": "2026-11-28",
- "tracker_sha256": "ca09d800aed0d23af90db1570c6885889e61bb3f5e9323a74ec4744e1deff418",
+ "tracker_sha256": "40eca0ad2e4ad6b803d019aa403255c2757d28cae8336c1cf5d90eb8d52c3574",
  "status": {
   "W1-notes": "PASS",
   "W1-assumptions": "PASS",
@@ -99,7 +99,7 @@
   "D-rerun": "Another person can rerun your code from the README",
   "D-rerun-human": "Another person can rerun your code from the README (a real person)",
   "P-story-data": "(ours) Every number in the live talk comes from results/ through presentation/tools/export_story.py",
-  "P-script": "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; both run 15 minutes with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces",
+  "P-script": "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; v2 runs 10 minutes and v1 15, both with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces",
   "P-sources": "(ours) Every history milestone in the thread of time has a checked citation",
   "P-storyboard": "(ours) Storyboard is the single source of truth the showrunner agent checks against",
   "P-assets": "(ours) Every 3D model and texture in the talk is CC0, public domain or ours, and credited with its source, license and sha256",
