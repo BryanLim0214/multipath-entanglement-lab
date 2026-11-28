@@ -50,10 +50,18 @@ export function createDirector({ script, modules, ctx, hud, audio }) {
       audio.scene(s.scene.id);
       await mod.mount(ctx, { instant, fromStep: s.stepNo });
     }
-    hud.setStep(s.step);
+    // A chapter opens with its card; captions wait until the card has cleared.
+    let captionDelay = instant ? 0 : 0.5;
+    if (sceneChanged && ctx.cards && !instant && s.scene.question) {
+      const dur = ctx.cards.show(s.scene, s.sceneNo, { onHit: () => audio.sfx('cardHit') });
+      captionDelay = Math.max(0.5, dur - 0.6);
+    }
+    hud.setStep(s.step, { delay: captionDelay });
     broadcast();
     location.replace(`#/${s.step.id}`);
     ctx.subNext = null;
+    if (ctx.quality && ctx.quality.applyPending) ctx.quality.applyPending();
+    if (ctx.look) ctx.look.reset(instant);
     // Clear what the previous step made (labels, overlays, step objects) and the side panel.
     if (ctx.currentBag) ctx.currentBag.stepReset();
     ctx.hud.panel('');
@@ -81,7 +89,7 @@ export function createDirector({ script, modules, ctx, hud, audio }) {
     const n = steps[idx + 1];
     channel.postMessage({
       type: 'state', idx, total: steps.length, startedAt: startedAt.t,
-      scene: { id: s.scene.id, title: s.scene.title, budget_s: s.scene.budget_s, no: s.sceneNo },
+      scene: { id: s.scene.id, title: s.scene.title, part: s.scene.part || '', question: s.scene.question || '', budget_s: s.scene.budget_s, no: s.sceneNo },
       step: s.step, next: n ? { id: n.step.id, kid: n.step.kid, scene: n.scene.title } : null,
       budgets: script.scenes.map((sc) => ({ id: sc.id, title: sc.title, budget_s: sc.budget_s })),
     });
@@ -113,6 +121,8 @@ export function createDirector({ script, modules, ctx, hud, audio }) {
       return queue(0);
     },
     next() {
+      // A click during a chapter card clears the card instead of moving on.
+      if (ctx.cards && ctx.cards.active()) { ctx.cards.clear(); return; }
       // A scene can consume Next for its own sub-steps (the history cards in s1).
       if (ctx.subNext && ctx.subNext()) return;
       if (idx < steps.length - 1) queue(idx + 1);

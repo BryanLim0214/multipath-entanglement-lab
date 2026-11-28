@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { gsap } from 'gsap';
-import { makeCity, makeRoad, makeArc, makeBeads, makePlanePool, makeRing, makeDust, PALETTE, disposeDeep } from './kit.js';
+import { makeCity, makeRoad, makeArc, makeBeads, makePlanePool, makeRing, makeDust, strandMaterial, PALETTE, disposeDeep } from './kit.js';
 
 export const SLOTS = 6;
 
@@ -28,10 +28,14 @@ export function rng(seed) {
 /**
  * Build a grid.
  * @param {object} ctx Talk context.
- * @param {{origin?: number[], spacing?: number, rows?: number, cols?: number}} [o] Options.
+ * @param {{origin?: number[], spacing?: number, rows?: number, cols?: number, skin?: string, basin?: object}} [o] Options.
+ * skin "classic" (porcelain spheres), "world" (anchored to a basin's towers and highways) or
+ * "holo" (glowing nodes and light lines on a model table).
  * @returns {object} Grid API.
  */
 export function createGrid(ctx, o = {}) {
+  const skin = o.skin || 'classic';
+  const basin = o.basin;
   const S = o.spacing ?? 5;
   const rows = o.rows ?? 3;
   const cols = o.cols ?? 3;
@@ -43,10 +47,22 @@ export function createGrid(ctx, o = {}) {
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const id = r * cols + c + 1;
-      const pos = new THREE.Vector3((c - (cols - 1) / 2) * S, 0, (r - (rows - 1) / 2) * S);
-      const city = makeCity(pos);
+      let pos = new THREE.Vector3((c - (cols - 1) / 2) * S, 0, (r - (rows - 1) / 2) * S);
+      let ground = pos.clone();
+      let city;
+      if (skin === 'world') {
+        // In the world, a town's pairs anchor at the top of its repeater tower.
+        pos = basin.towerTop(id); ground = basin.townPos(id);
+        city = makeCity(pos, 0.24);
+      } else if (skin === 'holo') {
+        city = makeCity(pos, 0.3);
+        city.u.emitColor.value.set(0x9fd8ff);
+        city.u.emit.value = 0.6;
+      } else {
+        city = makeCity(pos);
+      }
       group.add(city.group);
-      cities.set(id, { id, pos, ...city });
+      cities.set(id, { id, pos, ground, ...city });
     }
   }
   const roads = new Map();
@@ -57,16 +73,32 @@ export function createGrid(ctx, o = {}) {
       if (!b) continue;
       if (nb === id + 1 && (id % cols) === 0) continue;
       const key = `${id}-${nb}`;
-      const road = makeRoad(a.pos, b.pos);
-      group.add(road.mesh);
+      let road;
       const slots = [];
-      for (let k = 0; k < SLOTS; k++) slots.push(a.pos.clone().lerp(b.pos, 0.24 + k * (0.52 / (SLOTS - 1))).add(new THREE.Vector3(0, 0.14, 0)));
+      if (skin === 'world') {
+        // A highway of light that follows the ground, with six seat slots on its middle stretch.
+        const curve = basin.roadCurve(id, nb);
+        const mat = strandMaterial(0xffb26b, { glow: 0.35, base: 0.18, flow: 0.04, density: 70 });
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.05, 6, false), mat.material);
+        road = { mesh, u: mat.u, curve };
+        for (let k = 0; k < SLOTS; k++) slots.push(curve.getPointAt(0.33 + k * (0.34 / (SLOTS - 1))).add(new THREE.Vector3(0, 0.22, 0)));
+      } else if (skin === 'holo') {
+        const mat = strandMaterial(0x9fd8ff, { glow: 0.45, base: 0.45, flow: 0.15, density: 8 });
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a.pos, b.pos), 8, 0.025, 6, false), mat.material);
+        road = { mesh, u: mat.u };
+        for (let k = 0; k < SLOTS; k++) slots.push(a.pos.clone().lerp(b.pos, 0.24 + k * (0.52 / (SLOTS - 1))).add(new THREE.Vector3(0, 0.12, 0)));
+      } else {
+        road = makeRoad(a.pos, b.pos);
+        for (let k = 0; k < SLOTS; k++) slots.push(a.pos.clone().lerp(b.pos, 0.24 + k * (0.52 / (SLOTS - 1))).add(new THREE.Vector3(0, 0.14, 0)));
+      }
+      group.add(road.mesh);
       roads.set(key, { key, a: id, b: nb, ...road, slots, seats: 0, index: keys.length });
       keys.push(key);
     }
   }
-  const empty = makeBeads(keys.length * SLOTS, { radius: 0.07, glow: 0, color: 0x4a4038 });
-  const seats = makeBeads(keys.length * SLOTS, { radius: 0.12, glow: 1.6, color: PALETTE.gold });
+  const big = skin === 'world' ? 1.6 : 1;
+  const empty = makeBeads(keys.length * SLOTS, { radius: 0.07 * big, glow: 0, color: skin === 'classic' ? 0x4a4038 : 0x2a3552 });
+  const seats = makeBeads(keys.length * SLOTS, { radius: 0.12 * big, glow: 1.6, color: PALETTE.gold });
   group.add(empty.mesh, seats.mesh);
   const planes = makePlanePool(keys.length * SLOTS);
   group.add(planes.group);
@@ -133,13 +165,14 @@ export function createGrid(ctx, o = {}) {
      */
     build(instant, sound = true) {
       group.visible = true;
-      for (const c of cities.values()) c.mesh.scale.setScalar(instant ? 0.55 : 0.0001);
+      const anchor = skin === 'classic' ? 0.55 : skin === 'world' ? 0.24 : 0.3;
+      for (const c of cities.values()) c.mesh.scale.setScalar(instant ? anchor : 0.0001);
       for (const r of roads.values()) r.u.progress.value = instant ? 1 : 0;
       empty.hideAll();
       if (instant) { api.showSlots(true); return Promise.resolve(); }
       const tl = gsap.timeline();
       [...cities.values()].forEach((c, i) => {
-        tl.to(c.mesh.scale, { x: 0.55, y: 0.55, z: 0.55, duration: 0.7, ease: 'power3.out', onStart: () => sound && ctx.audio.sfx('cityTap', api.worldPos(c.id), { deg: i }) }, i * 0.11);
+        tl.to(c.mesh.scale, { x: anchor, y: anchor, z: anchor, duration: 0.7, ease: 'power3.out', onStart: () => sound && ctx.audio.sfx('cityTap', api.worldPos(c.id), { deg: i }) }, i * 0.11);
       });
       [...roads.values()].forEach((r, i) => tl.to(r.u.progress, { value: 1, duration: 0.8, ease: 'power2.inOut' }, 0.9 + i * 0.05));
       tl.call(() => api.showSlots(true), null, 1.8);
@@ -198,7 +231,7 @@ export function createGrid(ctx, o = {}) {
       const promises = [];
       let roadNo = 0;
       for (const r of roads.values()) {
-        const a = cities.get(r.a).pos;
+        const a = skin === 'world' ? cities.get(r.a).ground.clone().add(new THREE.Vector3(0, 0.6, 0)) : cities.get(r.a).pos;
         let landed = 0;
         const delayRoad = roadNo * 0.07 / speed;
         if (o2.sound !== false) ctx.audio.sfx('launch', api.worldPos(r.a), { delay: delayRoad });
@@ -250,7 +283,8 @@ export function createGrid(ctx, o = {}) {
      */
     arc(nodes, hex, o2 = {}) {
       const pts = nodes.map((id) => cities.get(id).pos);
-      const arc = makeArc(pts, hex, { lift: o2.lift ?? 1.1, radius: o2.radius ?? 0.07, glow: o2.glow ?? 1.2 });
+      const scale = skin === 'world' ? 1.8 : 1;
+      const arc = makeArc(pts, hex, { lift: (o2.lift ?? 1.1) * scale, radius: (o2.radius ?? 0.07) * (skin === 'world' ? 1.5 : 1), glow: o2.glow ?? 1.2 });
       group.add(arc.mesh);
       arcs.add(arc);
       if (o2.instant) arc.u.progress.value = 1;

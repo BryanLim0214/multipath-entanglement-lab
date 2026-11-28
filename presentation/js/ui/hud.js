@@ -53,7 +53,8 @@ export function createHud(story, script, opts) {
      * @param {number} sceneNo Index from 0.
      */
     setScene(scene, sceneNo) {
-      el.index.textContent = `${String(sceneNo).padStart(2, '0')} / ${String(script.scenes.length - 1).padStart(2, '0')}`;
+      const chapters = script.scenes.filter((sc) => sc.question).length || script.scenes.length - 1;
+      el.index.innerHTML = `${String(sceneNo).padStart(2, '0')} / ${String(chapters).padStart(2, '0')}${scene.part ? `<span class="part">${scene.part}</span>` : ''}`;
       const title = scene.title.replace(/(or one\?)$/, '<em>$1</em>');
       el.title.innerHTML = title;
       if (!opts.reduced) {
@@ -66,11 +67,12 @@ export function createHud(story, script, opts) {
      * Show the caption for a step.
      * @param {object} step Script step.
      */
-    setStep(step) {
+    setStep(step, o = {}) {
       splits.forEach((s) => s.revert());
       splits = [];
-      reveal(el.kid, fillHtml(step.kid, story.num), 0.15);
-      reveal(el.student, fillHtml(step.student, story.num), 0.55);
+      const d = o.delay ?? 0.15;
+      reveal(el.kid, fillHtml(step.kid, story.num), d);
+      reveal(el.student, fillHtml(step.student, story.num), d + 0.4);
       el.expertText.innerHTML = fillHtml(step.expert, story.num);
       el.expertSource.textContent = `step ${step.id}. Every number here is generated from results/ into presentation/data/story.json.`;
     },

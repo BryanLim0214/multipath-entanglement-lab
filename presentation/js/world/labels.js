@@ -54,7 +54,12 @@ export function createLabels(stage, layer) {
         el,
         set(newHtml) { el.innerHTML = newHtml; },
         show(b) { it.visible = b; if (!b) el.style.visibility = 'hidden'; },
-        remove() { items.delete(it); el.remove(); },
+        remove() {
+          // Fade out over 250 ms, then drop the element.
+          el.style.transition = 'opacity 250ms ease-out';
+          el.style.opacity = '0';
+          setTimeout(() => { items.delete(it); el.remove(); }, 260);
+        },
       };
     },
     /** Remove every label. */

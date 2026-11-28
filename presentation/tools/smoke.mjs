@@ -19,6 +19,9 @@ fs.mkdirSync(outDir, { recursive: true });
 const modPath = process.env.PLAYWRIGHT_MODULE;
 const { chromium } = await import(modPath ? pathToFileURL(modPath).href : 'playwright');
 const DWELL = Number(process.env.SMOKE_DWELL_MS || 2600);
+// v2 is the default talk; SMOKE_V1=1 walks the v1 fallback (index.html?v1).
+const V1 = !!process.env.SMOKE_V1;
+const SCRIPT = path.join(root, V1 ? 'presentation/story/script.json' : 'presentation/story/script_v2.json');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
 
@@ -51,11 +54,13 @@ async function walk(browser, url, mode) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: mode.throttle });
   }
   await page.goto(url);
-  await page.waitForTimeout(2500);
+  // Wait for the preload (models, textures, shader warm-up), then leave the gate.
+  await page.waitForSelector('#preload.done', { timeout: 120000 }).catch(() => errors.push('preload did not finish'));
+  await page.waitForTimeout(800);
   await page.keyboard.press('Enter');
   const total = await page.evaluate(() => window.__talk.director.steps.length);
   const steps = [];
-  const expectedIds = JSON.parse(fs.readFileSync(path.join(root, 'presentation/story/script.json'), 'utf8')).scenes.flatMap((sc) => sc.steps.map((st) => st.id));
+  const expectedIds = JSON.parse(fs.readFileSync(SCRIPT, 'utf8')).scenes.flatMap((sc) => sc.steps.map((st) => st.id));
   for (let i = 0; i < total; i++) {
     // Wait until the talk reports this step (a slow machine may take a moment to set up a scene).
     await page.waitForFunction((id) => location.hash === `#/${id}`, expectedIds[i], { timeout: 20000 }).catch(() => {});
@@ -77,7 +82,7 @@ async function walk(browser, url, mode) {
   const backend = await page.evaluate(() => document.documentElement.dataset.backend);
   await page.close();
   const ids = steps.map((s) => s.id);
-  const expected = await (async () => { const s = JSON.parse(fs.readFileSync(path.join(root, 'presentation/story/script.json'), 'utf8')); return s.scenes.flatMap((sc) => sc.steps.map((st) => st.id)); })();
+  const expected = await (async () => { const s = JSON.parse(fs.readFileSync(SCRIPT, 'utf8')); return s.scenes.flatMap((sc) => sc.steps.map((st) => st.id)); })();
   const missing = expected.filter((id) => !ids.includes(id));
   const slowest = [...steps].sort((a, b) => a.fps - b.fps).slice(0, 5).map((s) => `${s.id}:${s.fps}`);
   return { backend, steps: steps.length, min_fps: Math.min(...steps.map((s) => s.fps)), median_fps: steps.map((s) => s.fps).sort((a, b) => a - b)[Math.floor(steps.length / 2)], slowest_steps: slowest, final_tier: steps[steps.length - 1].tier, missing_steps: missing, errors };
@@ -87,12 +92,13 @@ const { server, port } = await serve();
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome', headless: true, args: ['--enable-unsafe-webgpu', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const base = `http://127.0.0.1:${port}/presentation/index.html`;
 const runs = {};
-runs.WebGPU = await walk(browser, base, { name: 'webgpu' });
-runs.WebGL2 = await walk(browser, `${base}?webgl&tier=low`, { name: 'webgl_low_cpu4x_4by3', throttle: 4, viewport: { width: 1024, height: 768 } });
+const q = V1 ? '?v1&' : '?';
+runs.WebGPU = await walk(browser, V1 ? `${base}?v1` : base, { name: V1 ? 'v1_webgpu' : 'webgpu' });
+runs.WebGL2 = await walk(browser, `${base}${q}webgl&tier=low`, { name: V1 ? 'v1_webgl_low' : 'webgl_low_cpu4x_4by3', throttle: 4, viewport: { width: 1024, height: 768 } });
 await browser.close();
 server.close();
 const failures = Object.values(runs).reduce((n, r) => n + r.errors.length + r.missing_steps.length, 0);
-const report = { date: new Date().toISOString().slice(0, 10), dwell_ms: DWELL, failures, runs };
+const report = { date: new Date().toISOString().slice(0, 10), script: V1 ? 'v1' : 'v2', dwell_ms: DWELL, failures, runs };
 fs.writeFileSync(path.join(here, 'smoke_report.json'), `${JSON.stringify(report, null, 1)}\n`);
 console.log(JSON.stringify(report, null, 1));
 process.exit(failures ? 1 : 0);

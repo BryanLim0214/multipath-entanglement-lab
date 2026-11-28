@@ -80,6 +80,28 @@ export function createAudio() {
   let currentChord = [];
   let panFn = () => 0;
 
+  /**
+   * The night bed: wind made of filtered noise, high-passed so small classroom speakers carry it,
+   * plus a quiet airy fifth an octave up. A storm level opens the wind and adds gusts.
+   * @param {object} Tone Tone.js.
+   * @param {object} master Master bus.
+   * @param {object} verbSend Reverb send.
+   * @returns {object} Night bed controls.
+   */
+  function buildNight(Tone, master, verbSend) {
+    const wind = new Tone.Noise({ type: 'pink', volume: -38 });
+    const hp = new Tone.Filter({ type: 'highpass', frequency: 120, Q: 0.5 });
+    const lp = new Tone.Filter({ type: 'lowpass', frequency: 700, Q: 0.7 });
+    const gust = new Tone.LFO({ frequency: 0.07, min: 420, max: 1100 }).start();
+    gust.connect(lp.frequency);
+    const gain = new Tone.Gain(0).connect(master);
+    wind.chain(hp, lp, gain);
+    lp.connect(verbSend);
+    const air = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 6, decay: 1, sustain: 1, release: 8 }, volume: -40 }).connect(verbSend);
+    const air2 = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 7, decay: 1, sustain: 1, release: 8 }, volume: -43 }).connect(verbSend);
+    return { wind, gain, lp, gust, air, air2, on: false };
+  }
+
   /** Build the whole graph. Called once, after Tone.start(). */
   async function build() {
     const Tone = T();
@@ -181,6 +203,7 @@ export function createAudio() {
       ticks: noisePool(noiseVoice('white', 'bandpass', 4200, 3, -26), 6),
       crackle: noisePool(noiseVoice('white', 'highpass', 2500, 0.7, -19), 4),
       rumble: noisePool(noiseVoice('brown', 'lowpass', 300, 0.8, -16), 2),
+      night: buildNight(Tone, master, verbSend),
     };
   }
 
@@ -220,6 +243,27 @@ export function createAudio() {
     },
     /** @returns {boolean} Whether sound is on. */
     isOn: () => ready && !muted,
+    /** @param {number} db Change the master volume by this many decibels (keys - and =). */
+    volume(db) { if (!parts) return; const g = parts.master.gain; g.value = Math.max(0.05, Math.min(2.5, g.value * 10 ** (db / 20))); },
+    /**
+     * Start or stop the night bed (wind and air).
+     * @param {boolean} on On or off.
+     */
+    night(on) {
+      if (!live()) return;
+      const n = parts.night;
+      const t = now();
+      if (on && !n.on) { n.wind.start(t); n.gain.gain.rampTo(1, 4); n.air.triggerAttack('A4', t); n.air2.triggerAttack('E5', t + 1); n.on = true; }
+      if (!on && n.on) { n.gain.gain.rampTo(0, 3); n.air.triggerRelease(t); n.air2.triggerRelease(t); n.on = false; }
+    },
+    /** @param {number} k Storm level 0 (clear) to 1 (storm): opens the wind and speeds the gusts. */
+    storm(k) {
+      if (!live()) return;
+      const n = parts.night;
+      n.wind.volume.rampTo(-38 + 16 * k, 1.5);
+      n.gust.frequency.rampTo(0.07 + 0.5 * k, 1.5);
+      n.gust.max = 1100 + 2600 * k;
+    },
     /** Toggle mute. @returns {boolean} New muted state. */
     toggleMute() { muted = !muted; if (window.Tone) T().getDestination().mute = muted; return muted; },
     /** @param {(pos:object)=>number} fn Maps a world position to a pan value. */
@@ -344,6 +388,20 @@ export function createAudio() {
           parts.bells.play('B4', '2n', t, -0.2, 0.5);
           parts.bells.play('F#5', '2n', t + 0.3, 0.1, 0.5);
           parts.bells.play('B5', '1n', t + 0.6, 0.2, 0.45);
+          break;
+        case 'cardHit':
+          parts.sub.triggerAttackRelease('D1', '2n', slot(parts.sub, t), 0.45);
+          parts.bells.play('D4', '1n', t + 0.02, -0.25, 0.42);
+          parts.bells.play('A4', '1n', t + 0.06, 0.25, 0.38);
+          parts.glass.play('E7', '16n', t + 0.1, 0, 0.25);
+          break;
+        case 'letterbox':
+          parts.sub.triggerAttackRelease('A0', '1n', slot(parts.sub, t, 1.5), 0.8);
+          parts.rumble.play(1.8, t, 0, { attack: 0.05, decay: 1.8, vel: 0.5 });
+          break;
+        case 'hero':
+          parts.bells.play('D5', '2n', t, pan, 0.6);
+          parts.bells.play('A5', '1n', t + 0.22, pan, 0.55);
           break;
         case 'gold':
           parts.bells.play('A6', '1n', t, pan, 0.4);

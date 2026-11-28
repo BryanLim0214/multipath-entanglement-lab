@@ -19,9 +19,10 @@ class HelixStrand extends THREE.Curve {
    * @param {number} phase Angle offset (0 or PI).
    * @param {(u:number)=>number} radius Radius along the spine.
    */
-  constructor(spine, phase, radius) {
+  constructor(spine, phase, radius, turns = TURNS) {
     super();
     this.spine = spine;
+    this.turns = turns;
     this.phase = phase;
     this.radius = radius;
     this.up = new THREE.Vector3(0, 1, 0);
@@ -36,7 +37,7 @@ class HelixStrand extends THREE.Curve {
     this.spine.getTangentAt(u, this.t);
     this.side.crossVectors(this.t, this.up).normalize();
     this.lift.crossVectors(this.side, this.t).normalize();
-    const a = u * TURNS * Math.PI * 2 + this.phase;
+    const a = u * this.turns * Math.PI * 2 + this.phase;
     const r = this.radius(u);
     return out.addScaledVector(this.side, Math.cos(a) * r).addScaledVector(this.lift, Math.sin(a) * r);
   }
@@ -56,14 +57,16 @@ export function milestoneU(idx, n, year) {
 /**
  * Build the thread and its milestones.
  * @param {object} ctx Talk context.
+ * @param {{spine?: number[][], items?: object[], turns?: number, uFn?: Function}} [o] Path, stops and spacing.
  * @returns {object} Thread API.
  */
-export function createThread(ctx) {
-  const spine = new THREE.CatmullRomCurve3(SPINE_POINTS.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+export function createThread(ctx, o = {}) {
+  const spine = new THREE.CatmullRomCurve3((o.spine || SPINE_POINTS).map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+  const turns = o.turns ?? TURNS;
   const radius = (u) => 0.62 * Math.min(1, u / 0.012) * Math.min(1, (1 - u) / 0.05 + 0.15);
   const group = new THREE.Group();
   const strands = [0, Math.PI].map((phase, k) => {
-    const curve = new HelixStrand(spine, phase, radius);
+    const curve = new HelixStrand(spine, phase, radius, turns);
     const geo = new THREE.TubeGeometry(curve, 5200, 0.05, 6, false);
     const { material, u } = strandMaterial(k ? 0xffd08a : PALETTE.gold, { glow: 0.55, flow: 0.012, density: 260, base: 0.62 });
     u.progress.value = 0;
@@ -73,10 +76,10 @@ export function createThread(ctx) {
     return { curve, mesh, u };
   });
 
-  const history = ctx.story.history;
+  const history = o.items || ctx.story.history;
   const ringGeo = new THREE.TorusGeometry(1.25, 0.03, 8, 96);
   const milestones = history.map((item, i) => {
-    const u = milestoneU(i, history.length, item.year);
+    const u = o.uFn ? o.uFn(i, history.length, item) : milestoneU(i, history.length, item.year);
     const pos = spine.getPointAt(u);
     const tan = spine.getTangentAt(u);
     const { material, u: mu } = strandMaterial(PALETTE.gold, { glow: 0.0, flow: 0, density: 0, base: 0.35 });

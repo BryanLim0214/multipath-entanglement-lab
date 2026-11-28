@@ -13,6 +13,8 @@ import { createDirector } from './director.js';
 import { createAudio } from './audio/engine.js';
 import { initialTier, watchQuality, reducedMotion } from './quality.js';
 import { SCENES } from './scenes/index.js';
+import { createLook } from './look.js';
+import { createCards } from './ui/cards.js';
 
 gsap.registerPlugin(CustomEase);
 CustomEase.create('flight', 'M0,0 C0.55,0 0.18,1 1,1');
@@ -43,8 +45,16 @@ function fatal(e) {
 async function boot() {
   const params = new URLSearchParams(location.search);
   const reduced = reducedMotion();
-  const [story, script] = await Promise.all([getJson('data/story.json'), getJson('story/script.json')]);
+  // v2 (the night world and the hero) is the default; ?v1 keeps the first version as a fallback.
+  const V2 = !params.has('v1');
+  const progress = (k, label) => {
+    document.getElementById('preload-fill').style.width = `${Math.round(k * 100)}%`;
+    if (label) document.getElementById('preload-label').textContent = label;
+  };
+  progress(0.05, 'Reading the data');
+  const [story, script] = await Promise.all([getJson('data/story.json'), getJson(V2 ? 'story/script_v2.json' : 'story/script.json')]);
   await document.fonts.ready;
+  progress(0.2, 'Starting the 3D stage');
 
   const tier = initialTier();
   const stage = await createStage(document.getElementById('stage'), { forceWebGL: params.has('webgl'), tier });
@@ -70,9 +80,23 @@ async function boot() {
     tier,
   };
   const quality = watchQuality(stage, tier, (t) => { ctx.tier = t; console.info(`quality: ${t.name}`); });
-  const director = createDirector({ script, modules: SCENES, ctx, hud, audio });
+  ctx.quality = quality;
+  ctx.look = createLook(stage, { reduced });
+  ctx.cards = V2 ? createCards(script, { reduced }) : null;
+  ctx.v2 = V2;
+  if (!V2) document.getElementById('gate-kicker').textContent = `A live talk in ${script.scenes.length} scenes`;
+  let modules = SCENES;
+  if (V2) {
+    const v2 = await import('./scenes2/index.js');
+    modules = v2.SCENES;
+    progress(0.35, 'Building the basin');
+    await v2.prepare(ctx, (k, label) => progress(0.35 + 0.6 * k, label));
+  }
+  const director = createDirector({ script, modules, ctx, hud, audio });
   window.__talk = { director, ctx, stage, quality };
   document.documentElement.dataset.backend = stage.backend;
+  progress(1, 'Ready');
+  document.getElementById('preload').classList.add('done');
 
   const gate = document.getElementById('gate');
   let started = false;
@@ -118,6 +142,8 @@ async function boot() {
     else if (lower === 'q') quality.cycle();
     else if (lower === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
     else if (k === 'Home') director.goto(0);
+    else if (k === '[' || k === ']') stage.uniforms.exposure.value = Math.max(0.6, Math.min(1.6, stage.uniforms.exposure.value + (k === ']' ? 0.05 : -0.05)));
+    else if (k === '-' || k === '=') audio.volume(k === '=' ? 1.5 : -1.5);
     else if (ctx.onKey) ctx.onKey(k);
   }
   ctx.handleKey = handleKey;

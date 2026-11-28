@@ -4,18 +4,22 @@
  * Glow is selective: only materials that set a glow amount through glowMRT() feed the bloom.
  */
 import * as THREE from 'three/webgpu';
-import { pass, mrt, output, float, uniform, vec2, vec3, vec4, screenUV, hash, time, mix, smoothstep, length, Fn } from 'three/tsl';
+import { pass, mrt, output, float, uniform, vec2, vec3, vec4, screenUV, hash, mix, smoothstep, length, Fn } from 'three/tsl';
+
+/** One clock for every shader: advanced by the stage each frame (or by the capture clock), never by TSL `time`. */
+export const uTime = uniform(0);
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
 
 export const PALETTE = {
-  graphite: 0x15120f,
-  fog: 0x1b1714,
+  graphite: 0x0b1020,
+  fog: 0x0c1224,
   porcelain: 0xe9e2d6,
   filament: 0x6f665b,
   gold: 0xffb347,
   goldDeep: 0xd9822b,
   mp: 0x56b4e9,
-  sp: 0xf28a3c,
+  sp: 0xff6b3d,
   ext: 0x2fd3a0,
   fail: 0xe5534b,
   ink: 0xf3ede4,
@@ -42,16 +46,16 @@ export async function createStage(host, opts) {
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: !!opts.forceWebGL, powerPreference: 'high-performance' });
   await renderer.init();
   renderer.setClearColor(PALETTE.graphite, 1);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.0;
   host.appendChild(renderer.domElement);
   const backend = renderer.backend && renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.fog);
-  scene.fog = new THREE.FogExp2(PALETTE.fog, 0.018);
+  scene.fog = new THREE.FogExp2(PALETTE.fog, 0.016);
   // A matte ground far below the set pieces catches the key light and gives the void a floor.
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 64), new THREE.MeshStandardNodeMaterial({ color: 0x1c1814, roughness: 0.96, metalness: 0 }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 64), new THREE.MeshStandardNodeMaterial({ color: 0x121829, roughness: 0.96, metalness: 0 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.7;
   scene.add(ground);
@@ -79,24 +83,37 @@ export async function createStage(host, opts) {
   const grainAmt = uniform(opts.tier.grain);
   const vignetteAmt = uniform(0.55);
   const fadeToBlack = uniform(0);
-  const finalNode = Fn(() => {
-    const base = color.rgb.add(bloomNode.rgb);
+  const exposure = uniform(1);
+  /**
+   * The finishing grade shared by every full pipeline: exposure, vignette, grain, fade.
+   * @param {object} base Color node (rgb).
+   * @returns {object} Final vec4 node.
+   */
+  const grade = (base) => Fn(() => {
     const d = length(screenUV.sub(vec2(0.5)));
     const vig = smoothstep(float(0.85), float(0.25), d).mul(vignetteAmt).add(float(1).sub(vignetteAmt));
     const px = screenUV.mul(vec2(1920.0, 1080.0)).floor();
-    const n = hash(px.x.add(px.y.mul(1931.0)).add(time.mul(60.0).floor().mul(7919.0))).sub(0.5).mul(grainAmt);
-    const graded = base.mul(vig).add(vec3(n));
+    const n = hash(px.x.add(px.y.mul(1931.0)).add(uTime.mul(60.0).floor().mul(7919.0))).sub(0.5).mul(grainAmt);
+    const graded = base.mul(exposure).mul(vig).add(vec3(n));
     return vec4(mix(graded, vec3(0), fadeToBlack), 1.0);
   })();
-  post.outputNode = finalNode;
+  const bloomed = color.add(vec4(bloomNode.rgb, 0));
+  post.outputNode = grade(bloomed.rgb);
+  // Rack focus for hero shots (high tier): depth of field on the bloomed image.
+  const focus = uniform(30); const focal = uniform(8); const bokeh = uniform(0);
+  const dofPipe = new THREE.RenderPipeline(renderer);
+  dofPipe.outputNode = grade(dof(bloomed, scenePass.getViewZNode(), focus, focal, bokeh).rgb);
+  let useDof = false;
   // The low tier still renders through the same scene pass, because materials write a glow
   // channel that a plain render would not accept; it only skips bloom and grain.
   const lite = new THREE.RenderPipeline(renderer);
   lite.outputNode = Fn(() => vec4(mix(color.rgb, vec3(0), fadeToBlack), 1.0))();
 
   const ticks = new Set();
+  let clockOverride = null;
   let pixelRatio = Math.min(window.devicePixelRatio || 1, opts.tier.dpr);
   let usePost = opts.tier.post;
+  let dofAllowed = !!opts.tier.dof;
   const timer = new THREE.Timer();
   const frameTimes = [];
 
@@ -121,14 +138,18 @@ export async function createStage(host, opts) {
     const t = timer.getElapsed();
     frameTimes.push(dt);
     if (frameTimes.length > 90) frameTimes.shift();
+    uTime.value = clockOverride ? clockOverride() : t;
     for (const fn of ticks) fn(dt, t);
-    if (usePost) post.render();
-    else lite.render();
+    if (!usePost) lite.render();
+    else if (useDof && dofAllowed) dofPipe.render();
+    else post.render();
   }
   renderer.setAnimationLoop(frame);
 
   return {
     THREE, renderer, scene, camera, backend, host,
+    /** @param {(() => number)|null} fn Supplies the shader clock (capture mode), or null for real time. */
+    setClock(fn) { clockOverride = fn; },
     /** @param {(dt:number,t:number)=>void} fn Per-frame callback. @returns {()=>void} Remover. */
     onTick(fn) { ticks.add(fn); return () => ticks.delete(fn); },
     /** @returns {number} Mean frame time in ms over the last 90 frames. */
@@ -137,11 +158,22 @@ export async function createStage(host, opts) {
     setTier(tier) {
       pixelRatio = Math.min(window.devicePixelRatio || 1, tier.dpr);
       usePost = tier.post;
+      dofAllowed = !!tier.dof;
       bloomStrength.value = tier.bloom;
       grainAmt.value = tier.grain;
       resize();
     },
-    uniforms: { bloomStrength, grainAmt, vignetteAmt, fadeToBlack },
+    uniforms: { bloomStrength, grainAmt, vignetteAmt, fadeToBlack, uTime, exposure, focus, focal, bokeh },
+    /** @param {boolean} on Use the depth-of-field pipeline when the tier allows it. */
+    setDof(on) { useDof = on; },
+    /** @returns {boolean} Whether depth of field can run on this tier. */
+    dofAvailable: () => dofAllowed && usePost,
+    /**
+     * Render once through every pipeline so shaders compile before the audience sees them.
+     */
+    warm() { post.render(); lite.render(); if (dofAllowed) dofPipe.render(); },
+    lights: { hemi, key, rim },
+    ground,
     resize,
   };
 }

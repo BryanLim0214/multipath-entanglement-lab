@@ -81,5 +81,23 @@ export function createRails(stage, opts) {
     },
     /** @param {number} a Drift amplitude in world units. */
     setDrift(a) { gsap.to(drift, { amp: a, duration: 1 }); },
+    /**
+     * A camera pose that frames a sphere of interest at any screen shape: the distance is solved
+     * from the field of view and the aspect, so 16:9, 16:10 and 4:3 projectors all fit the subject.
+     * @param {number[]} target Center of interest.
+     * @param {number} radius Radius that must fit on screen.
+     * @param {number} az Azimuth in degrees (0 looks north, toward -z).
+     * @param {number} el Elevation in degrees above the horizon.
+     * @param {number[]} [lookOffset] Shift of the look-at point.
+     * @returns {{pos: number[], look: number[]}} Pose.
+     */
+    frame(target, radius, az, el, lookOffset = [0, 0, 0]) {
+      const v = (cam.fov * Math.PI) / 180;
+      const h = 2 * Math.atan(Math.tan(v / 2) * cam.aspect);
+      const dist = radius / Math.sin(Math.min(v, h) / 2);
+      const a = (az * Math.PI) / 180; const e = (el * Math.PI) / 180;
+      const pos = [target[0] + Math.sin(a) * Math.cos(e) * dist, target[1] + Math.sin(e) * dist, target[2] + Math.cos(a) * Math.cos(e) * dist];
+      return { pos, look: [target[0] + lookOffset[0], target[1] + lookOffset[1], target[2] + lookOffset[2]] };
+    },
   };
 }

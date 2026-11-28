@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>world sandbox</title>
+<style>html,body{margin:0;height:100%;background:#0b1020}#s{position:fixed;inset:0}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.webgpu.js","three/webgpu":"../vendor/three/build/three.webgpu.js","three/tsl":"../vendor/three/build/three.tsl.js","three/addons/":"../vendor/three/examples/jsm/","gsap":"../vendor/gsap/index.js","gsap/":"../vendor/gsap/"}}</script>
+</head><body><div id="s"></div>
+<script type="module">
+// Dev-only page: renders the basin from a camera given in the URL (?cam=x,y,z,lx,ly,lz&webgl&tier=low).
+import { createStage } from '../js/world/stage.js';
+import { createBasin } from '../js/world/basin.js';
+import { TIERS } from '../js/quality.js';
+const q = new URLSearchParams(location.search);
+const tier = TIERS[q.get('tier') || 'high'];
+const stage = await createStage(document.getElementById('s'), { forceWebGL: q.has('webgl'), tier });
+const ctx = { stage, scene: stage.scene };
+const basin = createBasin(ctx);
+basin.group.visible = true; stage.ground.visible = false; stage.lights.hemi.intensity = 0; stage.lights.key.intensity = 0; stage.lights.rim.intensity = 0;
+const c = (q.get('cam') || '34,26,46,0,0,0').split(',').map(Number);
+stage.camera.position.set(c[0], c[1], c[2]); stage.camera.lookAt(c[3], c[4], c[5]);
+setTimeout(() => { document.title = `ok ${stage.backend} ${stage.frameMs().toFixed(1)}ms`; }, 2500);
+</script></body></html>

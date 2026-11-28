@@ -5,6 +5,7 @@ Everything the presentation loads at talk time is in this folder, so it runs off
 | Library | Version | License | npm package |
 |---|---|---|---|
 | three.js (WebGPU build, TSL, `examples/jsm/tsl`) | 0.187.0 | MIT | three |
+| three.js loaders (`examples/jsm/loaders/GLTFLoader.js` and the modules it imports, `utils/BufferGeometryUtils.js` and `utils/SkeletonUtils.js`, plus `libs/meshopt_decoder.module.js` from meshoptimizer, MIT) | 0.187.0 | MIT | three |
 | GSAP (core, CSSPlugin, CustomEase, SplitText, Observer, Draggable, InertiaPlugin, MotionPathPlugin) | 3.15.1 | GSAP Standard no-charge license | gsap |
 | Tone.js (UMD build) | 15.1.22 | MIT | tone |
 | camera-controls | 3.1.2 | MIT | camera-controls |
@@ -42,6 +43,8 @@ bba15b1137346a73ed8c35e7f20961a69e0ed842d956a50339240c3e7b08c089  lenis/LICENSE
 613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578  three/build/three.core.js
 d8f3cdb8b85b799a5631bd9a8d77e185d88ce1eb1bb051f48b332728a5423e3f  three/build/three.tsl.js
 eafead3154ec06093f3108bddceab360f048a6fcebd7c085d5aae0ab5404bd25  three/build/three.webgpu.js
+d428e73a000057c6c94bfcedc3412d0c2dc14ca8800e88553aab05113ad2bf19  three/examples/jsm/libs/meshopt_decoder.module.js
+532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1  three/examples/jsm/loaders/GLTFLoader.js
 43b3b06ac84989747d9ccb4271d9ee1e279cc6ba2fd5fc44e4a5f0c9f25b4d33  three/examples/jsm/tsl/display/AfterImageNode.js
 14261befda8498cf001777f5b7bae095bccc5724f9ea2d89afce48dda19eb324  three/examples/jsm/tsl/display/AnaglyphPassNode.js
 39d761974c1d2c257c2dfd7a701c03085e3a98109ae339c55211f242421f47e4  three/examples/jsm/tsl/display/BilateralBlurNode.js
@@ -111,6 +114,8 @@ a235650eba39528ff10f987c497552c65a3affc4633591f34aae24b4ae98a20b  three/examples
 55b5b399aa03e5b384dee384a57e8bcc17372a1c200ccf11634ac3317f9b5bed  three/examples/jsm/tsl/utils/SpecularHelpers.js
 f1a9b0530383c20bbeceda2c4276d6e676130ca9bea71c74a3373bf35a637bb7  three/examples/jsm/tsl/utils/TAAUtils.js
 48371f10c418aa8bea3dc2068e436a539802b355ed14d326a3f8f11c41c75605  three/examples/jsm/tsl/WebGLNodesHandler.js
+7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7  three/examples/jsm/utils/BufferGeometryUtils.js
+b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f  three/examples/jsm/utils/SkeletonUtils.js
 8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc  three/LICENSE
 391ed5af60b7b5d1f74b31040c5fa645e6e238f3d9b4c971941a262a675bbdcd  tone/LICENSE.md
 e290952fa43d9a7a780182a83c6fccf44d79cb7ae2cba102ef1f2b9d98124e22  tone/Tone.js

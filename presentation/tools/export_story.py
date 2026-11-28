@@ -59,6 +59,78 @@ def read_assumptions():
     return sorted(rows, key=lambda r: int(r["id"][1:]))
 
 
+def timeline(history):
+    """The thread of time: a few history stops for context, then our project's stops, each with
+    its checklist items, their status and the date of its evidence (story/journey.json and
+    data/checklist.json)."""
+    journey = json.loads((ROOT / "presentation" / "story" / "journey.json").read_text(encoding="utf-8"))
+    check = json.loads((ROOT / "presentation" / "data" / "checklist.json").read_text(encoding="utf-8"))
+    by_id = {h["id"]: h for h in history}
+    stops = [{"kind": "history", **by_id[i]} for i in journey["history"]]
+    for stop in journey["stops"]:
+        items = [{"id": i, "req": check["requirement"][i], "status": check["status"][i]} for i in stop["items"]]
+        dated = check["dates"][stop["id"]]
+        stops.append({"kind": "work", "id": stop["id"], "label": dated["label"], "date": dated["date"],
+                      "hash": dated["hash"], "dated_by": dated["kind"], "title": stop["title"], "kid": stop["kid"],
+                      "fact": stop["fact"], "evidence": stop["evidence"], "items": items})
+    passed = sum(1 for v in check["status"].values() if v == "PASS")
+    proof = check["proof"]
+    return stops, {"checklistPass": str(passed), "checklistTotal": str(len(check["status"])),
+                   "predictionWhen": proof["prediction"]["label"], "predictionHash": proof["prediction"]["hash"],
+                   "firstResultWhen": proof["first_result"]["label"], "firstResultHash": proof["first_result"]["hash"]}
+
+
+HERO_RUN = "0.5/0"
+
+
+def fates(run, trace):
+    """Per request: the window it was served in, its route(s), and its first and last waiting
+    windows (the same rule as quantumlab/js/arena-model.js computeFates)."""
+    out = {r[0]: {"served": None, "paths": None, "first": None, "last": None} for r in run["requests"]}
+    for w, win in enumerate(trace["windows"]):
+        for rid in win["eligible"]:
+            f = out[rid]
+            f["first"] = w if f["first"] is None else f["first"]
+            f["last"] = w
+        for alloc in win["allocations"]:
+            out[alloc["request"]]["served"] = w
+            out[alloc["request"]]["paths"] = [{"nodes": p["nodes"], "pairs": p["pairs"]} for p in alloc["paths"]]
+    return out
+
+
+def pick_hero(arena):
+    """The hero of the talk: the lowest-id request in run 0.5/0 that the quick planner turns away
+    on one route (SP-Heu) and serves when splitting is allowed (MP-Heu). Also its fate in the other
+    replays, so the story can follow it without inventing anything."""
+    run = arena["runs"][HERO_RUN]
+    f = {name: fates(run, run["traces"][name]) for name in ("SP-Heu", "MP-Heu", "SP-Heu-d1", "SP-ILP", "MP-ILP")}
+    hero = next(r for r in run["requests"]
+                if f["SP-Heu"][r[0]]["served"] is None and f["SP-Heu"][r[0]]["first"] is not None
+                and f["MP-Heu"][r[0]]["served"] is not None)
+    rid, s, d, n, a, h, b = hero
+
+    def fate(name):
+        x = f[name][rid]
+        return {"served_round": None if x["served"] is None else x["served"] + 1, "paths": x["paths"],
+                "first_round": x["first"] + 1, "last_round": x["last"] + 1}
+
+    blocked = {name: sum(1 for r in run["requests"] if f[name][r[0]]["served"] is None) for name in ("SP-Heu", "MP-Heu")}
+    info = {"run": HERO_RUN, "id": rid, "from": s, "to": d, "pairs": n, "deadline_slot": b,
+            "fate": {name: fate(name) for name in f}, "requests_in_run": len(run["requests"]),
+            "turned_away_in_run": blocked}
+    mp = info["fate"]["MP-Heu"]
+    nums = {
+        "heroId": str(rid), "heroFrom": str(s), "heroTo": str(d), "heroPairs": str(n),
+        "heroSplitRound": str(mp["served_round"]), "heroLastRound": str(mp["last_round"]),
+        "heroSplitRoutes": str(len(mp["paths"])),
+        "heroNoRuleRound": str(info["fate"]["SP-Heu-d1"]["served_round"]),
+        "heroBestOneRouteRound": str(info["fate"]["SP-ILP"]["served_round"]),
+        "heroRunRequests": str(len(run["requests"])),
+        "heroRunAwaySP": str(blocked["SP-Heu"]), "heroRunAwayMP": str(blocked["MP-Heu"]),
+    }
+    return info, nums
+
+
 def landscape(arena):
     """Blocking ratio mean and 95% CI half-width per method and q (30 seeds, results/partA_small.csv)."""
     summary = arena["summary"]["blocking_ratio"]
@@ -99,8 +171,14 @@ def build():
         "minFidelityf": str(arena["config"]["f"]),
         "maxMiddle": str(arena["config"]["max_middle_on"]),
     })
+    hero, hero_nums = pick_hero(arena)
+    num.update(hero_nums)
+    history = read_sources()
+    stops, counts = timeline(history)
+    num.update(counts)
     inputs = MACRO_FILES + ["quantumlab/data/arena.json", "quantumlab/data/fidelity.json",
-                            "quantumlab/data/fig1_steps.json", "data/paper_values.yaml", "ASSUMPTIONS.md", "presentation/story/sources.md"]
+                            "quantumlab/data/fig1_steps.json", "data/paper_values.yaml", "ASSUMPTIONS.md", "presentation/story/sources.md",
+                            "presentation/story/journey.json", "presentation/data/checklist.json"]
     return {
         "meta": {"note": "Generated by presentation/tools/export_story.py. Do not edit by hand.",
                  "inputs_sha256": {rel: sha(rel) for rel in inputs}},
@@ -110,7 +188,9 @@ def build():
         "fidelity": fidelity,
         "fig1": {k: fig1[k] for k in ("request", "links", "steps")},
         "config": arena["config"],
-        "history": read_sources(),
+        "history": history,
+        "timeline": stops,
+        "hero": hero,
         "assumptions": read_assumptions(),
     }
 

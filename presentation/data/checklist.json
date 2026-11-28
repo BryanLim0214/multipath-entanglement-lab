@@ -1,0 +1,181 @@
+{
+ "note": "Written by presentation/tools/snapshot_checklist.py from the tracker's last run and git history.",
+ "tracker_run": "2026-11-27",
+ "tracker_sha256": "02a909dc4b6870ef0746a05679e6808a8caeafe674e14b2861857f886e448786",
+ "status": {
+  "W1-notes": "PASS",
+  "W1-assumptions": "PASS",
+  "W1-qns-routing": "PASS",
+  "W1-qns-knobs": "PASS",
+  "W1-qns-runtime": "PASS",
+  "W1-qns-failure-concurrency": "PASS",
+  "W1-qns-version": "PASS",
+  "W1-scope": "PASS",
+  "W1-approved": "PASS",
+  "W1-no-early-code": "PASS",
+  "A-model": "PASS",
+  "A-methods": "PASS",
+  "A-toy-first": "PASS",
+  "A-toy-match": "PASS",
+  "A-heu-le-ilp": "PASS",
+  "A-canaries": "PASS",
+  "A-seeds": "PASS",
+  "A-plot": "PASS",
+  "A-differences": "PASS",
+  "B-topologies": "PASS",
+  "B-single": "PASS",
+  "B-multi": "PASS",
+  "B-failure": "PASS",
+  "B-runs": "PASS",
+  "B-plot": "PASS",
+  "B-fallback": "PASS",
+  "C-agreed": "PASS",
+  "C-hypothesis-first": "PASS",
+  "C-same-baselines": "PASS",
+  "C-plot": "PASS",
+  "AI-log": "PASS",
+  "AI-explain": "PASS",
+  "AI-verify-lib": "PASS",
+  "AI-paper-text": "PASS",
+  "Q-no-slop": "PASS",
+  "D-plots": "PASS",
+  "D-report": "PASS",
+  "D-outline": "PASS",
+  "D-limitations": "PASS",
+  "D-slides": "PASS",
+  "D-rerun": "PASS",
+  "D-rerun-human": "MANUAL",
+  "P-story-data": "PASS",
+  "P-script": "PASS",
+  "P-sources": "PASS",
+  "P-storyboard": "PASS",
+  "P-smoke": "PASS",
+  "P-backup": "PASS"
+ },
+ "requirement": {
+  "W1-notes": "Write down, in your own words: network model; request model + blocking ratio; ILP + heuristic steps; topologies, parameters, runs",
+  "W1-assumptions": "If a detail is missing, list it as an assumption you will have to choose yourself",
+  "W1-qns-routing": "How does QuNetSim pick the route ... Can you replace that rule with your own path selection?",
+  "W1-qns-knobs": "Does it let you set link loss, noise, or memory limits? Which parameters?",
+  "W1-qns-runtime": "How long does one run take on a 6-10 node network, and how does it grow with the number of requests?",
+  "W1-qns-failure-concurrency": "(ours) Part B depends on injecting link failures and on multipath requests: both probed with saved data",
+  "W1-qns-version": "Which library version are you using? Pin it in a requirements file.",
+  "W1-scope": "One-page note: 2-3 topologies, 2-3 metrics, the one extension, what you will cut",
+  "W1-approved": "One-page scope note approved by your advisor",
+  "W1-no-early-code": "Do not start coding the full project before that [approval]",
+  "A-model": "Use networkx for the graph. Encode link capacities, success probabilities, and requests as the paper defines; record silent choices in ASSUMPTIONS.md",
+  "A-methods": "Implement three methods: single-path baseline (shortest path), the paper's ILP (PuLP/OR-Tools), the paper's heuristic",
+  "A-toy-first": "Work out the optimal answer by hand (independent check)",
+  "A-toy-match": "Confirm your ILP returns the hand-solved answer",
+  "A-heu-le-ilp": "Confirm the heuristic never beats the ILP on the paper's objective",
+  "A-canaries": "(ours) planted bugs must be caught by the tests",
+  "A-seeds": "At least 30 random seeds per setting; mean blocking ratio with a 95% confidence interval",
+  "A-plot": "Milestone: plot of blocking ratio vs load for single-path, ILP, heuristic",
+  "A-differences": "Plot next to the paper's trends; explain any gap; short list of differences from the paper",
+  "B-topologies": "Chain A-B-C; two disjoint paths (6 nodes, two branches); a small grid",
+  "B-single": "Single-path baseline using QuNetSim's default routing; record success or failure",
+  "B-multi": "Own routing function picking up to k paths (k=2); use the hook, or wrap the send function rather than editing the library",
+  "B-failure": "Configure link loss or noise using the simulator's parameters; document the values",
+  "B-runs": "Record success/failure, fidelity (if exposed), completion time; >=20 repeats per setting, mean with CI",
+  "B-plot": "Milestone: table or plot comparing SP vs MP success rate on at least two topologies + paragraph on differences from Part A",
+  "B-fallback": "If QuNetSim is too slow/restrictive, tell your advisor by day 3 of week 2",
+  "C-agreed": "Pick one extension, agree on it with your advisor in week 1",
+  "C-hypothesis-first": "State a hypothesis before running anything",
+  "C-same-baselines": "Compare against the same baselines, with the same seeds and runs",
+  "C-plot": "Milestone: one plot for the extension + hypothesis and whether the data supports it",
+  "AI-log": "Keep a short AI_LOG.md listing what you asked the AI to do and what you changed or rejected",
+  "AI-explain": "You must be able to explain every line you submit and every result",
+  "AI-verify-lib": "Verify library behaviour in the QuNetSim documentation or source code",
+  "AI-paper-text": "Do not paste unpublished material or the paper's text into tools you are not allowed to use for it",
+  "Q-no-slop": "(ours) No AI slop in any deliverable: no em dashes, emoji, hype words, pills, glass, opacity hierarchy (docs/DESIGN_RULES.md)",
+  "D-plots": "3-5 result plots",
+  "D-report": "4-6 page report that states honestly what was and was not reproduced",
+  "D-outline": "Outline: problem+paper summary; models+assumptions; Part A; Part B; extension; limitations; AI-use statement",
+  "D-limitations": "State: abstract model is a simplification; QuNetSim results are a qualitative check, not real hardware; results depend on chosen parameters",
+  "D-slides": "(ours) slide deck for the presentation",
+  "D-rerun": "Another person can rerun your code from the README",
+  "D-rerun-human": "Another person can rerun your code from the README (a real person)",
+  "P-story-data": "(ours) Every number in the live talk comes from results/ through presentation/tools/export_story.py",
+  "P-script": "(ours) Talk script complete: 13 scenes, 15 minutes, kid/student/expert lines, cues, notes, every placeholder resolves, every milestone sourced",
+  "P-sources": "(ours) Every history milestone in the thread of time has a checked citation",
+  "P-storyboard": "(ours) Storyboard is the single source of truth the showrunner agent checks against",
+  "P-smoke": "(ours) Smoke run: every step of the talk renders on WebGPU and on the WebGL fallback with no console errors",
+  "P-backup": "(ours) A recorded MP4 of the full talk exists as a backup for a weak classroom machine"
+ },
+ "dates": {
+  "J1": {
+   "date": "2026-11-17 19:51",
+   "label": "Nov 17 19:51",
+   "hash": "18b57b2",
+   "kind": "first commit"
+  },
+  "J2": {
+   "date": "2026-11-17 20:21",
+   "label": "Nov 17 20:21",
+   "hash": "bb742b6",
+   "kind": "first commit"
+  },
+  "J3": {
+   "date": "2026-11-17 20:44",
+   "label": "Nov 17 20:44",
+   "hash": "c417624",
+   "kind": "first commit"
+  },
+  "J4": {
+   "date": "2026-11-17 21:11",
+   "label": "Nov 17 21:11",
+   "hash": "185858b",
+   "kind": "first commit"
+  },
+  "J5": {
+   "date": "2026-11-17 21:22",
+   "label": "Nov 17 21:22",
+   "hash": "ca63f20",
+   "kind": "first commit"
+  },
+  "J6": {
+   "date": "2026-11-18 13:56",
+   "label": "Nov 18 13:56",
+   "hash": "a8a2f20",
+   "kind": "first commit"
+  },
+  "J7": {
+   "date": "2026-11-18 13:56",
+   "label": "Nov 18 13:56",
+   "hash": "a8a2f20",
+   "kind": "first commit"
+  },
+  "J8": {
+   "date": "2026-11-18 15:41",
+   "label": "Nov 18 15:41",
+   "hash": "fad9941",
+   "kind": "first commit"
+  },
+  "J9": {
+   "date": "2026-11-18 19:25",
+   "label": "Nov 18 19:25",
+   "hash": "3dca1f2",
+   "kind": "last commit"
+  },
+  "J10": {
+   "date": "2026-11-27",
+   "label": "Nov 27",
+   "hash": null,
+   "kind": "tracker run"
+  }
+ },
+ "proof": {
+  "prediction": {
+   "file": "docs/scope_note.md",
+   "hash": "18b57b2",
+   "when": "2026-11-17 19:51",
+   "label": "Nov 17 19:51"
+  },
+  "first_result": {
+   "file": "results/partC.csv",
+   "hash": "a8a2f20",
+   "when": "2026-11-18 13:56",
+   "label": "Nov 18 13:56"
+  }
+ }
+}

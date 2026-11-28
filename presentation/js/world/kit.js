@@ -4,8 +4,8 @@
  * GSAP tweens, so a scene is a timeline of state changes rather than a pile of per-frame code.
  */
 import * as THREE from 'three/webgpu';
-import { uniform, uv, sin, pow, float, time, step, vec3, mix, smoothstep, attribute, positionLocal, Fn } from 'three/tsl';
-import { glowMRT, PALETTE } from './stage.js';
+import { uniform, uv, sin, pow, float, step, vec3, mix, smoothstep, attribute, positionLocal, Fn } from 'three/tsl';
+import { glowMRT, PALETTE, uTime } from './stage.js';
 
 const SPHERE = new THREE.SphereGeometry(1, 48, 32);
 const SMALL = new THREE.SphereGeometry(1, 20, 14);
@@ -30,7 +30,7 @@ export function strandMaterial(hex, o = {}) {
   const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
   if (o.additive !== false) m.blending = THREE.AdditiveBlending;
   const x = uv().x;
-  const wave = sin(x.mul(u.density).sub(time.mul(u.flow).mul(6.2832))).mul(0.5).add(0.5);
+  const wave = sin(x.mul(u.density).sub(uTime.mul(u.flow).mul(6.2832))).mul(0.5).add(0.5);
   const pulse = pow(wave, float(10)).mul(1.2);
   const shown = step(x, u.progress);
   // A bright head rides the reveal edge while a strand is drawing itself.

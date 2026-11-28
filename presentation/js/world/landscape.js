@@ -27,12 +27,13 @@ export function mz(m) { return ROWS[m]; }
 /**
  * Build the landscape.
  * @param {object} ctx Talk context.
+ * @param {{origin?: number[]}} [o] Where to place it.
  * @returns {object} Landscape API.
  */
-export function createLandscape(ctx) {
+export function createLandscape(ctx, o = {}) {
   const L = ctx.story.landscape;
   const group = new THREE.Group();
-  group.position.set(...ORIGIN);
+  group.position.set(...(o.origin || ORIGIN));
   ctx.scene.add(group);
 
   // Instrument rules: floor line per row and faint height rules at 25% and 50%.

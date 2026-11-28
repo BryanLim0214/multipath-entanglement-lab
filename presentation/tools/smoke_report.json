@@ -1,35 +1,36 @@
 {
  "date": "2026-11-28",
- "dwell_ms": 2600,
+ "script": "v2",
+ "dwell_ms": 1500,
  "failures": 0,
  "runs": {
   "WebGPU": {
    "backend": "WebGPU",
-   "steps": 34,
-   "min_fps": 127,
-   "median_fps": 236,
+   "steps": 32,
+   "min_fps": 107,
+   "median_fps": 167,
    "slowest_steps": [
-    "s6.1:127",
-    "s11.1:174",
-    "s7.1:182",
-    "s4.3:190",
-    "s1.1:192"
+    "s5.3:107",
+    "s4.2:110",
+    "s6.1:115",
+    "s7.2:116",
+    "s8.2:117"
    ],
-   "final_tier": "high",
+   "final_tier": "ultra",
    "missing_steps": [],
    "errors": []
   },
   "WebGL2": {
    "backend": "WebGL2",
-   "steps": 34,
-   "min_fps": 67,
-   "median_fps": 135,
+   "steps": 32,
+   "min_fps": 33,
+   "median_fps": 48,
    "slowest_steps": [
-    "s11.1:67",
-    "s5.2:78",
-    "s4.3:89",
-    "s11.2:91",
-    "s10.2:93"
+    "s8.2:33",
+    "s0.1:36",
+    "s10.1:37",
+    "s1.1:39",
+    "s5.4:39"
    ],
    "final_tier": "low",
    "missing_steps": [],
