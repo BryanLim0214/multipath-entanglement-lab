@@ -1,5 +1,5 @@
 /**
- * Record the backup video of the whole talk (about 15 minutes, in real time).
+ * Record the backup video of the whole talk (about 10 minutes, in real time).
  * Opens presentation/index.html?record in Chrome at 1920 by 1080, lets the talk play itself on
  * the plan, captures the screen with Playwright and the live score from the page, then joins
  * them into presentation/backup/many-roads-or-one.mp4 with ffmpeg (must be on PATH).
@@ -41,7 +41,7 @@ await page.goto(`http://127.0.0.1:${port}/presentation/index.html?record&tier=${
 await page.waitForSelector('#preload.done', { timeout: 120000 });
 await page.waitForTimeout(1500);
 await page.keyboard.press('Enter');
-console.log('recording... the talk plays itself for about 15 minutes');
+console.log('recording... the talk plays itself for about 10 minutes');
 await page.waitForFunction(() => window.__backup, null, { timeout: 25 * 60 * 1000, polling: 2000 });
 const backup = await page.evaluate(() => window.__backup);
 const pageStartMs = await page.evaluate(() => performance.timeOrigin);

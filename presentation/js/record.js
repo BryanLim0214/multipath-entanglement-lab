@@ -54,8 +54,11 @@ export async function autoplay(director, ctx) {
       for (const k of keys) { await wait(each); if (ctx.onKey) ctx.onKey(k); }
       await wait(each);
     } else if (step.milestones && step.milestones.length > 1) {
-      for (let m = 0; m < step.milestones.length - 1; m++) { await wait(dwell / step.milestones.length); director.next(); }
-      await wait(dwell / step.milestones.length);
+      // Stops that take one click each (v1's history) advance per stop; stops that play by
+      // themselves (v2's chapters 2 and 3) take no clicks, so the step just runs its time.
+      const n = step.milestones.length;
+      for (let m = 0; m < n - 1; m++) { await wait(dwell / n); if (ctx.subNext) director.next(); }
+      await wait(dwell / n);
     } else {
       await wait(dwell);
     }

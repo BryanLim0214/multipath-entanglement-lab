@@ -1,7 +1,7 @@
 {
  "note": "Written by presentation/tools/snapshot_checklist.py from the tracker's last run and git history.",
  "tracker_run": "2026-11-28",
- "tracker_sha256": "40eca0ad2e4ad6b803d019aa403255c2757d28cae8336c1cf5d90eb8d52c3574",
+ "tracker_sha256": "65e3f41e99cf2128d62383168ccf1e5693551d4e195aeb9081125e991df493f4",
  "status": {
   "W1-notes": "PASS",
   "W1-assumptions": "PASS",
