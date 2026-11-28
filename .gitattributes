@@ -1,0 +1,2 @@
+# Vendored libraries are checked by sha256 (presentation/vendor/SOURCES.md): never convert line endings.
+presentation/vendor/** -text
