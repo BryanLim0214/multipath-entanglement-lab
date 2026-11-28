@@ -58,3 +58,7 @@ results/logs/
 results/quick/
 figures/quick/
 results/partB_run.log
+presentation/tools/out/
+presentation/backup/*.mp4
+presentation/backup/*.webm
+presentation/backup/*.wav

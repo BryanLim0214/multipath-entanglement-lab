@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenter view: Many roads or one?</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Atkinson"; src: url("vendor/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Atkinson"; src: url("vendor/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "JetBrains Mono"; src: url("vendor/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Fraunces"; src: url("vendor/fonts/fraunces-latin-full-normal.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --bg: #15120f; --ink: #f3ede4; --muted: #b9ae9f; --dim: #8a7f72; --gold: #ffb347; --rule: #3a322b; --fail: #e5534b; --ext: #2fd3a0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Atkinson", sans-serif; display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+  header { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 28px; border-bottom: 1px solid var(--rule); }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  #clock { font-size: 44px; color: var(--gold); }
+  #pace { font-size: 15px; color: var(--muted); }
+  #pace.behind { color: var(--fail); } #pace.ahead { color: var(--ext); }
+  main { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0; overflow: auto; }
+  section { padding: 24px 28px; border-right: 1px solid var(--rule); }
+  h1 { font-family: "Fraunces", serif; font-weight: 340; font-size: 34px; margin: 0 0 4px; }
+  .eyebrow { color: var(--gold); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 14px; }
+  .notes { font-size: 24px; line-height: 1.45; font-weight: 700; margin: 0 0 18px; }
+  .line { font-size: 17px; line-height: 1.5; color: var(--muted); margin: 0 0 10px; }
+  .cue { font-size: 14px; color: var(--dim); border-left: 2px solid var(--rule); padding-left: 12px; margin-top: 18px; }
+  #next { font-size: 18px; line-height: 1.45; color: var(--muted); }
+  ol { list-style: none; padding: 0; margin: 18px 0 0; font-size: 14px; }
+  ol li { display: grid; grid-template-columns: 3em 1fr 4em; padding: 5px 0; border-top: 1px solid var(--rule); color: var(--dim); }
+  ol li.now { color: var(--ink); } ol li.done { color: var(--muted); }
+  footer { display: flex; gap: 10px; padding: 14px 28px; border-top: 1px solid var(--rule); }
+  button { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 1px solid var(--rule); padding: 10px 18px; cursor: pointer; }
+  button:hover, button:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  #bar { height: 3px; background: var(--rule); position: relative; margin-top: 8px; }
+  #bar span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold); }
+  #bar i { position: absolute; top: -4px; width: 1px; height: 11px; background: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div><p class="eyebrow">Presenter view</p><span id="where" class="mono">waiting for the talk window</span></div>
+  <div style="text-align:right"><div id="clock" class="mono">00:00</div><div id="pace" class="mono"></div><div id="bar"><span></span></div></div>
+</header>
+<main>
+  <section>
+    <p class="eyebrow" id="sceneTitle">Scene</p>
+    <p class="notes" id="notes">Open the talk (index.html) and press any key there to begin. This window follows it.</p>
+    <p class="line" id="kid"></p>
+    <p class="line" id="student"></p>
+    <p class="cue mono" id="cue"></p>
+  </section>
+  <section>
+    <p class="eyebrow">Next</p>
+    <div id="next">None</div>
+    <ol id="plan"></ol>
+  </section>
+</main>
+<footer>
+  <button id="prev" type="button">Back</button>
+  <button id="fwd" type="button">Next</button>
+  <button id="exp" type="button">Expert layer (E)</button>
+  <button id="mute" type="button">Mute (M)</button>
+  <button id="blk" type="button">Blackout (B)</button>
+</footer>
+<script type="module">
+/**
+ * Presenter window: mirrors the talk over a BroadcastChannel and can drive it.
+ * Shows notes, both caption lines, the sound cue, a running clock and pace against the
+ * 15-minute plan (each scene's budget), and the next step.
+ */
+const ch = new BroadcastChannel('many-roads-talk');
+const $ = (id) => document.getElementById(id);
+let startedAt = 0;
+let budgets = [];
+let sceneNo = 0;
+
+/** @param {number} s Seconds. @returns {string} mm:ss. */
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** Strip {{placeholders}} for display in notes (numbers are shown in the talk window). */
+const plain = (t) => String(t || '').replace(/\{\{(?:pct:)?([A-Za-z0-9]+)\}\}/g, '[$1]');
+
+ch.onmessage = (ev) => {
+  const m = ev.data;
+  if (m.type !== 'state') return;
+  startedAt = m.startedAt;
+  budgets = m.budgets;
+  sceneNo = m.scene.no;
+  $('where').textContent = `step ${m.idx + 1} of ${m.total}  ·  ${m.step.id}`;
+  $('sceneTitle').textContent = `${String(m.scene.no).padStart(2, '0')}  ${m.scene.title}  ·  budget ${m.scene.budget_s} s`;
+  $('notes').textContent = m.step.notes || '';
+  $('kid').textContent = `Kid: ${plain(m.step.kid)}`;
+  $('student').textContent = `Student: ${plain(m.step.student)}`;
+  $('cue').textContent = `Sound: ${m.step.cue || ''}`;
+  $('next').textContent = m.next ? `${m.next.scene}: ${plain(m.next.kid)}` : 'End of talk. Take questions.';
+  let acc = 0;
+  $('plan').innerHTML = budgets.map((b, i) => { const at = acc; acc += b.budget_s; return `<li class="${i < sceneNo ? 'done' : i === sceneNo ? 'now' : ''}"><span class="mono">${mmss(at)}</span><span>${b.title}</span><span class="mono">${b.budget_s}s</span></li>`; }).join('');
+  const total = budgets.reduce((a, b) => a + b.budget_s, 0);
+  $('bar').querySelectorAll('i').forEach((e) => e.remove());
+  acc = 0;
+  budgets.forEach((b) => { acc += b.budget_s; const i = document.createElement('i'); i.style.left = `${(acc / total) * 100}%`; $('bar').appendChild(i); });
+};
+
+setInterval(() => {
+  if (!startedAt || !budgets.length) return;
+  const el = (Date.now() - startedAt) / 1000;
+  $('clock').textContent = mmss(el);
+  const total = budgets.reduce((a, b) => a + b.budget_s, 0);
+  const planned = budgets.slice(0, sceneNo).reduce((a, b) => a + b.budget_s, 0);
+  const diff = el - planned;
+  const sceneBudget = budgets[sceneNo] ? budgets[sceneNo].budget_s : 0;
+  const pace = $('pace');
+  if (diff > sceneBudget * 1.1) { pace.textContent = `behind by ${mmss(diff - sceneBudget)}`; pace.className = 'mono behind'; }
+  else if (diff < 0) { pace.textContent = `ahead by ${mmss(-diff)}`; pace.className = 'mono ahead'; }
+  else { pace.textContent = `on time, ${mmss(Math.max(0, sceneBudget - diff))} left in this scene`; pace.className = 'mono'; }
+  $('bar').querySelector('span').style.width = `${Math.min(100, (el / total) * 100)}%`;
+}, 250);
+
+$('prev').onclick = () => ch.postMessage({ type: 'prev' });
+$('fwd').onclick = () => ch.postMessage({ type: 'next' });
+$('exp').onclick = () => ch.postMessage({ type: 'key', key: 'e' });
+$('mute').onclick = () => ch.postMessage({ type: 'key', key: 'm' });
+$('blk').onclick = () => ch.postMessage({ type: 'key', key: 'b' });
+window.addEventListener('keydown', (e) => {
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); ch.postMessage({ type: 'next' }); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ch.postMessage({ type: 'prev' }); }
+  else ch.postMessage({ type: 'key', key: e.key });
+});
+ch.postMessage({ type: 'hello' });
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Many roads or one? A live talk by Lim and Akinmade</title>
+<meta name="description" content="A cinematic, playable 3D talk about rechecking a quantum network study: multipath entanglement distribution.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/show.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.webgpu.js",
+    "three/webgpu": "./vendor/three/build/three.webgpu.js",
+    "three/tsl": "./vendor/three/build/three.tsl.js",
+    "three/addons/": "./vendor/three/examples/jsm/",
+    "gsap": "./vendor/gsap/index.js",
+    "gsap/": "./vendor/gsap/",
+    "camera-controls": "./vendor/camera-controls/camera-controls.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<main id="hud">
+  <header id="scene-head">
+    <p id="scene-index" class="mono"></p>
+    <h1 id="scene-title"></h1>
+  </header>
+
+  <section id="caption" aria-live="polite">
+    <p id="kid"></p>
+    <p id="student"></p>
+  </section>
+
+  <aside id="expert" hidden>
+    <p class="eyebrow mono">Expert layer</p>
+    <p id="expert-text"></p>
+    <p id="expert-source" class="mono"></p>
+  </aside>
+
+  <div id="panel"></div>
+
+  <nav id="progress" aria-label="Talk progress"><ol id="progress-ticks"></ol></nav>
+  <p id="keys-hint" class="mono">Right arrow next, left arrow back, E expert, M mute, B blackout, P presenter</p>
+</main>
+
+<div id="gate" role="dialog" aria-labelledby="gate-title">
+  <div class="gate-inner">
+    <p class="mono gate-kicker">A live talk in 13 scenes</p>
+    <h1 id="gate-title">Many roads <em>or one?</em></h1>
+    <p class="gate-sub">Rechecking a quantum network study</p>
+    <p class="gate-names">Panhapiseth Lim and Victor Akinmade<br><span>University of Texas of the Permian Basin</span></p>
+    <button id="gate-start" type="button">Begin <span class="mono">press any key</span></button>
+    <p class="mono gate-note" id="gate-note">Sound on. The music is generated live from our experiment data.</p>
+  </div>
+</div>
+
+<div id="blackout" hidden></div>
+<div id="fatal" hidden><p>The 3D stage could not start in this browser.</p><p class="mono" id="fatal-msg"></p><p>Open the backup video in presentation/backup/ or the PDF slides in slides/main.pdf.</p></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

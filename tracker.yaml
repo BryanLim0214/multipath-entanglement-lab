@@ -194,3 +194,30 @@ items:
     req: "Another person can rerun your code from the README (a real person)"
     check: {manual: classmate_rerun}
     evidence: null
+
+  # ---------- Live talk (presentation/), ours ----------
+  - id: P-story-data
+    week: 4
+    req: "(ours) Every number in the live talk comes from results/ through presentation/tools/export_story.py"
+    check: {cmd: "python presentation/tools/export_story.py --check"}
+  - id: P-script
+    week: 4
+    req: "(ours) Talk script complete: 13 scenes, 15 minutes, kid/student/expert lines, cues, notes, every placeholder resolves, every milestone sourced"
+    check: {cmd: "python -m pytest -q tests/test_presentation.py"}
+  - id: P-sources
+    week: 4
+    req: "(ours) Every history milestone in the thread of time has a checked citation"
+    check: {contains: {file: presentation/story/sources.md, all: ["| H1 |", "| H7 |", "| H13 |", "doi.org"]}}
+  - id: P-storyboard
+    week: 4
+    req: "(ours) Storyboard is the single source of truth the showrunner agent checks against"
+    check: {exists: [presentation/story/STORYBOARD.md, .claude/agents/showrunner.md, presentation/presenter.html]}
+  - id: P-smoke
+    week: 4
+    req: "(ours) Smoke run: every step of the talk renders on WebGPU and on the WebGL fallback with no console errors"
+    check: {contains: {file: presentation/tools/smoke_report.json, all: ["\"failures\": 0", "\"WebGPU\"", "\"WebGL2\""]}}
+  - id: P-backup
+    week: 4
+    req: "(ours) A recorded MP4 of the full talk exists as a backup for a weak classroom machine"
+    check: {manual: backup_video}
+    evidence: "presentation/backup/many-roads-or-one.mp4 recorded 2026-11-28 (15:10, 1080p, with the score; kept out of git for size, remake steps in presentation/backup/README.md)"

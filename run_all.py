@@ -53,6 +53,10 @@ def main() -> None:
     run_step("run_partC.py", *flags)
     run_part_b(args.quick)
     run_step("make_figures.py", *(["--quick"] if args.quick else []))
+    if not args.quick:
+        # Figure S0 and report/story.tex, then the live talk's numbers (presentation/data/story.json).
+        run_step("make_story_figure.py")
+        subprocess.run([PY, "presentation/tools/export_story.py"], check=True, cwd=ROOT)
     print(f"\ntotal wall time: {time.perf_counter() - t0:.1f} s")
 
 

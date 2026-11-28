@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".venv", ".git", ".claude", ".ralphy", ".agent", "node_modules", "vendor"}
 SKIP_FILES = {"docs/DESIGN_RULES.md"}
 TEXT_EXT = {".md", ".tex", ".html", ".js", ".css", ".txt"}
+# The cinematic presentation is exempt from the visual rules (DESIGN_RULES.md, "Presentation
+# exception") but not from the writing rules. Its story text also lives in JSON.
+PRESENTATION = "presentation/"
+PRESENTATION_TEXT_DIRS = ("presentation/story/", "presentation/data/")
 STYLE_EXT = {".html", ".css", ".js"}
 
 TEXT_RULES = [
@@ -38,7 +42,8 @@ STYLE_RULES = [
 def files_to_check():
     for p in ROOT.rglob("*"):
         rel = p.relative_to(ROOT)
-        if p.is_file() and p.suffix in TEXT_EXT and not (set(rel.parts) & SKIP_DIRS) \
+        story_json = p.suffix == ".json" and rel.as_posix().startswith(PRESENTATION_TEXT_DIRS)
+        if p.is_file() and (p.suffix in TEXT_EXT or story_json) and not (set(rel.parts) & SKIP_DIRS) \
                 and rel.as_posix() not in SKIP_FILES and not rel.as_posix().startswith("requirements"):
             yield p, rel
 
@@ -46,7 +51,8 @@ def files_to_check():
 def main():
     findings = []
     for path, rel in files_to_check():
-        rules = TEXT_RULES + (STYLE_RULES if path.suffix in STYLE_EXT else []) + (TEX_RULES if path.suffix == ".tex" else [])
+        styled = path.suffix in STYLE_EXT and not rel.as_posix().startswith(PRESENTATION)
+        rules = TEXT_RULES + (STYLE_RULES if styled else []) + (TEX_RULES if path.suffix == ".tex" else [])
         for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             if "slop-ok:" in line:
                 continue

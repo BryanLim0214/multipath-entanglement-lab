@@ -85,3 +85,17 @@ These rules are enforced by `tools/lint_slop.py`, which runs in CI and in the tr
 - **Numbers:** every number in the text is regenerated from `results/`, never typed by hand.
 - **Screenshots:** taken at 2x, from the same window size, and cropped to content.
 - **Before shipping:** spell-check it, then read it once aloud.
+
+## Presentation exception (`presentation/` only)
+
+The live talk "Many Roads or One?" is a cinematic piece, so the visual rules above do not apply inside `presentation/`. Glow, particles, gradients, fog, film grain, camera flights, idle motion and music are allowed there. The report, the figures, the slides and QuantumLab keep every rule above.
+
+What still applies inside `presentation/`:
+
+1. **Writing rules.** No em dashes, no emoji, no hype words, sentence-case headings, short declarative lines. `tools/lint_slop.py` still checks the text rules there, including `presentation/story/*.json`.
+2. **Numbers come from data.** Every number on screen is a `{{key}}` filled from `presentation/data/story.json`, which `presentation/tools/export_story.py` writes from `results/` and the generated report macros. Years in the history scene come with a citation in `presentation/story/sources.md`.
+3. **Every effect is tied to an event.** Light comes only from things that emit it in the story: photons, pairs, the thread of time. Sound plays only on events: a link forms, a swap, a block, a buzzer, a milestone.
+4. **Avoid the default "quantum" look.** No cyan glow on pure black, no starfield, no bloom on everything, no purple-blue gradients, no glass cards, no Inter or Space Grotesk. Our look is warm graphite, matte porcelain cities, filament roads and photon gold, with the fixed method colors (multipath blue, single-path vermillion, extension green).
+5. **Live robustness.** Clicker keys, a blackout key, mute, reduced motion (flights become cuts), automatic quality levels, and no console errors.
+
+The `showrunner` agent (`.claude/agents/showrunner.md`) audits every scene against these rules and the storyboard.

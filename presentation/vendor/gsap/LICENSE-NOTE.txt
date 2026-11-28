@@ -1,0 +1,2 @@
+GSAP is used under the Standard 'no charge' license: https://gsap.com/standard-license
+The notice at the top of each file is kept unchanged. See README.md from the npm package.

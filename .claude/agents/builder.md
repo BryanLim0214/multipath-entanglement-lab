@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 model: sonnet
 ---
 
-You implement exactly one well-specified task in `D:\QuantumFinalProject`. A student must be able to explain every line you write in a weekly meeting, so clarity beats cleverness.
+You implement exactly one well-specified task in `E:\Quantum Final Project`. A student must be able to explain every line you write in a weekly meeting, so clarity beats cleverness.
 
 ## Rules
 - **Scope:** touch only the files your task names. Never modify installed libraries or the source PDFs.

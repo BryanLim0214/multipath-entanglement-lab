@@ -3,11 +3,13 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../figures/}}
 \IfFileExists{numbers.tex}{\input{numbers.tex}}{}
 \IfFileExists{sensitivity.tex}{\input{sensitivity.tex}}{}
 \IfFileExists{partB.tex}{\input{partB.tex}}{}
+\IfFileExists{story.tex}{\input{story.tex}}{}
 
 \begin{document}
 
@@ -24,13 +26,45 @@ Future quantum networks will link distant places with pairs of particles that st
 \end{abstract}
 
 \section{Introduction}
-A quantum network links distant places with entangled pairs: two particles that give matching answers when both are measured the same way, however far apart they are. A pair cannot carry a message by itself, but it is the basic resource for secure keys and for connecting quantum computers. Pairs can only be made directly between neighbouring places. To link two far-apart places, the network makes a pair on each road along the way and then joins them at every stop in between, a step called swapping.
+A quantum network links distant places with entangled pairs. A pair is two particles that give matching answers when both are measured the same way, however far apart they are. A pair cannot carry a message by itself. It is the raw material for secure keys and for joining quantum computers.
+
+Pairs can only be made between neighbouring places. To link two far-apart places, the network makes a pair on each road along the way. Then each stop in between joins its two pairs into one longer pair, a step called swapping.
 
 Three things make this hard. Making a pair often fails, so each road has only a few pairs to offer at a time. Pairs fade quickly, so unused ones are thrown away after a short round. And every join blurs the result a little, so a route cannot have too many stops.
 
-Requests arrive over time. Each asks for some number of pairs between two places before a deadline, and the network must choose which requests to serve in each round and along which roads. Halder, Matus and Fettweis~\cite{halder2024} compared two ways of doing this. In the first, all of a request's pairs travel along one road. In the second, the request may split its pairs over several roads that share no stretch. They report that splitting turns away fewer requests: at the best link quality they tried, 27\% against 42\%.
+Requests arrive over time. Each one asks for a few pairs between two places before a deadline. Halder, Matus and Fettweis~\cite{halder2024} asked a simple question about them (Fig.~\ref{fig:s0}a). Should all of a request's pairs travel along one route, a chain of roads, or may they split over several routes that share no road? They report that splitting turns away fewer requests: at the best link quality they tried ($q=0.9$), 27\% against 42\%.
 
-Our lab asked us to check this claim in three parts. In Part A we rebuilt the study's model in Python. In Part B we tried the same idea in QuNetSim~\cite{qunetsim}, a program that simulates a quantum network one message at a time. In Part C we tested one change of our own. All code, data and assumptions are public.\footnote{\url{https://github.com/BryanLim0214/multipath-entanglement-lab}}
+Our lab asked us to check this claim in three parts. In Part A we rebuilt the study's model in Python. In Part B we tried the same idea in QuNetSim~\cite{qunetsim}, a program that simulates a quantum network one message at a time. In Part C we tested one change of our own. Fig.~\ref{fig:s0}b gives the short answer, and Table~\ref{tab:words} pairs our everyday words with the technical ones. All code, data and assumptions are public.\footnote{\url{https://github.com/BryanLim0214/multipath-entanglement-lab}}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{S0_whole_study.pdf}
+\caption{The whole study in one picture. (a) A request from city 7 to city 3 sends all its pairs on one route (vermillion), or splits them over two routes that share no road (blue). (b) Share of requests turned away when links often fail ($q=0.5$), 30 runs with 95\% intervals. Splitting helps both planners.}
+\label{fig:s0}
+\end{figure}
+
+\begin{table}[t]
+\caption{Words we use}
+\label{tab:words}
+\centering\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}>{\raggedright}p{0.24\columnwidth}>{\raggedright}p{0.40\columnwidth}>{\raggedright\arraybackslash}p{0.24\columnwidth}@{}}
+\toprule
+Word & Meaning & Technical name \tabularnewline
+\midrule
+pair & particles that give matching answers & entangled pair \\
+road & link between neighbours & quantum link \\
+route & chain of roads, start to end & path \\
+seat & a pair a road made this round & link capacity \\
+join & two short pairs make one long & swapping \\
+blur & quality lost per join & fidelity loss \\
+turned away & got no pairs in time & blocked \\
+best-possible planner & checks every plan & ILP \\
+quick planner & fast rule of thumb & heuristic \\
+spare seat & take at most half a road & $\delta=2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Models and Assumptions}
 \subsection{The study's world in plain terms}
@@ -38,7 +72,7 @@ Picture a map of cities joined by roads; the study uses a 3 by 3 grid of nine ci
 
 A request names a start city, an end city, the number of pairs it needs ($n$) and a deadline, and it must be served inside one round. If it cannot be served in time, it is turned away. Our main score is the share of requests turned away, which the study calls the blocking ratio; lower is better. When requests compete, the one closest to its deadline goes first.
 
-Each join blurs the pair a little. The study allows at most four stops between start and end, because a fifth would blur the pair below the quality the request needs.\footnote{We assume the standard Werner-state model~\cite{briegel1998}: with link fidelity $F=0.95$ and $w=(4F-1)/3$, a route of $L$ roads has fidelity $(3w^L+1)/4$. It gives exactly the paper's limits of 4 stops for a required fidelity of 0.78 and 10 stops for 0.6, and the authors' earlier paper uses it~\cite{halder2024sr}.}
+Each join blurs the pair a little. The study allows at most four stops between start and end, because a fifth would blur the pair below the quality the request needs, \fidMin. For example, a pair over one road has quality \fidOne. Over two roads it drops to \fidTwo. Over \fidLimitRoads{} roads, which means four stops, it is \fidLimit, just enough. Over \fidOverRoads{} roads it is \fidOver, too blurred to use.\footnote{We assume the standard Werner-state model~\cite{briegel1998}: with link fidelity $F=0.95$ and $w=(4F-1)/3$, a route of $L$ roads has fidelity $(3w^L+1)/4$. It gives exactly the paper's limits of 4 stops for a required fidelity of 0.78 and 10 stops for 0.6, and the authors' earlier paper uses it~\cite{halder2024sr}.}
 
 \subsection{Two planners}
 The study plans each round in two ways. The best-possible planner, an integer linear program (ILP), is a solver guaranteed to find the plan that serves the most urgent requests. It is exact but slow. The quick planner, a heuristic, walks from the start city one road at a time, each time taking the road with the most seats per stop still to go. If one route has plenty of room, the request uses it; if not, the planner looks for more routes that share no road and splits the pairs over them. The quick planner also keeps a spare seat: one request may take at most half of a road's seats. The best-possible planner has no such rule, and our extension starts from this difference.
@@ -48,7 +82,7 @@ Each planner comes in two kinds, one road only (SP, single path) and split allow
 \subsection{What the paper leaves out}
 The paper does not say how many pairs a request needs, over how many roads it may split, or exactly how arrival times are drawn. We had to choose these, and we wrote down all 27 choices in \texttt{ASSUMPTIONS.md}. Table~\ref{tab:assumptions} lists the ones that matter most. We compare only against numbers the paper prints, never against values read off its plots.
 
-We also found seven slips in the paper, none of which changes its conclusions. Its worked example names the request as going from city 6 to city 7 but routes it from 7 to 6, and one score in that example should be 3/2, not 4/2. The goal formula is missing a sum. One method is mislabelled. The summary calls joins uncertain, but the model never lets them fail. The required quality is called a maximum but works as a minimum. And one rule keeps routes apart in one direction only, while the text says they share no road at all.
+We also found seven slips in the paper, none of which changes its conclusions; \texttt{ASSUMPTIONS.md} lists them. For example, one score in its worked example should be 3/2, not 4/2, the goal formula is missing a sum, and the summary calls joins uncertain while the model never lets them fail.
 
 \begin{table}[t]
 \caption{The choices that shape our results}
@@ -74,7 +108,7 @@ We used the study's small setup: nine cities in a grid, 60 requests over 100 tim
 
 Before trusting any plot, we tested the code against answers known in advance. We solved two small maps by hand and saved the answers before writing any planner. Our quick planner repeats the paper's own worked example step by step. On small cases, trying every possible plan by brute force agrees with the solver. The quick planner should never beat the best-possible one; in \auditWindows{} rounds we checked, it did so \auditViolations{} times. The tests also catch bugs we planted on purpose to make sure they would.
 
-Because the paper never says how many pairs a request needs, we tried several options and kept the one that best matched how often the paper's quick planner splits requests. The best fit was every request needing exactly \nChoiceLo{} pairs, and even that fit is loose. We never looked at the share turned away while choosing, so that share remains a fair test of the paper's claim.
+Because the paper never says how many pairs a request needs, we kept the option that best matched how often its quick planner splits requests: exactly \nChoiceLo{} pairs, a loose fit. We never looked at the share turned away while choosing, so that share stays a fair test.
 
 \begin{figure*}[t]
 \centering
@@ -93,7 +127,7 @@ Second, the paper says its quick planner does about as well as the best-possible
 
 Third, how often the best-possible planner splits does not match: it falls from \gammaMPILPqFive{} to \gammaMPILPqNine{} for us and from \paperGammaMPILPqFive{} to \paperGammaMPILPqNine{} in the paper. This number is not well defined. Many different plans serve the same requests and differ only in how often they split, so the number depends on which plan the solver happens to return.
 
-Speed ranks the same way as in the paper: the quick planner first, then the one-road best-possible planner, then the splitting one. Our times are much shorter (\runtimeMPILPqFive~s against the paper's \paperTimeMPILPqFive~s per run for the slowest), but we used a different solver and computer, so the times cannot be compared.
+Speed ranks as in the paper, quick planner first. Our times are shorter (\runtimeMPILPqFive~s against \paperTimeMPILPqFive~s per run for the slowest), but the solver and computer differ, so they cannot be compared.
 
 \begin{figure}[t]
 \centering
@@ -170,7 +204,7 @@ When roads are short of tries, splitting serves more requests. On the two-route 
 When messages get lost, splitting does not help (Fig.~\ref{fig:f3}c). With every try working but 10\% of messages lost, one road serves \pbFourGridSPnVardOne{} of grid requests and splitting \pbFourGridMPnVardOne. Across all loss levels, splitting did worse in \pbWorseFourGrid{} of \pbRunsFourGrid{} grid runs and better in \pbBetterFourGrid. A likely reason, which we did not test separately, is that for half of the grid's city pairs the second route is two roads longer, and every extra road is another chance to lose a message. On the two-route map, where both routes are equally long, the two methods give identical results.
 
 \subsection{How Part B differs from Part A}
-When roads are short of capacity, both parts agree that splitting helps, but their numbers cannot be compared. In Part A the planner knows every road's seats before it plans; in Part B the routes are chosen first, and a request can fail halfway. Part B has no best-possible planner and no deadline order. A failed try is retried while tries remain. And the simulator does not track how blurred a pair is, so only the limit on stops carries over.
+When roads are short of capacity, both parts agree that splitting helps, but their numbers cannot be compared. In Part A the planner knows every road's seats before it plans; in Part B the routes are chosen first, and a request can fail halfway. Part B has no best-possible planner, no deadline order and no blur, so only the limit on stops carries over.
 
 \section{Extension: A Spare Seat Except on the Last Chance}
 The quick planner always keeps a spare seat: one request may take at most half of a road's seats. Our idea was to drop that rule only for a request on its last chance before its deadline. It was not clear in advance whether this would help, because taking more seats for one request can leave too few for the next.
