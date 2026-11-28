@@ -232,4 +232,6 @@ items:
     week: 4
     req: "(ours) A recorded MP4 of the full talk exists as a backup for a weak classroom machine"
     check: {manual: backup_video}
-    evidence: "presentation/backup/many-roads-or-one.mp4 of talk v2 recorded 2026-11-28 on the ultra tier (10:11, 1080p, with the score); nine HyperFrames chapter cards in presentation/backup/cards/; both kept out of git for size, remake steps in presentation/backup/README.md"
+    # Open again: the re-recording of the 8-chapter talk was cut off when the machine ran low on
+    # memory (2026-11-28). Record it with presentation/tools/record_backup.mjs, then fill this in.
+    evidence: null

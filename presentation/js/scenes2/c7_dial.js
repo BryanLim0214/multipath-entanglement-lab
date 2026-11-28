@@ -1,5 +1,5 @@
 /**
- * Chapter 8, your turn: the weather of luck (s8). The presenter or a volunteer sets q from 0.5 to
+ * Chapter 7, your turn: the weather of luck (s7). The presenter or a volunteer sets q from 0.5 to
  * 0.9 with the dial or keys 1 to 5. Over the basin, luck is the weather: at bad luck a storm
  * rolls in (thick fog, dimmer light, louder gusts) and many planes fall; at good luck the night
  * clears. The panel shows the measured share turned away at that q. S switches the spare seat.

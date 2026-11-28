@@ -46,7 +46,7 @@ export default {
     if (step === 0) {
       bag.to(ctx.stage.uniforms.fadeToBlack, { value: 0, duration: 3.2 * d, ease: 'power2.inOut' });
       ctx.rails.cut(...HIGH);
-      ctx.rails.fly([12, 40, 70], [0, 5, 0], { duration: 16 * d, lift: 0, ease: 'power1.inOut', drift: 0.3 });
+      ctx.rails.fly([12, 40, 70], [0, 5, 0], { duration: 16 * d, lift: 0, ease: 'power1.inOut' });
       if (instant) {
         pair.beads.set(0, pair.ends[0], 1); pair.beads.set(1, pair.ends[1], 1);
         pair.link.u.progress.value = 1;
@@ -73,7 +73,7 @@ export default {
     pair.beads.set(0, pair.ends[0], 1); pair.beads.set(1, pair.ends[1], 1);
     pair.link.u.progress.value = 1;
     ctx.stage.uniforms.fadeToBlack.value = 0;
-    ctx.rails.fly([30, 15, 44], [0, 4, 0], { duration: 10 * d, lift: 2, ease: 'power1.inOut', drift: 0.25 });
+    ctx.rails.fly([30, 15, 44], [0, 4, 0], { duration: 10 * d, lift: 2, ease: 'power1.inOut' });
     overlay(bag, `<div><h1 class="hero">Many roads <em>or one?</em></h1><p class="hero-sub">${ctx.script.subtitle}</p><p class="hero-names">${ctx.script.authors} &middot; ${ctx.script.school}</p></div>`, 'center title-card');
     if (!instant) {
       const el = document.querySelector('.title-card > div');

@@ -15,6 +15,8 @@ export function formatValue(raw, mode) {
     if (!Number.isFinite(v)) throw new Error(`not a number: ${raw}`);
     return `${Math.round(v * 100)}%`;
   }
+  // Whole numbers of five digits or more get thousands separators (32,056), years and short counts do not.
+  if (/^\d{5,}$/.test(String(raw))) return Number(raw).toLocaleString('en-US');
   return String(raw);
 }
 

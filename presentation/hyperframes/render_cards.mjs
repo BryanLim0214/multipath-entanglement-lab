@@ -1,5 +1,5 @@
 /**
- * Render the nine chapter cards of the live talk to MP4 with HyperFrames, one per chapter, from
+ * Render the chapter cards of the live talk (eight) to MP4 with HyperFrames, one per chapter, from
  * story/script_v2.json (the same Part, title and question the live cards show). Output goes to
  * presentation/backup/cards/ (not in git). Needs HyperFrames (npm i hyperframes), for example:
  *   HYPERFRAMES_CLI=/path/to/node_modules/hyperframes/bin/hyperframes.mjs node presentation/hyperframes/render_cards.mjs

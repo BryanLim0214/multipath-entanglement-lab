@@ -44,6 +44,7 @@ export function createRails(stage, opts) {
     cut(pos, look) {
       if (tween) tween.kill();
       stopCreep();
+      drift.amp = 0;
       base.set(...pos);
       target.set(...look);
     },
@@ -65,7 +66,7 @@ export function createRails(stage, opts) {
       if (opts.reduced || duration === 0) {
         return new Promise((resolve) => {
           gsap.to(stage.uniforms.fadeToBlack, { value: 1, duration: 0.18, onComplete: () => {
-            base.set(...pos); target.set(...look); drift.amp = o.drift ?? 0.12;
+            base.set(...pos); target.set(...look); drift.amp = o.drift ?? 0;
             gsap.to(stage.uniforms.fadeToBlack, { value: 0, duration: 0.25, onComplete: resolve });
           } });
         });
@@ -78,7 +79,9 @@ export function createRails(stage, opts) {
       const t0 = target.clone();
       const t2 = new THREE.Vector3(...look);
       const state = { u: 0 };
-      const driftTo = o.drift ?? 0.12;
+      // The camera rests still between clicks: no sway, no slow push-in (a scene can still ask
+      // for either, as the gate's view does).
+      const driftTo = o.drift ?? 0;
       drift.amp = 0;
       return new Promise((resolve) => {
         tween = gsap.to(state, {
@@ -88,8 +91,8 @@ export function createRails(stage, opts) {
             target.copy(t0).lerp(t2, gsap.parseEase('power2.inOut')(state.u));
           },
           onComplete: () => {
-            gsap.to(drift, { amp: driftTo, duration: 2 });
-            if (!opts.reduced && o.creep !== false) creepTween = gsap.to(creep, { k: 1, duration: 22, ease: 'sine.inOut' });
+            if (driftTo) gsap.to(drift, { amp: driftTo, duration: 2 });
+            if (!opts.reduced && o.creep === true) creepTween = gsap.to(creep, { k: 1, duration: 22, ease: 'sine.inOut' });
             resolve();
           },
         });

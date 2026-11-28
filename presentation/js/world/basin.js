@@ -223,6 +223,7 @@ export function createBasin(ctx) {
   const T = ctx.assets && ctx.assets.tex && ctx.assets.tex.ground ? ctx.assets.tex : null;
   // About four world units per ground tile (the plane's uv spans the whole terrain).
   const GROUND_UV = uv().mul(SIZE / 4.2);
+  const GROUND_UV2 = vec2(uv().x.mul(0.8).add(uv().y.mul(0.6)), uv().y.mul(0.8).sub(uv().x.mul(0.6))).mul(SIZE / 1.1);
   const aGlow = attribute('aGlow', 'float');
   const aTown = attribute('aTown', 'float');
   const aWet = attribute('aWet', 'float');
@@ -252,14 +253,20 @@ export function createBasin(ctx) {
     if (!T) return mix(town, rock, isRock);
     // PBR detail (ambientCG CC0): ground grain from the desert set, rock strata from the cliff
     // set projected three ways; both multiply our palette, so the colour stays ours.
+    // Two scales of grain (about 4 and 1.1 units a tile, rotated against each other so the repeat
+    // never lines up), small pale pebbles, and darker damp patches in the low ground.
     const gl = luminance(texture(T.ground.color, GROUND_UV).rgb);
+    const gl2 = luminance(texture(T.ground.color, GROUND_UV2).rgb);
+    const pebble = smoothstep(0.72, 0.8, mx_noise_float(p.xz.mul(7.5)).mul(0.5).add(0.5)).mul(0.22);
     const rl = luminance(triplanarTexture(texture(T.rock.color), null, null, float(0.11)).rgb);
-    const groundD = town.mul(gl.mul(1.25).add(0.5));
-    const rockD = rock.mul(rl.mul(1.4).add(0.45));
+    const rl2 = luminance(triplanarTexture(texture(T.rock.color), null, null, float(0.42)).rgb);
+    const groundD = town.mul(gl.mul(0.8).add(gl2.mul(0.55)).add(0.42)).add(vec3(pebble).mul(float(1).sub(aTown)));
+    const rockD = rock.mul(rl.mul(1.0).add(rl2.mul(0.5)).add(0.4));
     return mix(groundD, rockD, isRock);
   })();
   if (T) {
-    tmat.normalNode = normalMap(texture(T.ground.normal, GROUND_UV), vec2(1.25, 1.25));
+    // Bumps at both grain scales: the broad one shapes the ground, the fine one catches the low sun.
+    tmat.normalNode = normalMap(mix(texture(T.ground.normal, GROUND_UV), texture(T.ground.normal, GROUND_UV2), 0.45), vec2(1.4, 1.4));
     tmat.roughnessNode = texture(T.ground.roughness, GROUND_UV).r.mul(0.2).add(0.78);
   }
   // Streetlights: amber lamps along the block grid inside towns, each with a warm pool of light

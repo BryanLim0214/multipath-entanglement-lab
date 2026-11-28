@@ -20,7 +20,7 @@ PLACEHOLDER = re.compile(r"\{\{(?:pct:)?([A-Za-z0-9]+)\}\}")
 # name: (script, scene registry, scene count, scene whose kid lines may type years, run time in s)
 SCRIPTS = {
     "v1": ("story/script.json", "js/scenes/index.js", 13, "s1", 900),
-    "v2": ("story/script_v2.json", "js/scenes2/index.js", 11, "s2", 600),
+    "v2": ("story/script_v2.json", "js/scenes2/index.js", 10, "s2", 600),
 }
 
 
@@ -120,21 +120,23 @@ def test_every_milestone_has_a_checked_source():
 
 def test_v2_chapters_state_a_part_a_question_and_a_shot():
     script = load("story/script_v2.json")
+    last = script["scenes"][-1]["id"]
     for scene in script["scenes"]:
         assert scene.get("part"), scene["id"]
-        if scene["id"] not in ("s0", "s10"):
+        if scene["id"] not in ("s0", last):  # the prologue and the epilogue ask nothing
             assert scene.get("question", "").endswith("?"), f"{scene['id']} needs the question it answers"
         for step in scene["steps"]:
             assert step.get("shot", "").strip(), f"{step['id']} has no shot"
 
 
 def test_v2_thread_stops_exist_and_the_journey_is_complete():
+    """The talk's milestones exist; the project journey (shown in the deck and the guide) is complete."""
     story = load("data/story.json")
     stops = {t["id"]: t for t in story["timeline"]}
     shown = [m for s in load("story/script_v2.json")["scenes"] for st in s["steps"] for m in st.get("milestones", [])]
     assert all(m in stops for m in shown), [m for m in shown if m not in stops]
     work = [t["id"] for t in story["timeline"] if t["kind"] == "work"]
-    assert [m for m in shown if m.startswith("J")] == work, "chapter 3 must show every journey stop once, in order"
+    assert work == [f"J{i}" for i in range(1, len(work) + 1)], "the journey stops run J1, J2, ... in order"
     tracker = (ROOT / "tracker.yaml").read_text(encoding="utf-8")
     for t in story["timeline"]:
         for item in t.get("items", []):

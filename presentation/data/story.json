@@ -12,7 +12,7 @@
    "ASSUMPTIONS.md": "5d840260858ee3ae481be4a9bb4319e9d41394eae2a8d7e2f4ba327e1a33c85e",
    "presentation/story/sources.md": "3c5333043114a195190d89da97f65f1e9d884773f488586ee4394ecb1abb5997",
    "presentation/story/journey.json": "6381f80b866432a1ce14d825675dcfc4420f23107836170bb111133f504095af",
-   "presentation/data/checklist.json": "ee8f1a289d5c2738018fbfb76ee5e8e8261b8fa0c0028f365bf6ce79ff42d52b"
+   "presentation/data/checklist.json": "135475c0d7b548060f05e632c1aad3a899cb2158e92440e9e1277efc4dd0fb12"
   }
  },
  "num": {
@@ -86,7 +86,7 @@
   "brSPSPFqNine": "0.04",
   "brSPSPFqSeven": "0.33",
   "brSPSPFqSix": "0.52",
-  "checklistPass": "50",
+  "checklistPass": "49",
   "checklistTotal": "51",
   "ciMPHeuDeadqEight": "0.00",
   "ciMPHeuDeadqFive": "0.02",
@@ -1848,7 +1848,7 @@
     {
      "id": "P-backup",
      "req": "(ours) A recorded MP4 of the full talk exists as a backup for a weak classroom machine",
-     "status": "PASS"
+     "status": "MANUAL"
     }
    ]
   }

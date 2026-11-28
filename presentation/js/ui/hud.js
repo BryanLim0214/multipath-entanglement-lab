@@ -80,6 +80,8 @@ export function createHud(story, script, opts) {
     toggleExpert(force) {
       const show = force ?? el.expert.hidden;
       el.expert.hidden = !show;
+      // The small detail line under each caption shows only with the expert layer (E).
+      el.student.classList.toggle('shown', show);
       if (show && !opts.reduced) gsap.fromTo(el.expert, { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' });
     },
     /**

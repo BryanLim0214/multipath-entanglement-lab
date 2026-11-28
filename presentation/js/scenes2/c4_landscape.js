@@ -1,5 +1,5 @@
 /**
- * Chapter 5, Part A: every result at once (s5). The hologram becomes a frontal landscape of
+ * Chapter 4, Part A: every result at once (s4). The hologram becomes a frontal landscape of
  * ribbons over the table, bad luck on the left and good luck on the right. The paper's two rings
  * float far above our ribbons; a green bracket measures the quick planner's gap; pillars for the
  * other reading of the paper rise toward the rings.
@@ -26,7 +26,7 @@ function nameTags(ctx, L) {
     const cls = m.startsWith('MP') ? 'mp' : m === 'SP-SPF' ? 'small' : 'sp';
     bag.label(L.group.localToWorld(r.pts[0].clone().add(new THREE.Vector3(-0.7, 0, 0))), r.style.name, { cls: `tag3d ${cls}`, anchor: 'right', dy: nudge[m] });
   }
-  ctx.story.landscape.q.forEach((q) => bag.label(L.world([qx(q), -0.9, 9]), `q ${q}`, { cls: 'tag3d small gold' }));
+  ctx.story.landscape.q.forEach((q) => bag.label(L.world([qx(q), -0.9, 9]), `luck ${q}`, { cls: 'tag3d small gold' }));
   bag.label(L.world([qx(0.9) + 0.8, 0.25 * HEIGHT, -7]), '25%', { cls: 'tag3d small', anchor: 'left' });
   bag.label(L.world([qx(0.9) + 0.8, 0.5 * HEIGHT, -7]), '50%', { cls: 'tag3d small', anchor: 'left' });
 }

@@ -10,6 +10,8 @@ import * as THREE from 'three/webgpu';
 
 const ANCHORS = { center: [-0.5, -0.5], left: [0, -0.5], right: [-1, -0.5], above: [-0.5, -1], below: [-0.5, 0], card: [0, -1] };
 const HUD = ['#caption', '#scene-head', '#panel > *', '.dial', '.overlay > *'];
+/** Places a label may move to when its own spot is taken, nearest first (in label widths, heights). */
+const NUDGES = [[0, 0], [0, -1.15], [0, 1.15], [0.6, 0], [-0.6, 0], [0.6, -1.15], [-0.6, -1.15], [0, -2.3], [0, 2.3], [0.6, 1.15], [-0.6, 1.15]];
 
 /** @param {object} a Box. @param {object} b Box. @returns {number} Overlap area. */
 const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
@@ -46,9 +48,14 @@ export function createLabels(stage, layer) {
     const W = layer.clientWidth;
     const Hh = layer.clientHeight;
     if (frame % 12 === 1) {
-      hud = HUD.flatMap((sel) => [...document.querySelectorAll(sel)])
-        .filter((el) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden' && el.textContent.trim())
-        .map((el) => { const r = el.getBoundingClientRect(); return { x: r.left - 6, y: r.top - 6, w: r.width + 12, h: r.height + 12 }; })
+      // The side panel's card is drawn past its element (see show.css), so it gets a wider margin.
+      hud = HUD.flatMap((sel) => [...document.querySelectorAll(sel)].map((el) => ({ el, card: sel === '#panel > *' })))
+        .filter(({ el }) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden' && el.textContent.trim())
+        .map(({ el, card }) => {
+          const r = el.getBoundingClientRect();
+          const px = card ? W * 0.018 + 10 : 10; const py = card ? Hh * 0.026 + 10 : 10;
+          return { x: r.left - px, y: r.top - py, w: r.width + 2 * px, h: r.height + 2 * py };
+        })
         .filter((b) => b.w > 16 && b.h > 16);
     }
     const live = [];
@@ -73,11 +80,11 @@ export function createLabels(stage, layer) {
       if (Math.abs(cx - x) > it.w * 0.6 + 40 || Math.abs(cy - y) > it.h * 0.6 + 40) { it.el.style.visibility = 'hidden'; continue; }
       x = cx; y = cy;
       let spot = null;
-      for (const dy of [0, -1.15, 1.15, -2.3, 2.3]) {
-        const box = { x, y: y + dy * it.h, w: it.w, h: it.h };
-        if (box.y < m || box.y + box.h > Hh - m) continue;
+      for (const [dx, dy] of NUDGES) {
+        const box = { x: x + dx * it.w, y: y + dy * it.h, w: it.w, h: it.h };
+        if (box.y < m || box.y + box.h > Hh - m || box.x < m || box.x + box.w > W - m) continue;
         const area = box.w * box.h;
-        const hit = placed.some((p) => overlap(box, p) > 0.12 * Math.min(area, p.w * p.h)) || hud.some((hb) => overlap(box, hb) > 0.08 * area);
+        const hit = placed.some((p) => overlap(box, p) > 0.015 * Math.min(area, p.w * p.h)) || hud.some((hb) => overlap(box, hb) > 0.005 * area);
         if (!hit) { spot = box; break; }
         if (it.priority === 0) break; // town numbers never wander from their towers
       }

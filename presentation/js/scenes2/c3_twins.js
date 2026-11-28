@@ -1,5 +1,5 @@
 /**
- * Chapter 4, Part A: same dice, two worlds (s4). Two hologram copies of the network on the table
+ * Chapter 3, Part A: same dice, two worlds (s3). Two hologram copies of the network on the table
  * replay one real run from our results (seed 0, q = 0.5, quick planner): the same requests and the
  * same seats every round. Left: one route per request. Right: split allowed. Every delivered pair
  * plays a note; every request lost for good thuds. The hero request is marked in gold in both.

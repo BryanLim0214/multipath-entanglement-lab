@@ -113,25 +113,7 @@ rows.forEach(([h, b], i) => {
 text(s, `Planners: a best-possible one (integer linear program) and a quick one (a rule of thumb), each with one route or with splitting. ${N.requestsR} requests per night, ${N.seedsPartA} nights per setting.`, { x: 6.9, y: 5.05, w: 5.8, h: 1.2, fontSize: 14, color: C.background2 });
 s.addNotes('q is the luck: the chance that one try on a road works. Seats are the pairs a road managed to make this round. The fidelity limit comes from the formula and matches the limits in the paper.');
 
-// ---------- 4. Method ----------
-pres.addSection({ title: 'Method' });
-s = content('How we checked it: every step in the open', 'Method');
-
-const work = story.timeline.filter((t) => t.kind === 'work');
-const pick = ['J1', 'J2', 'J4', 'J6', 'J8', 'J9'].map((id) => work.find((w) => w.id === id));
-pick.forEach((w, i) => {
-  const x = 0.6 + i * 2.05;
-  card(s, x, 1.6, 1.85, 2.55, `step ${w.id}`);
-  badge(s, i + 1, x + 0.2, 1.8);
-  text(s, w.title, { x: x + 0.2, y: 2.4, w: 1.5, h: 0.9, fontSize: 14, bold: true });
-  text(s, String(w.label).split(' ').slice(0, 2).join(' '), { x: x + 0.2, y: 3.45, w: 1.5, h: 0.4, fontSize: 12, color: C.accent1, fontFace: 'Courier New' });
-});
-stat(s, 0.6, 4.55, 3.6, `${N.checklistPass} of ${N.checklistTotal}`, 'lab requirements with a passing machine check (the open one: a classmate reruns our code)', C.accent4);
-stat(s, 4.6, 4.55, 3.6, N.auditWindows, 'rounds audited: the quick planner never beat the best-possible one', C.accent1);
-stat(s, 8.6, 4.55, 4.1, N.assumptionCount, 'details the paper leaves open, each written down as an assumption', C.accent2);
-s.addNotes('Dates come from git. We solved tiny networks by hand before the program existed, and wrote down our guess for the extension before its first result. tracker.yaml pairs each lab requirement with a machine check.');
-
-// ---------- 5. Part A ----------
+// ---------- 4. Part A ----------
 pres.addSection({ title: 'Results' });
 s = content('Part A: splitting turns away fewer requests', 'Results');
 const L = story.landscape;
@@ -154,7 +136,7 @@ stat(s, 10.8, 3.75, 2.0, pct('brMPILPqFive'), 'best-possible, split', C.accent2)
 text(s, `For the same planner, splitting is below one route at every q. 95% interval for the quick split planner: ±${N.ciMPHeuqFive}.`, { x: 8.7, y: 5.55, w: 4.0, h: 1.1, fontSize: 13, color: C.background2 });
 s.addNotes('Every planner sees identical requests and identical link luck (paired comparison), so luck cancels out in the differences. This matches the study\'s main claim.');
 
-// ---------- 6. Levels ----------
+// ---------- 5. Levels ----------
 s = content("The paper's numbers did not repeat", 'Results');
 pic(s, 's5.2', 7.3, 1.55, 5.4, 3.04, "The ribbons of our results with the paper's two values floating far above them as gold rings");
 const cols = [
@@ -173,7 +155,7 @@ text(s, [{ text: 'one route', options: { color: C.accent3 } }, { text: '  /  ' }
 text(s, `Reproduced: fewer requests turned away as luck improves, and splitting never worse than one route. Not reproduced: the paper's levels. Reading the model as "a request needs its pairs at every moment of the round" lands close to the paper (tested after Part A was frozen, ${N.sensSeeds} seeds); only the authors' code could confirm it.`, { x: 0.6, y: 5.2, w: 12.1, h: 1.4, fontSize: 14, color: C.background2 });
 s.addNotes("Say it plainly: this part did not match. The second reading is a likely explanation, not a proof.");
 
-// ---------- 7. Part B, and the first surprise ----------
+// ---------- 6. Part B, and the first surprise ----------
 s = content('Part B: the simulator agrees, with one surprise', 'Results');
 pic(s, 's6.3', 7.1, 1.55, 5.6, 3.15, 'The grid hologram: a short route of two roads and a second route of four roads where messages get lost');
 stat(s, 0.6, 1.6, 6.0, `${Number(N.pbCorrelated).toLocaleString('en-US')} of ${Number(N.pbDelivered).toLocaleString('en-US')}`, 'pairs built hop by hop in QuNetSim gave matching answers', C.accent1);
@@ -182,7 +164,7 @@ stat(s, 3.7, 3.25, 2.9, `${N.pbWorseFourGrid} of ${N.pbRunsFourGrid}`, `grid run
 text(s, [{ text: 'First surprise: ', options: { bold: true, color: C.accent3 } }, { text: `when the classical messages can get lost, splitting stops helping. One route served ${pct('pbFourGridSPnVardOne')}, splitting ${pct('pbFourGridMPnVardOne')}. A likely reason, not tested separately: the second route is often two roads longer, so it has more chances to lose a message.` }], { x: 0.6, y: 5.2, w: 12.1, h: 1.3, fontSize: 14, color: C.background2 });
 s.addNotes(`The simulator is a qualitative check, not real hardware. It matched the exact maths in ${N.pbAnalyticInside} of ${N.pbAnalyticTotal} settings. Part B has its own maps and requests and counts requests served.`);
 
-// ---------- 8. Part C ----------
+// ---------- 7. Part C ----------
 pres.addSection({ title: 'Our extension' });
 s = content('Part C: the spare-seat rule was the cost', 'Our extension');
 s.addChart(pres.charts.BAR, [{ name: 'Turned away at q = 0.5', labels: ['Quick split, rule on', 'Rule off on the last chance', 'Rule off for everyone', 'Best-possible split'], values: [Number(N.brMPHeuqFive), Number(N.brMPHeuDeadqFive), Number(N.brMPHeuDoneqFive), Number(N.brMPILPqFive)] }], {
@@ -200,7 +182,7 @@ stat(s, 8.3, 4.75, 2.1, N.extDiffqFive, `measured cut (95% interval ${N.extCIloq
 stat(s, 10.6, 4.75, 2.1, pct('extGapDoneqFive'), 'of the gap closed with no spare seat for anyone', C.accent4);
 s.addNotes('Second surprise: dropping the rule for everyone works even better, so the deadline did not matter; the rule itself was the cost. Our best guess why (not tested separately): the most urgent requests go first and every seat expires at the end of the round, so saved seats mostly go unused.');
 
-// ---------- 9. Verdict and limits ----------
+// ---------- 8. Verdict and limits ----------
 pres.addSection({ title: 'Verdict' });
 s = content('What held up, and the limits', 'Verdict');
 const verdict = [
@@ -222,7 +204,7 @@ text(s, 'Limits', { x: 7.1, y: 1.55, w: 5.6, h: 0.45, fontSize: 20, bold: true, 
 text(s, `Every number here is generated from results/ by scripts; ${N.checklistPass} of ${N.checklistTotal} lab requirements pass a machine check. AI use: Claude (Anthropic) through Claude Code as a coding and writing assistant, Codex (OpenAI) for an outside critique of the talk; every result was checked against tests or hand-worked answers, and AI_LOG.md lists what we kept, changed or rejected.`, { x: 0.6, y: 5.95, w: 12.1, h: 0.95, fontSize: 12, color: C.background2 });
 s.addNotes('Three sentences, slowly: splitting helps unless messages get lost; the big numbers did not repeat; a polite rule was holding the quick planner back. Then the three limits the lab asks for.');
 
-// ---------- 10. Thank you ----------
+// ---------- 9. Thank you ----------
 s = pres.addSlide({ masterName: 'FULL', sectionTitle: 'Verdict' });
 pic(s, 's10.1', 0, 0, 13.333, 7.5, "The final frame: the hero's two towns joined by a gold arc over the basin at dusk");
 s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 4.7, w: 13.333, h: 2.8, fill: { color: HEX.dk1, transparency: 15 }, line: { color: HEX.dk1, transparency: 100 }, objectName: 'closing scrim' });

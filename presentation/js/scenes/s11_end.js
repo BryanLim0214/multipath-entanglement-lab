@@ -79,7 +79,7 @@ export const creditsScene = {
     ctx.hud.hideTitle(true);
     const el = overlay(bag, `<div class="qr" style="position:absolute; right:4.2vw; top:12vh;">
       <img src="assets/qr.svg" alt="QR code to the live site">
-      <div><p>Play with the network yourself</p><p style="color:var(--porcelain); font-size:clamp(15px,1.1vw,20px)">bryanlim0214.github.io/<br>multipath-entanglement-lab</p><p style="margin-top:2vh">${ctx.script.authors}<br>${ctx.script.school}</p></div></div>
+      <div><p>Scan to play with the network yourself</p><p style="color:var(--porcelain); font-size:clamp(15px,1.1vw,20px)">bryanlim0214.github.io/<br>multipath-entanglement-lab/<br>quantumlab</p><p style="margin-top:2vh">${ctx.script.authors}<br>${ctx.script.school}</p></div></div>
       <div style="position:absolute; left:4.2vw; top:8vh;"><h1 class="hero">Thank <em>you.</em></h1></div>`);
     if (!instant) {
       gsap.fromTo(el.children, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.4, stagger: 0.3, ease: 'power3.out' });

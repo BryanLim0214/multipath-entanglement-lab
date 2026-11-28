@@ -1,5 +1,5 @@
 /**
- * Chapter 9, the verdict (s9), and the epilogue (s10). The hero's towns at night with the request
+ * Chapter 8, the verdict (s8), and the epilogue (s9). The hero's towns at night with the request
  * served on its two split routes; a slow pull back over the whole basin with every town lit while
  * the findings settle; then the limits. The epilogue holds a designed poster frame: the basin, the
  * hero's towns joined by a gold arc, the credits and the QR code.
@@ -58,7 +58,7 @@ export const verdictScene = {
       ctx.rails.cut(close.pos, close.look);
       ctx.look.set({ fog: 0.0042 }, { instant, duration: 6 });
       const wide = ctx.rails.frame([0, 2, 0], 30, 30, 34);
-      ctx.rails.fly(wide.pos, wide.look, { duration: 14 * d, lift: 6, ease: 'power1.inOut', drift: 0.3 });
+      ctx.rails.fly(wide.pos, wide.look, { duration: 14 * d, lift: 6, ease: 'power1.inOut' });
       ctx.audio.chord('s11');
       if (!instant) ctx.audio.sfx('pairBorn');
       ctx.hud.panel(`<ul class="verdict">
@@ -70,13 +70,13 @@ export const verdictScene = {
     }
     ctx.look.set({ fog: 0.0042 }, { instant: true });
     const high = ctx.rails.frame([0, 0, 4], 34, 10, 62);
-    ctx.rails.fly(high.pos, high.look, { duration: 6 * d, lift: 4, drift: 0.3 });
+    ctx.rails.fly(high.pos, high.look, { duration: 6 * d, lift: 4 });
     ctx.audio.chord('s12');
     ctx.hud.panel(`<ul class="verdict">
-      <li><span class="k">simplification</span><span class="v">Joins always work, and pairs do not fade inside a round.</span></li>
-      <li><span class="k">qualitative check</span><span class="v">The simulator is not real hardware.</span></li>
-      <li><span class="k">our parameters</span><span class="v">The results depend on the ${ctx.story.num.assumptionCount} choices we wrote down.</span></li>
-      <li><span class="k held">checked</span><span class="v">${ctx.story.num.checklistPass} of ${ctx.story.num.checklistTotal} lab checks pass; every number comes from results/.</span></li></ul>`);
+      <li><span class="k">simpler than real</span><span class="v">Joins always work, and pairs do not fade inside a round.</span></li>
+      <li><span class="k">not hardware</span><span class="v">The simulator is a check, not a real network.</span></li>
+      <li><span class="k">our choices</span><span class="v">The results depend on the ${ctx.story.num.assumptionCount} choices we wrote down.</span></li>
+      <li><span class="k held">checked</span><span class="v">${ctx.story.num.checklistPass} of ${ctx.story.num.checklistTotal} lab checks pass, and every number comes from our results.</span></li></ul>`);
   },
 
   unmount(ctx) {
@@ -98,7 +98,7 @@ export const epilogueScene = {
     const a = basin.townPos(h.from); const b = basin.townPos(h.to);
     const c = a.clone().lerp(b, 0.5);
     ctx.look.set({ fog: 0.0042 }, { instant: true });
-    ctx.rails.fly([c.x - 30, 14, c.z + 34], [c.x + 6, 4, c.z - 4], { duration: instant ? 0 : 5, lift: 6, drift: 0.25 });
+    ctx.rails.fly([c.x - 30, 14, c.z + 34], [c.x + 6, 4, c.z - 4], { duration: instant ? 0 : 5, lift: 6 });
   },
 
   async play(ctx, step, { instant }) {
@@ -109,9 +109,9 @@ export const epilogueScene = {
     grid.pulse(h.from, HERO_GOLD); grid.pulse(h.to, HERO_GOLD);
     ctx.hud.hideTitle(true);
     const el = overlay(bag, `<div class="qr poster-qr">
-      <img src="assets/qr.svg" alt="QR code to the live site">
-      <div><p>Play with the network yourself</p><p class="url">bryanlim0214.github.io/<br>multipath-entanglement-lab</p><p class="names">${ctx.script.authors}<br>${ctx.script.school}</p></div></div>
-      <div class="poster-title"><h1 class="hero">Thank <em>you.</em></h1></div>`);
+      <img src="assets/qr.svg" alt="QR code to QuantumLab, our interactive network">
+      <div><p>Scan to play with the network yourself</p><p class="url">bryanlim0214.github.io/<br>multipath-entanglement-lab/<br>quantumlab</p><p class="names">${ctx.script.authors}<br>${ctx.script.school}</p></div></div>
+      <div class="poster-title"><h1 class="hero">Thank <em>you.</em></h1><p class="ai-note">We used Claude (Anthropic) through Claude Code as a coding and writing assistant, and Codex (OpenAI) for an outside critique of this talk. Every result was checked against tests or hand-worked answers; AI_LOG.md lists what we kept, changed or rejected.</p></div>`);
     if (!instant) {
       ctx.gsap.fromTo(el.children, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.4, stagger: 0.3, ease: 'power3.out' });
       ctx.audio.sfx('pairSplit');

@@ -18,10 +18,9 @@ This is a 4-week lab project that reproduces Halder, Matus & Fettweis, *"On the 
 
 ## The live talk
 
-The 10-minute class talk runs in the browser: [`presentation/index.html`](presentation/index.html). It is called "One request's night". A basin in the spirit of West Texas at dusk, with nine towns joined by roads of light, stands in for the study's 3 by 3 network. The talk follows one real request from our data through nine chapters:
+The 10-minute class talk runs in the browser: [`presentation/index.html`](presentation/index.html). It is called "One request's night". A basin in the spirit of West Texas at dusk, with nine towns joined by roads of light, stands in for the study's 3 by 3 network. The talk follows one real request from our data through eight chapters:
 - the world and the hero request;
-- the claim, with the thread of time across the sky;
-- how we checked it, as a fast montage of our own commit history and a wall of checklist tiles;
+- the claim, with the thread of time across the sky (one milestone per click);
 - Part A as twin worlds replaying the same night;
 - every result at once;
 - Part B inside the simulator;
@@ -38,7 +37,7 @@ Each chapter opens with a card that states its question. A plain-English guide t
 
 **Keys:**
 - Right and left arrows (or PageDown and PageUp) move between steps.
-- E shows the expert layer, M mutes and B blanks the screen.
+- E shows the expert layer and the small detail line under each caption (both hidden by default, so the audience reads one plain line), M mutes and B blanks the screen.
 - P opens the presenter view, with notes, each chapter's question, the shot and a timer.
 - Q changes the quality tier and F goes full screen.
 - `[` and `]` change the exposure for a dim projector; `-` and `=` change the volume.
@@ -58,7 +57,7 @@ On a strong GPU (the talk machine has an RTX 4070) the talk starts on the ultra 
 - `presentation/hyperframes/render_cards.mjs` renders the chapter cards to MP4 with HyperFrames.
 - The `showrunner` agent (`.claude/agents/showrunner.md`) reviews every chapter.
 
-A PowerPoint version to hand in is [`slides/many_roads_or_one.pptx`](slides/many_roads_or_one.pptx): 10 slides for a 10-minute talk, with native charts and speaker notes. Its pictures are frames from the talk, and its numbers come from the same `story.json`.
+A PowerPoint version to hand in is [`slides/many_roads_or_one.pptx`](slides/many_roads_or_one.pptx): 9 slides for a 10-minute talk, with native charts and speaker notes. Its pictures are frames from the talk, and its numbers come from the same `story.json`.
 
 ## Setup (Windows, Python 3.11)
 ```powershell

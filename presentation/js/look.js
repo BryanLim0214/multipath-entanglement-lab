@@ -59,6 +59,13 @@ export function createLook(stage, opts) {
         if (d <= 0 || opts.reduced) b.style.height = h;
         else tweens.push(gsap.to(b, { height: h, duration: d * 0.8, ease: 'power2.inOut' }));
       });
+      // The cinema bars would cover the chapter title, so the title steps aside while they are down.
+      const head = document.getElementById('scene-head');
+      if (head) {
+        const o = want.letterbox > 0 ? 0 : 1;
+        if (d <= 0 || opts.reduced) head.style.opacity = String(o);
+        else tweens.push(gsap.to(head, { opacity: o, duration: d * 0.5 }));
+      }
       Object.assign(state, want);
     },
     /** Reset to the default look. @param {boolean} instant Skip motion. */

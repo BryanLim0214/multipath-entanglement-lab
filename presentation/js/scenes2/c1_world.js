@@ -70,7 +70,7 @@ export default {
     if (W(ctx).props) W(ctx).props.sender.wave(false);
     if (step === 0) {
       const shot = SHOTS.establish(ctx);
-      ctx.rails.fly(shot.pos, shot.look, { duration: 4.5 * d, lift: 3, drift: 0.35 });
+      ctx.rails.fly(shot.pos, shot.look, { duration: 4.5 * d, lift: 3 });
       hero.group.visible = false;
       await grid.build(instant);
       if (!current()) return;
@@ -97,11 +97,11 @@ export default {
         bag.wait(4.2).then((ok) => {
           if (!ok) return;
           props.sender.wave(false);
-          ctx.rails.fly(wide.pos, wide.look, { duration: 4.2, lift: 1, drift: 0.12, ease: 'power2.inOut' });
+          ctx.rails.fly(wide.pos, wide.look, { duration: 4.2, lift: 1, ease: 'power2.inOut' });
           ctx.look.set({ dof: true, focus: 24, bokeh: 1.1 }, { duration: 3 });
         });
       } else {
-        ctx.rails.fly(wide.pos, wide.look, { duration: 3.6 * d, lift: 2, drift: 0.12 });
+        ctx.rails.fly(wide.pos, wide.look, { duration: 3.6 * d, lift: 2 });
         ctx.look.set({ dof: true, focus: 24, bokeh: 1.1 }, { instant });
       }
       hero.group.visible = true;
@@ -121,7 +121,7 @@ export default {
       // Low tracking shot along the highway from the hero's town toward its neighbour.
       const road = grid.road('5-6');
       const a = road.curve.getPointAt(0.95); const b = road.curve.getPointAt(0.1);
-      ctx.rails.fly([a.x + 1.5, a.y + 2.6, a.z + 6.5], [b.x, b.y + 0.8, b.z], { duration: 3.2 * d, lift: 3, drift: 0.12 });
+      ctx.rails.fly([a.x + 1.5, a.y + 2.6, a.z + 6.5], [b.x, b.y + 0.8, b.z], { duration: 3.2 * d, lift: 3 });
       const q = Number(h.run.split('/')[0]);
       const panel = ctx.hud.panel(readout([
         { label: 'chance a plane lands, q', value: String(q), cls: 'gold' },

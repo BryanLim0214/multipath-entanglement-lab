@@ -1,5 +1,5 @@
 /**
- * Chapter 6, Part B: inside the simulator (s6). On the hologram table a pair is built hop by hop
+ * Chapter 5, Part B: inside the simulator (s5). On the hologram table a pair is built hop by hop
  * the real way: a pair on each road, a join at each middle node, a phone call, then both ends
  * measure and match. Then the two-route map where splitting wins. Then the first twist: letterbox,
  * a dolly zoom on the long second route, and messages falling out of the air.
@@ -69,9 +69,9 @@ export default {
     if (step === 0) {
       ctx.look.set({ dof: true, focus: 16, bokeh: 1.0 }, { instant });
       ctx.hud.panel(readout([
-        { label: 'pairs delivered', value: ctx.story.num.pbDelivered, cls: 'gold' },
-        { label: 'pairs that matched', value: ctx.story.num.pbCorrelated, cls: 'gold' },
-        { label: 'exact answer inside the band', value: `${ctx.story.num.pbAnalyticInside} of ${ctx.story.num.pbAnalyticTotal}`, cls: 'gold' },
+        { label: 'pairs delivered', value: Number(ctx.story.num.pbDelivered).toLocaleString('en-US'), cls: 'gold' },
+        { label: 'pairs that matched', value: Number(ctx.story.num.pbCorrelated).toLocaleString('en-US'), cls: 'gold' },
+        { label: 'settings that matched the exact maths', value: `${ctx.story.num.pbAnalyticInside} of ${ctx.story.num.pbAnalyticTotal}`, cls: 'gold' },
       ], 'the simulator builds each pair hop by hop: measure, phone, fix'));
       if (instant) return;
       const routes = [[1, 2, 3, 6], [1, 4, 5, 6], [1, 2, 3, 6], [1, 4, 5, 6]];

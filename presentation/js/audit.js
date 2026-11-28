@@ -232,9 +232,24 @@ export function installAudit(ctx) {
     }
     // Labels: overlaps, HUD collisions, off screen.
     const vw = window.innerWidth; const vh = window.innerHeight;
-    const hudRects = ['#caption', '#scene-head', '#panel > *', '.dial', '.overlay > *'].flatMap((sel) => [...document.querySelectorAll(sel)])
-      .filter((el) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden' && el.textContent.trim())
-      .map((el) => ({ el, r: el.getBoundingClientRect() })).filter(({ r }) => r.width > 4 && r.height > 4);
+    // Fixed text boxes, measured where they are drawn: the text itself for the caption and the
+    // title, the whole card (its background reaches past the element) for the side panel.
+    const textRect = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+    const padRect = (r, px, py) => ({ left: r.left - px, right: r.right + px, top: r.top - py, bottom: r.bottom + py, width: r.width + 2 * px, height: r.height + 2 * py });
+    const hudRects = [['#caption', 0, 0, true], ['#scene-head', 0, 0, true], ['#panel > *', vw * 0.018, vh * 0.026, false], ['.dial', 0, 0, false], ['.overlay > *', 0, 0, false]]
+      .flatMap(([sel, px, py, tight]) => [...document.querySelectorAll(sel)].map((el) => ({ el, px, py, tight })))
+      .filter(({ el }) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden' && Number(getComputedStyle(el).opacity) > 0.2 && el.textContent.trim())
+      .map(({ el, px, py, tight }) => ({ el, r: padRect(tight ? textRect(el) : el.getBoundingClientRect(), px, py) })).filter(({ r }) => r.width > 4 && r.height > 4);
+    const nameOf = (el) => el.id || (el.parentElement && el.parentElement.id) || el.className.split(' ')[0] || 'HUD';
+    // Fixed boxes never sit on each other.
+    hudRects.forEach((a, i) => {
+      for (let j = i + 1; j < hudRects.length; j++) {
+        const b = hudRects[j];
+        if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        const o = overlap(a.r, b.r);
+        if (o > 0.01 * Math.min(a.r.width * a.r.height, b.r.width * b.r.height)) problems.push({ check: 'text', what: `the ${nameOf(a.el)} and the ${nameOf(b.el)} overlap` });
+      }
+    });
     const labels = [...document.querySelectorAll('#labels > *')]
       .filter((el) => getComputedStyle(el).visibility !== 'hidden' && Number(getComputedStyle(el).opacity) > 0.2)
       .map((el) => ({ el, r: el.getBoundingClientRect(), text: el.textContent.trim().slice(0, 40) })).filter(({ r }) => r.width > 2);
@@ -243,11 +258,11 @@ export function installAudit(ctx) {
       for (let j = i + 1; j < labels.length; j++) {
         const b = labels[j];
         const o = overlap(a.r, b.r);
-        if (o > 0.2 * Math.min(a.r.width * a.r.height, b.r.width * b.r.height)) problems.push({ check: 'label', what: `"${a.text}" overlaps "${b.text}"` });
+        if (o > 0.03 * Math.min(a.r.width * a.r.height, b.r.width * b.r.height)) problems.push({ check: 'label', what: `"${a.text}" overlaps "${b.text}"` });
       }
       for (const h of hudRects) {
         const o = overlap(a.r, h.r);
-        if (o > 0.2 * a.r.width * a.r.height) { problems.push({ check: 'label', what: `"${a.text}" is under the ${h.el.id || h.el.className.split(' ')[0] || 'HUD'}` }); break; }
+        if (o > 0.02 * a.r.width * a.r.height) { problems.push({ check: 'label', what: `"${a.text}" is under the ${nameOf(h.el)}` }); break; }
       }
     });
     // Text fits its box.

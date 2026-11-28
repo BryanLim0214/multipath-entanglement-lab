@@ -6,16 +6,15 @@
 import s0 from './c0_prologue.js';
 import s1 from './c1_world.js';
 import s2 from './c2_claim.js';
-import s3 from './c3_method.js';
-import s4 from './c4_twins.js';
-import s5 from './c5_landscape.js';
-import s6 from './c6_sim.js';
-import s7 from './c7_spare.js';
-import s8 from './c8_dial.js';
-import { verdictScene as s9, epilogueScene as s10 } from './c9_end.js';
+import s3 from './c3_twins.js';
+import s4 from './c4_landscape.js';
+import s5 from './c5_sim.js';
+import s6 from './c6_spare.js';
+import s7 from './c7_dial.js';
+import { verdictScene as s8, epilogueScene as s9 } from './c8_end.js';
 import { buildWorld } from './world2.js';
 
-export const SCENES = { s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10 };
+export const SCENES = { s0, s1, s2, s3, s4, s5, s6, s7, s8, s9 };
 
 /**
  * Build the world and warm the shaders up.

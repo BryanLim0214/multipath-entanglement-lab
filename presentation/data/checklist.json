@@ -1,7 +1,7 @@
 {
  "note": "Written by presentation/tools/snapshot_checklist.py from the tracker's last run and git history.",
  "tracker_run": "2026-11-28",
- "tracker_sha256": "65e3f41e99cf2128d62383168ccf1e5693551d4e195aeb9081125e991df493f4",
+ "tracker_sha256": "1d880b3b950642977c3f3c55f365601d2ae3e0d88a32f2eea1c703552c5f711d",
  "status": {
   "W1-notes": "PASS",
   "W1-assumptions": "PASS",
@@ -53,7 +53,7 @@
   "P-handin-deck": "PASS",
   "P-audit": "PASS",
   "P-smoke": "PASS",
-  "P-backup": "PASS"
+  "P-backup": "MANUAL"
  },
  "requirement": {
   "W1-notes": "Write down, in your own words: network model; request model + blocking ratio; ILP + heuristic steps; topologies, parameters, runs",

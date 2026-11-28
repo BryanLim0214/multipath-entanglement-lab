@@ -103,7 +103,7 @@
       "part": "The world",
       "title": "A network made of light",
       "question": "What is a quantum network, and why is it hard?",
-      "budget_s": 100,
+      "budget_s": 105,
       "steps": [
         {
           "id": "s1.1",
@@ -117,7 +117,7 @@
         {
           "id": "s1.2",
           "shot": "Push-in on town {{heroFrom}}: a gold beacon rises; a figure waves; an arc points toward town {{heroTo}}.",
-          "kid": "Our hero, request {{heroId}}: someone in town {{heroFrom}} needs {{heroPairs}} pairs shared with town {{heroTo}}, before a deadline.",
+          "kid": "Our hero, request {{heroId}}: someone in town {{heroFrom}} needs {{heroPairs}} pairs shared with town {{heroTo}}, before a deadline. It is a real request from our own simulation, not from the paper.",
           "student": "A real request from one of our simulated nights (one of {{heroRunRequests}}, luck q = 0.5), not from the paper.",
           "expert": "Seed 0, q = 0.5, replayed from quantumlab/data/arena.json. Picked by a fixed rule in export_story.py: the first request the quick planner turns away on one route and serves when splitting. Request ⟨s, d, n⟩ = ⟨{{heroFrom}}, {{heroTo}}, {{heroPairs}}⟩.",
           "cue": "The hero motif: a gold bell rising a fifth.",
@@ -157,11 +157,11 @@
       "part": "The study",
       "title": "The claim",
       "question": "What did the 2024 study say?",
-      "budget_s": 45,
+      "budget_s": 55,
       "steps": [
         {
           "id": "s2.1",
-          "shot": "Crane up into the dusk sky; the camera glides along the thread of time without a click, each milestone's object lighting up with its year.",
+          "shot": "Crane up into the dusk sky; each click glides along the thread of time to the next milestone, whose object lights up with its year.",
           "milestones": [
             "H1",
             "H7",
@@ -172,7 +172,7 @@
           "student": "1935 the question, 1998 the first join, 2022 a Nobel Prize, 2024 the study we checked.",
           "expert": "Every year and fact is cited in story/sources.md.",
           "cue": "A warm drone; one bell per milestone, lower for older years.",
-          "notes": "Each click shows the next milestone. Keep it brisk: twenty seconds."
+          "notes": "Four clicks, one per milestone: 1935, 1998, 2022, 2024. One sentence each, then move on."
         },
         {
           "id": "s2.2",
@@ -187,54 +187,13 @@
     },
     {
       "id": "s3",
-      "part": "Our method",
-      "title": "How we checked it",
-      "question": "How do you check someone else's science?",
-      "budget_s": 50,
-      "steps": [
-        {
-          "id": "s3.1",
-          "shot": "Montage: hard cuts along our project thread, a stop every two seconds, each with a whoosh, a rising note and its date.",
-          "milestones": [
-            "J1",
-            "J2",
-            "J3",
-            "J4",
-            "J5",
-            "J6",
-            "J7",
-            "J8",
-            "J9"
-          ],
-          "kid": "To check the study, we built our own model of this world. Here is everything we did, in order.",
-          "student": "Each stop is a dated save point in our project history.",
-          "expert": "tracker.yaml pairs each lab requirement with a machine check; the times and hashes come from git (presentation/data/checklist.json).",
-          "cue": "A tick for each checklist item that passes.",
-          "notes": "Let it run, about 20 seconds. Then say: this is the order we worked in, and git dates prove it. Point at three stops: puzzles solved by hand before the program existed, the plan approved before any code, and our guess for the extension written down before any test."
-        },
-        {
-          "id": "s3.2",
-          "shot": "The checklist builds itself on the hologram table as a wall of glowing tiles; one stays dark.",
-          "milestones": [
-            "J10"
-          ],
-          "kid": "{{checklistPass}} of {{checklistTotal}} lab checks pass. The last one needs a classmate to rerun our code.",
-          "student": "Each check is proved by a file in the project.",
-          "expert": "tools/check_tracker.py; the open item is D-rerun-human.",
-          "cue": "A full chord; one note left hanging.",
-          "notes": "Now we can trust the model. Back to the hero."
-        }
-      ]
-    },
-    {
-      "id": "s4",
       "part": "Part A",
       "title": "Same dice, two worlds",
       "question": "Does splitting really help?",
-      "budget_s": 75,
+      "budget_s": 80,
       "steps": [
         {
-          "id": "s4.1",
+          "id": "s3.1",
           "shot": "The hologram splits into two identical maps above the river: the same requests and the same seats.",
           "kid": "Two copies of the same night: the same requests, the same lucky planes. Only the plan is different.",
           "student": "A fair test: both planners face exactly the same luck.",
@@ -243,7 +202,7 @@
           "notes": "Left: one route. Right: split allowed."
         },
         {
-          "id": "s4.2",
+          "id": "s3.2",
           "shot": "The replay plays round by round; the camera drifts toward the hero's towns as its fate is decided.",
           "kid": "Watch our hero. On one route it never finds room. Split in two, it gets through in round {{heroSplitRound}}, its last chance.",
           "student": "Every pair that gets through plays a note. A real night from our results, with the quick planner.",
@@ -252,7 +211,7 @@
           "notes": "Stop talking for five seconds while the rounds play."
         },
         {
-          "id": "s4.3",
+          "id": "s3.3",
           "shot": "Both maps hold; the thirty-night result rises between them.",
           "kid": "Over {{seedsPartA}} nights, one route turns away {{pct:brSPHeuqFive}} of requests, and splitting only {{pct:brMPHeuqFive}}.",
           "student": "Quick planner, q = 0.5. Best-possible planner: {{pct:brSPILPqFive}} and {{pct:brMPILPqFive}}. Tonight alone: {{heroRunAwaySP}} against {{heroRunAwayMP}} of {{heroRunRequests}}.",
@@ -263,14 +222,14 @@
       ]
     },
     {
-      "id": "s5",
+      "id": "s4",
       "part": "Part A",
       "title": "Every result at once",
       "question": "Does it hold for every amount of luck, and do our numbers match the paper?",
-      "budget_s": 65,
+      "budget_s": 70,
       "steps": [
         {
-          "id": "s5.1",
+          "id": "s4.1",
           "shot": "The hologram becomes a frontal landscape of ribbons, bad luck on the left, good luck on the right.",
           "kid": "Each ribbon is one way of planning, and higher means more turned away. At every amount of luck, split (blue) sits below one route (orange).",
           "student": "Bad luck (q = 0.5) on the left, good luck (q = 0.9) on the right, {{seedsPartA}} nights each.",
@@ -279,7 +238,7 @@
           "notes": "Blue below orange for the same planner, everywhere."
         },
         {
-          "id": "s5.2",
+          "id": "s4.2",
           "shot": "Push toward good luck: two gold rings float far above our ribbons.",
           "kid": "But the study's numbers float far above ours: at the best luck we turn away {{pct:brMPILPqNine}} and {{pct:brSPILPqNine}}, not {{pct:paperBRMPILPqNine}} and {{pct:paperBRSPILPqNine}}.",
           "student": "Same direction, different size.",
@@ -288,7 +247,7 @@
           "notes": "Say it plainly: this part did not match."
         },
         {
-          "id": "s5.3",
+          "id": "s4.3",
           "shot": "Back to bad luck: a green bracket measures the gap between the quick and best-possible split ribbons.",
           "kid": "The study says its quick planner is nearly as good as its best one. Ours is not: {{pct:brMPHeuqFive}} against {{pct:brMPILPqFive}}. Remember this gap.",
           "student": "Both splitting, at q = 0.5.",
@@ -299,14 +258,14 @@
       ]
     },
     {
-      "id": "s6",
+      "id": "s5",
       "part": "Part B",
       "title": "Inside the simulator",
       "question": "Does it survive real quantum steps?",
-      "budget_s": 60,
+      "budget_s": 65,
       "steps": [
         {
-          "id": "s6.1",
+          "id": "s5.1",
           "shot": "A lab-bench hologram: a pair is built hop by hop, measured and matched; the counters tick.",
           "kid": "Next, a simulator: a program that acts out every quantum step, message by message. All {{pbDelivered}} pairs we built checked out.",
           "student": "QuNetSim. Both ends agreed for {{pbCorrelated}} of {{pbDelivered}} pairs, and it matched the exact maths in {{pbAnalyticInside}} of {{pbAnalyticTotal}} settings.",
@@ -315,7 +274,7 @@
           "notes": "The simulator is a qualitative check, not real hardware."
         },
         {
-          "id": "s6.2",
+          "id": "s5.2",
           "shot": "The two-route map: blue sings in two voices, vermillion runs out of seats and stalls.",
           "kid": "When seats are scarce, splitting wins big: {{pct:pbTwoBranchMPnFourqNine}} of requests served, against {{pct:pbTwoBranchSPnFourqNine}} on one route.",
           "student": "Better in {{pbBetterTwo}} of {{pbRunsTwo}} matched nights, worse in {{pbWorseTwo}}. Here we count requests served.",
@@ -324,7 +283,7 @@
           "notes": "Splitting costs more tries, but it gets there."
         },
         {
-          "id": "s6.3",
+          "id": "s5.3",
           "shot": "Letterbox drops; dolly zoom on the longer second route as messages fall out of the air.",
           "kid": "First surprise: when the phone calls get lost on the way, splitting stops helping. On the grid it did worse in {{pbWorseFourGrid}} of {{pbRunsFourGrid}} runs.",
           "student": "At the smallest loss we tried: one route served {{pct:pbFourGridSPnVardOne}}, splitting {{pct:pbFourGridMPnVardOne}}. Better in {{pbBetterFourGrid}} runs.",
@@ -335,14 +294,14 @@
       ]
     },
     {
-      "id": "s7",
+      "id": "s6",
       "part": "Part C",
       "title": "Our extension: the spare seat",
       "question": "Why was the quick planner so far behind?",
-      "budget_s": 75,
+      "budget_s": 80,
       "steps": [
         {
-          "id": "s7.1",
+          "id": "s6.1",
           "shot": "Back in the world, low over one highway: three seats taken, three saved and glowing green.",
           "kid": "The quick planner has a polite rule: never take more than half the seats on a road.",
           "student": "The best-possible planner has no such rule.",
@@ -351,7 +310,7 @@
           "notes": "Ask the room first: what happens if we drop the polite rule? Take a show of hands, then click."
         },
         {
-          "id": "s7.2",
+          "id": "s6.2",
           "shot": "The prediction card: its commit time sits before the first extension result's commit time.",
           "kid": "Our guess: break the rule only on a request's last chance. We wrote it down before testing. It worked: {{pct:brMPHeuqFive}} turned away became {{pct:brMPHeuDeadqFive}}.",
           "student": "Guess saved {{predictionWhen}}, first result {{firstResultWhen}}.",
@@ -360,7 +319,7 @@
           "notes": "Read the two times aloud. That order is what makes it a test."
         },
         {
-          "id": "s7.3",
+          "id": "s6.3",
           "shot": "Letterbox; the buzzer; the saved seats dissolve into ghosted dust labelled our best guess; silence; the hero gets through on one route.",
           "kid": "Second surprise: drop the rule for everyone and only {{pct:brMPHeuDoneqFive}} are turned away. In the replay with the rule off, our hero gets through on one route.",
           "student": "That closes {{pct:extGapDoneqFive}} of the gap to the best planner; the hero is served in round {{heroNoRuleRound}}. The rule itself was the cost.",
@@ -371,14 +330,14 @@
       ]
     },
     {
-      "id": "s8",
+      "id": "s7",
       "part": "Your turn",
       "title": "The weather of luck",
       "question": "What does luck do?",
       "budget_s": 30,
       "steps": [
         {
-          "id": "s8.1",
+          "id": "s7.1",
           "interactive": true,
           "shot": "Over the basin, the weather follows the dial: storm clouds and falling planes at bad luck, a clear night at good luck.",
           "kid": "Your turn: the luck dial. Better luck is clearer weather: more planes land and fewer requests are turned away. Splitting stays ahead at every setting.",
@@ -390,14 +349,14 @@
       ]
     },
     {
-      "id": "s9",
+      "id": "s8",
       "part": "Verdict",
       "title": "What held up",
       "question": "So, does splitting help?",
-      "budget_s": 50,
+      "budget_s": 60,
       "steps": [
         {
-          "id": "s9.1",
+          "id": "s8.1",
           "shot": "The hero's towns at night, the request served; then a slow pull back over the whole basin with every town lit.",
           "kid": "Splitting helps, unless messages get lost. The study's big numbers did not repeat. And a polite rule was holding the quick planner back.",
           "student": "Held: splitting wins at every luck, and in the simulator when seats are scarce. Exception: lost messages. Did not hold: the paper's sizes, and its quick planner matching its best one.",
@@ -406,10 +365,10 @@
           "notes": "Three sentences. Slow down."
         },
         {
-          "id": "s9.2",
+          "id": "s8.2",
           "shot": "High above the basin; the limits and the checklist settle beside it.",
-          "kid": "Our model is a simple picture of a real network, the simulator is a check and not real hardware, and our results rest on choices we wrote down.",
-          "student": "Limits: joins always work, and pairs do not fade inside a round.",
+          "kid": "Our model is a simple picture of a real network, and the simulator is a check, not real hardware. {{checklistPass}} of {{checklistTotal}} lab checks pass; the last one needs a classmate to rerun our code.",
+          "student": "Limits: joins always work, pairs do not fade inside a round, and our results rest on choices we wrote down.",
           "expert": "All code, data and the {{assumptionCount}} assumptions are public; {{checklistPass}} of {{checklistTotal}} lab checks pass. Every number in this talk is generated from results/.",
           "cue": "The music thins to the night wind.",
           "notes": "These are the three limits the lab asks for."
@@ -417,14 +376,14 @@
       ]
     },
     {
-      "id": "s10",
+      "id": "s9",
       "part": "Epilogue",
       "title": "Thank you",
       "question": "",
-      "budget_s": 20,
+      "budget_s": 25,
       "steps": [
         {
-          "id": "s10.1",
+          "id": "s9.1",
           "shot": "The final poster frame: the basin at night, the hero's towns joined by a gold arc, credits and the QR code.",
           "kid": "Thank you. Scan the code to play with the network yourself.",
           "student": "We used Claude (Anthropic) through Claude Code as a coding and writing assistant, and Codex (OpenAI) for an outside critique of this talk. Every result was checked against tests or hand-worked answers. AI_LOG.md lists what we kept, changed or rejected.",

@@ -1,5 +1,5 @@
 /**
- * Chapter 7, Part C, our extension: the spare seat (s7). Back in the world, low over one highway
+ * Chapter 6, Part C, our extension: the spare seat (s6). Back in the world, low over one highway
  * on the hero's route: three seats taken, three saved and glowing green. Our prediction card shows
  * that the guess was committed before the first result. The second twist: letterbox, the buzzer,
  * the saved seats dissolve unused (our best guess why, ghosted), silence, and in the replay with
@@ -102,7 +102,7 @@ export default {
     }
     fill();
     if (step === 1) {
-      const panel = ctx.hud.panel(predictionCard(ctx.story.num) + bigNumber('rule off on the last chance', `turned away (was ${pct(N(ctx, 'brMPHeuqFive'))}). Measured cut: ${ctx.story.num.extDiffqFive}, ${ctx.story.num.extVerdict}.`));
+      const panel = ctx.hud.panel(predictionCard(ctx.story.num) + bigNumber('rule off on the last chance', `turned away, down from ${pct(N(ctx, 'brMPHeuqFive'))}: the guess held.`));
       const el = panel.querySelector('[data-n]');
       el.textContent = pct(N(ctx, 'brMPHeuqFive'));
       if (!(await bag.wait(2.4 * d))) return;
@@ -131,7 +131,7 @@ export default {
     const r = heroRoutes(ctx);
     const mid = basin.towerTop(r.noRule[1]);
     const pose = awayPose(ctx, r.noRule, 24, 7);
-    ctx.rails.fly(pose.pos, pose.look, { duration: 3.4 * d, lift: 4, drift: 0.15 });
+    ctx.rails.fly(pose.pos, pose.look, { duration: 3.4 * d, lift: 4 });
     ctx.look.set({ letterbox: 0, dof: true, focus: 25, bokeh: 1.0 }, { instant, duration: 2 });
     if (!(await bag.wait(1.8 * d))) return;
     grid.arc(r.noRule, HERO_GOLD, { lift: 1.2, radius: 0.1, duration: 1.4 * d + 0.01, instant, glow: 1.8 });
