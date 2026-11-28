@@ -29,19 +29,18 @@ export function createTable(ctx) {
     // Distance to the nearest line is 0.5 - |fract - 0.5|; a line is lit where that is small.
     const lineAt = (v, w) => smoothstep(w, 0.0, float(0.5).sub(abs(fract(v).sub(0.5))));
     const rings = lineAt(r.mul(6), 0.035);
-    const grid = max(lineAt(p.x.mul(9), 0.02), lineAt(p.y.mul(9), 0.02));
     const rim = smoothstep(0.96, 0.995, r).mul(smoothstep(1.0, 0.995, r));
     const scan = smoothstep(0.0, 0.04, abs(fract(p.y.mul(1.5).sub(uTime.mul(0.08))).sub(0.5)).negate().add(0.04));
     const fade = smoothstep(1.0, 0.6, r);
-    const v = rings.mul(0.22).add(grid.mul(0.1).mul(fade)).add(rim.mul(1.6)).add(scan.mul(0.06).mul(fade)).add(fade.mul(0.025));
+    const v = rings.mul(0.12).mul(fade).add(rim.mul(0.55)).add(scan.mul(0.04).mul(fade)).add(fade.mul(0.012));
     return vec3(0.55, 0.8, 1.0).mul(v).mul(reveal);
   })();
   face.material.opacityNode = reveal;
-  glowMRT(face.material, reveal.mul(0.7));
+  glowMRT(face.material, reveal.mul(0.22));
   group.add(face);
 
   // The plinth: a dark disc with a lit edge, so the table reads as an object in the world.
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(TABLE.r * 1.01, TABLE.r * 1.04, 0.5, 96, 1, false), new THREE.MeshStandardNodeMaterial({ color: 0x0c1222, roughness: 0.4, metalness: 0.6 }));
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(TABLE.r * 1.01, TABLE.r * 1.04, 0.5, 96, 1, false), new THREE.MeshStandardNodeMaterial({ color: 0x080d19, roughness: 0.55, metalness: 0.4 }));
   plinth.position.y = -0.27;
   group.add(plinth);
 

@@ -17,12 +17,18 @@ export function createRails(stage, opts) {
   const target = new THREE.Vector3(0, 0, 0);
   const drift = { amp: 0, t: 0 };
   let tween = null;
+  // A slow push toward the subject while a shot holds (a few percent over many seconds).
+  const creep = { k: 0 };
+  let creepTween = null;
+  let holdUntil = 0;
+  const stopCreep = () => { if (creepTween) creepTween.kill(); creepTween = null; creep.k = 0; };
   const base = new THREE.Vector3().copy(cam.position);
 
   stage.onTick((dt, t) => {
     // A slow breathing drift keeps still frames alive; it is tiny and stops during flights.
     const a = drift.amp;
-    cam.position.set(base.x + Math.sin(t * 0.21) * a, base.y + Math.sin(t * 0.17 + 1.3) * a * 0.5, base.z + Math.cos(t * 0.19) * a);
+    const c = creep.k * 0.07;
+    cam.position.set(base.x + (target.x - base.x) * c + Math.sin(t * 0.21) * a, base.y + (target.y - base.y) * c + Math.sin(t * 0.17 + 1.3) * a * 0.5, base.z + (target.z - base.z) * c + Math.cos(t * 0.19) * a);
     cam.lookAt(target);
   });
 
@@ -37,6 +43,7 @@ export function createRails(stage, opts) {
      */
     cut(pos, look) {
       if (tween) tween.kill();
+      stopCreep();
       base.set(...pos);
       target.set(...look);
     },
@@ -49,7 +56,12 @@ export function createRails(stage, opts) {
      */
     fly(pos, look, o = {}) {
       if (tween) tween.kill();
+      // Fold the current push-in into the resting position so the flight starts where the eye is.
+      if (creep.k) { const c = creep.k * 0.07; base.lerp(target, c); }
+      stopCreep();
       const duration = o.duration ?? 2.6;
+      // During a chapter card the camera waits, then glides in as the card clears.
+      const delay = Math.max(0, (holdUntil - performance.now()) / 1000);
       if (opts.reduced || duration === 0) {
         return new Promise((resolve) => {
           gsap.to(stage.uniforms.fadeToBlack, { value: 1, duration: 0.18, onComplete: () => {
@@ -70,17 +82,25 @@ export function createRails(stage, opts) {
       drift.amp = 0;
       return new Promise((resolve) => {
         tween = gsap.to(state, {
-          u: 1, duration, ease: o.ease || 'flight',
+          u: 1, duration, delay, ease: o.ease || 'flight',
           onUpdate: () => {
             rail.getPointAt(state.u, base);
             target.copy(t0).lerp(t2, gsap.parseEase('power2.inOut')(state.u));
           },
-          onComplete: () => { gsap.to(drift, { amp: driftTo, duration: 2 }); resolve(); },
+          onComplete: () => {
+            gsap.to(drift, { amp: driftTo, duration: 2 });
+            if (!opts.reduced && o.creep !== false) creepTween = gsap.to(creep, { k: 1, duration: 22, ease: 'sine.inOut' });
+            resolve();
+          },
         });
       });
     },
     /** @param {number} a Drift amplitude in world units. */
     setDrift(a) { gsap.to(drift, { amp: a, duration: 1 }); },
+    /** @param {number} s Seconds during which new flights wait (a chapter card is on screen). */
+    hold(s) { holdUntil = performance.now() + s * 1000; },
+    /** Flights start at once again (the card was cleared early). */
+    release() { holdUntil = 0; },
     /**
      * A camera pose that frames a sphere of interest at any screen shape: the distance is solved
      * from the field of view and the aspect, so 16:9, 16:10 and 4:3 projectors all fit the subject.

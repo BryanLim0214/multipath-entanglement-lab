@@ -100,8 +100,8 @@ export default {
       heroTag(ctx, mp, `request ${h.id}: served in round ${h.fate['MP-Heu'].served_round}`, 'gold');
       if (step === 2) {
         board.remove();
-        const a = pinNumber(bag, sp.group.localToWorld(new THREE.Vector3(0, 3.6, 0)), { who: 'one route', value: '0%', unit: `turned away, ${ctx.story.num.seedsPartA} nights<br>this night: ${h.turned_away_in_run['SP-Heu']} of ${h.requests_in_run}`, cls: 'sp' });
-        const b = pinNumber(bag, mp.group.localToWorld(new THREE.Vector3(0, 3.6, 0)), { who: 'split', value: '0%', unit: `turned away, ${ctx.story.num.seedsPartA} nights<br>this night: ${h.turned_away_in_run['MP-Heu']} of ${h.requests_in_run}`, cls: 'mp' });
+        const a = pinNumber(bag, sp.group.localToWorld(new THREE.Vector3(0, 3.6, 0)), { who: 'one route', value: '0%', unit: `turned away, quick planner, q = ${h.run.split('/')[0]}, ${ctx.story.num.seedsPartA} nights<br>this night: ${h.turned_away_in_run['SP-Heu']} of ${h.requests_in_run}`, cls: 'sp' });
+        const b = pinNumber(bag, mp.group.localToWorld(new THREE.Vector3(0, 3.6, 0)), { who: 'split', value: '0%', unit: `turned away, quick planner, q = ${h.run.split('/')[0]}, ${ctx.story.num.seedsPartA} nights<br>this night: ${h.turned_away_in_run['MP-Heu']} of ${h.requests_in_run}`, cls: 'mp' });
         countTo(bag, a.el.querySelector('.bignum'), 0, Math.round(N(ctx, 'brSPHeuqFive') * 100), { duration: instant ? 0.01 : 1.8, fmt: (v) => `${Math.round(v)}%` });
         countTo(bag, b.el.querySelector('.bignum'), 0, Math.round(N(ctx, 'brMPHeuqFive') * 100), { duration: instant ? 0.01 : 1.8, fmt: (v) => `${Math.round(v)}%` });
         ctx.audio.chord('s5');
@@ -110,8 +110,9 @@ export default {
     }
     // Step 1: replay every round with the music generated from the traces.
     const ROUND = 2.1;
-    const fromMP = mp.worldPos(h.from);
-    heroTag(ctx, sp, `request ${h.id}`, 'gold'); heroTag(ctx, mp, `request ${h.id}`, 'gold');
+    // One status tag per world, updated in place as the hero's fate is decided.
+    const tags = { sp: heroTag(ctx, sp, `request ${h.id}`, 'gold'), mp: heroTag(ctx, mp, `request ${h.id}`, 'gold') };
+    const retag = (t, text, cls) => { t.set(text); t.el.classList.remove('gold', 'fail'); t.el.classList.add(cls); };
     for (let w = 0; w < Wn; w++) {
       if (!current()) return;
       sp.setSeats(run.capacity[w]); mp.setSeats(run.capacity[w]);
@@ -132,20 +133,12 @@ export default {
       const waiting = w + 1 >= h.fate['SP-Heu'].first_round && w + 1 <= h.fate['SP-Heu'].last_round;
       if (waiting) { sp.pulse(h.from, HERO_GOLD, { ring: false }); if (fMP.get(h.id).servedWindow === null || fMP.get(h.id).servedWindow >= w) mp.pulse(h.from, HERO_GOLD, { ring: false }); }
       if (fMP.get(h.id).servedWindow === w) {
-        bag.wait(ROUND * 0.45).then((ok) => { if (ok) heroTag(ctx, mp, `request ${h.id}: served`, 'gold'); });
-        if (!instant) {
-          const close = mp.group.localToWorld(new THREE.Vector3(2.5, 6.5, 9.5));
-          ctx.rails.fly(close.toArray(), fromMP.toArray(), { duration: 2.2, lift: 0.5, drift: 0.05 });
-        }
+        bag.wait(ROUND * 0.45).then((ok) => { if (ok) retag(tags.mp, `request ${h.id}: served`, 'gold'); });
       }
-      if (fSP.get(h.id).lastPending === w) bag.wait(ROUND * 0.7).then((ok) => { if (ok) heroTag(ctx, sp, `request ${h.id}: turned away`, 'fail'); });
+      if (fSP.get(h.id).lastPending === w) bag.wait(ROUND * 0.7).then((ok) => { if (ok) retag(tags.sp, `request ${h.id}: turned away`, 'fail'); });
       bag.wait(ROUND * 0.75).then((ok) => ok && showBoard(w));
       if (!(await bag.wait(ROUND))) return;
       sp.clearSeats({ dust: false }); mp.clearSeats({ dust: false });
-      if (w === fMP.get(h.id).servedWindow + 1) {
-        const shot = SHOTS.table(ctx, 9.2);
-        ctx.rails.fly(shot.pos, shot.look, { duration: 2.4, lift: 1 });
-      }
     }
     showBoard(Wn - 1);
   },

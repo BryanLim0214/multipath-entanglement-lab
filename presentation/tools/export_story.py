@@ -103,7 +103,7 @@ def pick_hero(arena):
     on one route (SP-Heu) and serves when splitting is allowed (MP-Heu). Also its fate in the other
     replays, so the story can follow it without inventing anything."""
     run = arena["runs"][HERO_RUN]
-    f = {name: fates(run, run["traces"][name]) for name in ("SP-Heu", "MP-Heu", "SP-Heu-d1", "SP-ILP", "MP-ILP")}
+    f = {name: fates(run, run["traces"][name]) for name in ("SP-Heu", "MP-Heu", "SP-Heu-d1", "MP-Heu-d1", "SP-ILP", "MP-ILP")}
     hero = next(r for r in run["requests"]
                 if f["SP-Heu"][r[0]]["served"] is None and f["SP-Heu"][r[0]]["first"] is not None
                 and f["MP-Heu"][r[0]]["served"] is not None)
@@ -123,7 +123,7 @@ def pick_hero(arena):
         "heroId": str(rid), "heroFrom": str(s), "heroTo": str(d), "heroPairs": str(n),
         "heroSplitRound": str(mp["served_round"]), "heroLastRound": str(mp["last_round"]),
         "heroSplitRoutes": str(len(mp["paths"])),
-        "heroNoRuleRound": str(info["fate"]["SP-Heu-d1"]["served_round"]),
+        "heroNoRuleRound": str(info["fate"]["MP-Heu-d1"]["served_round"]),
         "heroBestOneRouteRound": str(info["fate"]["SP-ILP"]["served_round"]),
         "heroRunRequests": str(len(run["requests"])),
         "heroRunAwaySP": str(blocked["SP-Heu"]), "heroRunAwayMP": str(blocked["MP-Heu"]),

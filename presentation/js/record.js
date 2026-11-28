@@ -48,7 +48,8 @@ export async function autoplay(director, ctx) {
     const { scene, step } = steps[i];
     const dwell = scene.budget_s / scene.steps.length;
     if (step.interactive) {
-      const keys = step.id === 's10.2' ? ['1', 's', '3', '5'] : ['1', '2', '3', '4', '5'];
+      // The second interactive step flips the spare-seat switch; the first sweeps the luck dial.
+      const keys = scene.steps.indexOf(step) === 1 ? ['1', 's', '3', '5'] : ['1', '2', '3', '4', '5'];
       const each = dwell / (keys.length + 1);
       for (const k of keys) { await wait(each); if (ctx.onKey) ctx.onKey(k); }
       await wait(each);

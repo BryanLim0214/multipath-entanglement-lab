@@ -35,6 +35,8 @@
   #bar { height: 3px; background: var(--rule); position: relative; margin-top: 8px; }
   #bar span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold); }
   #bar i { position: absolute; top: -4px; width: 1px; height: 11px; background: var(--muted); }
+  .question { color: #ffb347; font-size: 20px; margin: 6px 0 4px; }
+  .shot { color: #8a7f72; font-size: 13px; margin: 0 0 12px; }
 </style>
 </head>
 <body>
@@ -45,6 +47,8 @@
 <main>
   <section>
     <p class="eyebrow" id="sceneTitle">Scene</p>
+    <p class="question" id="question"></p>
+    <p class="shot mono" id="shot"></p>
     <p class="notes" id="notes">Open the talk (index.html) and press any key there to begin. This window follows it.</p>
     <p class="line" id="kid"></p>
     <p class="line" id="student"></p>
@@ -88,7 +92,10 @@ ch.onmessage = (ev) => {
   budgets = m.budgets;
   sceneNo = m.scene.no;
   $('where').textContent = `step ${m.idx + 1} of ${m.total}  ·  ${m.step.id}`;
-  $('sceneTitle').textContent = `${String(m.scene.no).padStart(2, '0')}  ${m.scene.title}  ·  budget ${m.scene.budget_s} s`;
+  $('sceneTitle').textContent = `${String(m.scene.no).padStart(2, '0')}  ${m.scene.part ? `${m.scene.part}: ` : ''}${m.scene.title}  ·  budget ${m.scene.budget_s} s`;
+  // A new chapter opens with its card: read the question aloud while it is on screen.
+  $('question').textContent = m.scene.question ? `Chapter question (read it aloud on the card): ${m.scene.question}` : '';
+  $('shot').textContent = m.step.shot ? `Shot: ${m.step.shot}` : '';
   $('notes').textContent = m.step.notes || '';
   $('kid').textContent = `Kid: ${plain(m.step.kid)}`;
   $('student').textContent = `Student: ${plain(m.step.student)}`;

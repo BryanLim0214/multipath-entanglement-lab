@@ -62,3 +62,4 @@ presentation/tools/out/
 presentation/backup/*.mp4
 presentation/backup/*.webm
 presentation/backup/*.wav
+presentation/backup/cards/

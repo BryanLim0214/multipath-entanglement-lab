@@ -16,11 +16,15 @@ let bag = null;
 function served(ctx, instant) {
   const { grid } = W(ctx);
   const r = heroRoutes(ctx);
-  r.split.forEach((nodes, j) => grid.arc(nodes, HERO_GOLD, { lift: 1.0 + j * 0.3, radius: 0.09, duration: 1.6, instant, glow: 1.6 }));
-  const others = [[7, 8, 9], [1, 4, 7], [3, 6, 9], [4, 5, 6], [1, 2, 3], [7, 4, 1, 2]];
+  r.split.forEach((nodes, j) => grid.arc(nodes, HERO_GOLD, { lift: 0.55 + j * 0.25, radius: 0.09, duration: 1.6, instant, glow: 1.6 }));
+  // The other pairs are real: the split quick planner's allocations in the hero's round.
+  const h = ctx.story.hero;
+  const run = ctx.arenaCache && ctx.arenaCache.runs[h.run];
+  const win = run ? run.traces['MP-Heu'].windows[h.fate['MP-Heu'].served_round - 1] : null;
+  const others = win ? win.allocations.filter((a) => a.request !== h.id).flatMap((a) => a.paths.map((p) => p.nodes)) : [];
   others.forEach((nodes, i) => {
-    if (instant) { grid.arc(nodes, PALETTE.mp, { lift: 0.8 + (i % 3) * 0.3, instant: true, glow: 0.8 }); return; }
-    bag.wait(2 + i * 0.7).then((ok) => { if (!ok) return; grid.arc(nodes, PALETTE.mp, { lift: 0.8 + (i % 3) * 0.3, duration: 1.4, glow: 0.8 }); ctx.audio.sfx('served', grid.worldPos(nodes[1]), { voice: 'mp', deg: i * 2, vel: 0.45 }); });
+    if (instant) { grid.arc(nodes, PALETTE.mp, { lift: 0.35 + (i % 3) * 0.12, radius: 0.04, instant: true, glow: 0.45 }); return; }
+    bag.wait(2 + i * 0.7).then((ok) => { if (!ok) return; grid.arc(nodes, PALETTE.mp, { lift: 0.35 + (i % 3) * 0.12, radius: 0.04, duration: 1.4, glow: 0.45 }); ctx.audio.sfx('served', grid.worldPos(nodes[1]), { voice: 'mp', deg: i * 2, vel: 0.45 }); });
   });
 }
 
@@ -38,6 +42,8 @@ export const verdictScene = {
     const { grid } = W(ctx);
     const d = instant ? 0 : 1;
     grid.reset();
+    try { ctx.arenaCache = await ctx.arena(); } catch (e) { ctx.arenaCache = null; }
+    if (W(ctx).props) W(ctx).props.receiver.wave(false);
     served(ctx, instant || step > 0);
     if (step === 0) {
       const props = W(ctx).props;
@@ -56,7 +62,7 @@ export const verdictScene = {
       ctx.audio.chord('s11');
       if (!instant) ctx.audio.sfx('pairBorn');
       ctx.hud.panel(`<ul class="verdict">
-        <li><span class="k held">held up</span><span class="v">Splitting turns away fewer requests, in our model and in the simulator when seats are scarce.</span></li>
+        <li><span class="k held">held up</span><span class="v">In our model, splitting turns away fewer requests at every amount of luck, and in the simulator when seats are scarce.</span></li>
         <li><span class="k not">exception</span><span class="v">When messages get lost on the way, splitting can do worse: on the grid it did worse in ${ctx.story.num.pbWorseFourGrid} of ${ctx.story.num.pbRunsFourGrid} runs.</span></li>
         <li><span class="k not">did not hold</span><span class="v">The paper's levels, and its quick planner matching the best-possible one.</span></li>
         <li><span class="k new">new</span><span class="v">The spare-seat rule explains most of the quick planner's gap.</span></li></ul>`);
@@ -75,6 +81,7 @@ export const verdictScene = {
 
   unmount(ctx) {
     ctx.hud.panel('');
+    if (W(ctx).props) W(ctx).props.receiver.wave(false);
     W(ctx).grid.reset();
     bag.dispose();
   },

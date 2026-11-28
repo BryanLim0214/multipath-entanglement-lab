@@ -1,7 +1,7 @@
 {
  "note": "Written by presentation/tools/snapshot_checklist.py from the tracker's last run and git history.",
- "tracker_run": "2026-11-27",
- "tracker_sha256": "02a909dc4b6870ef0746a05679e6808a8caeafe674e14b2861857f886e448786",
+ "tracker_run": "2026-11-28",
+ "tracker_sha256": "ca09d800aed0d23af90db1570c6885889e61bb3f5e9323a74ec4744e1deff418",
  "status": {
   "W1-notes": "PASS",
   "W1-assumptions": "PASS",
@@ -49,6 +49,9 @@
   "P-script": "PASS",
   "P-sources": "PASS",
   "P-storyboard": "PASS",
+  "P-assets": "PASS",
+  "P-handin-deck": "PASS",
+  "P-audit": "PASS",
   "P-smoke": "PASS",
   "P-backup": "PASS"
  },
@@ -96,9 +99,12 @@
   "D-rerun": "Another person can rerun your code from the README",
   "D-rerun-human": "Another person can rerun your code from the README (a real person)",
   "P-story-data": "(ours) Every number in the live talk comes from results/ through presentation/tools/export_story.py",
-  "P-script": "(ours) Talk script complete: 13 scenes, 15 minutes, kid/student/expert lines, cues, notes, every placeholder resolves, every milestone sourced",
+  "P-script": "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; both run 15 minutes with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces",
   "P-sources": "(ours) Every history milestone in the thread of time has a checked citation",
   "P-storyboard": "(ours) Storyboard is the single source of truth the showrunner agent checks against",
+  "P-assets": "(ours) Every 3D model and texture in the talk is CC0, public domain or ours, and credited with its source, license and sha256",
+  "P-handin-deck": "(ours) A PowerPoint deck to hand in, built from the same story.json, and the HyperFrames chapter-card composition",
+  "P-audit": "(ours) Closed-loop scene audit: no collisions, nothing floating or buried, the camera never clips terrain or buildings, planes and cars stay out of the ground and the buildings, labels never overlap or leave the screen, text fits, no tree blocks a shot",
   "P-smoke": "(ours) Smoke run: every step of the talk renders on WebGPU and on the WebGL fallback with no console errors",
   "P-backup": "(ours) A recorded MP4 of the full talk exists as a backup for a weak classroom machine"
  },
@@ -158,8 +164,8 @@
    "kind": "last commit"
   },
   "J10": {
-   "date": "2026-11-27",
-   "label": "Nov 27",
+   "date": "2026-11-28",
+   "label": "Nov 28",
    "hash": null,
    "kind": "tracker run"
   }

@@ -78,7 +78,7 @@ export function createGrid(ctx, o = {}) {
       if (skin === 'world') {
         // A highway of light that follows the ground, with six seat slots on its middle stretch.
         const curve = basin.roadCurve(id, nb);
-        const mat = strandMaterial(0xffb26b, { glow: 0.35, base: 0.18, flow: 0.04, density: 70 });
+        const mat = strandMaterial(0xc9b89c, { glow: 0.16, base: 0.14, flow: 0.04, density: 70 });
         const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.05, 6, false), mat.material);
         road = { mesh, u: mat.u, curve };
         for (let k = 0; k < SLOTS; k++) slots.push(curve.getPointAt(0.33 + k * (0.34 / (SLOTS - 1))).add(new THREE.Vector3(0, 0.22, 0)));
@@ -152,7 +152,7 @@ export function createGrid(ctx, o = {}) {
   }
 
   const api = {
-    group, cities, roads, keys, S,
+    group, cities, roads, keys, S, planes, skin,
     /** @param {number} id City id. @returns {THREE.Vector3} World position. */
     worldPos(id) { return cities.get(id).group.getWorldPosition(new THREE.Vector3()); },
     /** @param {string} key Road key. @returns {object} Road. */
@@ -240,15 +240,19 @@ export function createGrid(ctx, o = {}) {
           const slotIdx = ok ? landed++ : -1;
           const p = planes.take();
           if (!p) continue;
-          const target = ok ? r.slots[slotIdx] : r.slots[k].clone().add(new THREE.Vector3((rand() - 0.5) * 1.2, 0, (rand() - 0.5) * 1.2));
-          const start = a.clone().add(new THREE.Vector3((rand() - 0.5) * 0.5, 0.45, (rand() - 0.5) * 0.5));
+          const jit = skin === 'world' ? 0.35 : 1.2;
+          const target = ok ? r.slots[slotIdx] : r.slots[k].clone().add(new THREE.Vector3((rand() - 0.5) * jit, 0, (rand() - 0.5) * jit));
+          const sj = skin === 'world' ? 0.15 : 0.5;
+          const start = a.clone().add(new THREE.Vector3((rand() - 0.5) * sj, 0.45, (rand() - 0.5) * sj));
+          // Until it launches, the plane waits at its start point, hidden.
+          p.position.copy(start); p.visible = false;
           const peak = start.clone().lerp(target, 0.5).add(new THREE.Vector3(0, 1.6 + rand() * 0.6, 0));
           const curve = new THREE.QuadraticBezierCurve3(start, peak, target);
           const st = { t: 0 };
           const dur = (1.1 + rand() * 0.4) / speed;
           const delay = delayRoad + k * 0.09 / speed;
           promises.push(new Promise((resolve) => {
-            const tl = gsap.timeline({ delay, onComplete: () => { planes.give(p); resolve(); } });
+            const tl = gsap.timeline({ delay, onStart: () => { p.visible = true; }, onComplete: () => { planes.give(p); resolve(); } });
             tl.to(st, {
               t: 1, duration: dur, ease: 'power1.inOut',
               onUpdate: () => { curve.getPoint(st.t, p.position); curve.getPoint(Math.min(1, st.t + 0.02), tmp); p.lookAt(tmp); p.rotateY(-Math.PI / 2); },
@@ -262,9 +266,15 @@ export function createGrid(ctx, o = {}) {
               tl.to(p.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.15 });
             } else {
               const fallTo = target.clone().add(new THREE.Vector3(0, -6, 0));
+              if (skin === 'world') {
+                // A missed plane glides down and comes to rest on the ground, then fades: it never
+                // passes through the terrain.
+                fallTo.set(target.x + (rand() - 0.5) * 0.25, 0, target.z + (rand() - 0.5) * 0.25);
+                fallTo.y = basin.heightAt(fallTo.x, fallTo.z) + 0.03;
+              }
               tl.to(p.position, { x: fallTo.x, y: fallTo.y, z: fallTo.z, duration: 1.2 / speed, ease: 'power2.in', onStart: () => { if (o2.sound !== false && k % 3 === 0) ctx.audio.sfx('miss', api.worldPos(r.a)); } });
-              tl.to(p.rotation, { x: '+=4', z: '+=2', duration: 1.2 / speed }, '<');
-              tl.to(p.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.4 }, '-=0.4');
+              tl.to(p.rotation, skin === 'world' ? { x: 0, z: Math.PI * (rand() < 0.5 ? 1 : 0), y: '+=1.2', duration: 1.2 / speed } : { x: '+=4', z: '+=2', duration: 1.2 / speed }, '<');
+              tl.to(p.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.4 }, skin === 'world' ? '+=0.5' : '-=0.4');
             }
             live.add(tl);
           }));

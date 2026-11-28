@@ -5,17 +5,61 @@
  "school": "University of Texas of the Permian Basin",
  "format_note": "{{key}} prints a value from data/story.json; {{pct:key}} prints it as a percent. Years in scene s2 come from story/sources.md. The hero is chosen by presentation/tools/export_story.py from our data; never type its id.",
  "glossary": [
-  {"word": "pair", "kid": "two tiny bits of light that stay a team, however far apart they are", "real": "entangled pair (Bell pair)"},
-  {"word": "road", "kid": "a link between two neighbouring towns", "real": "quantum link"},
-  {"word": "route", "kid": "a chain of roads from the start town to the end town", "real": "path"},
-  {"word": "seat", "kid": "a pair that a road managed to make this round", "real": "link capacity"},
-  {"word": "join", "kid": "a tower turning two short pairs into one long pair", "real": "entanglement swapping"},
-  {"word": "grey paint", "kid": "the blur each join adds", "real": "fidelity loss"},
-  {"word": "turned away", "kid": "a request that never got its pairs in time", "real": "blocked request; blocking ratio = share turned away"},
-  {"word": "best-possible planner", "kid": "a planner that checks every plan and keeps the best one", "real": "integer linear program (ILP)"},
-  {"word": "quick planner", "kid": "a planner that uses a fast rule of thumb", "real": "heuristic"},
-  {"word": "spare seat", "kid": "a polite rule: never take more than half the seats on a road", "real": "headroom factor delta = 2"},
-  {"word": "night", "kid": "one full run of our model, with its own requests and luck", "real": "one seed"}
+  {
+   "word": "pair",
+   "kid": "two tiny bits of light that stay a team, however far apart they are",
+   "real": "entangled pair (Bell pair)"
+  },
+  {
+   "word": "road",
+   "kid": "a link between two neighbouring towns",
+   "real": "quantum link"
+  },
+  {
+   "word": "route",
+   "kid": "a chain of roads from the start town to the end town",
+   "real": "path"
+  },
+  {
+   "word": "seat",
+   "kid": "a pair that a road managed to make this round",
+   "real": "link capacity"
+  },
+  {
+   "word": "join",
+   "kid": "a tower turning two short pairs into one long pair",
+   "real": "entanglement swapping"
+  },
+  {
+   "word": "grey paint",
+   "kid": "the blur each join adds",
+   "real": "fidelity loss"
+  },
+  {
+   "word": "turned away",
+   "kid": "a request that never got its pairs in time",
+   "real": "blocked request; blocking ratio = share turned away"
+  },
+  {
+   "word": "best-possible planner",
+   "kid": "a planner that checks every plan and keeps the best one",
+   "real": "integer linear program (ILP)"
+  },
+  {
+   "word": "quick planner",
+   "kid": "a planner that uses a fast rule of thumb",
+   "real": "heuristic"
+  },
+  {
+   "word": "spare seat",
+   "kid": "a polite rule: never take more than half the seats on a road",
+   "real": "headroom factor delta = 2"
+  },
+  {
+   "word": "night",
+   "kid": "one full run of our model, with its own requests and luck",
+   "real": "one seed"
+  }
  ],
  "slips": [
   "The worked example names its request as going from city 6 to city 7, then routes it from 7 to 6.",
@@ -28,250 +72,416 @@
  ],
  "scenes": [
   {
-   "id": "s0", "part": "Prologue", "title": "One request's night", "question": "", "budget_s": 40,
+   "id": "s0",
+   "part": "Prologue",
+   "title": "One request's night",
+   "question": "",
+   "budget_s": 40,
    "steps": [
-    {"id": "s0.1", "shot": "Black; fade up on the sleeping basin from high above; a single point of gold light is born over town 5 and splits in two.",
+    {
+     "id": "s0.1",
+     "shot": "Black; fade up on the sleeping basin from high above; a single point of gold light is born over town 5 and splits in two.",
      "kid": "Night over a quiet basin. Somewhere, two tiny bits of light are born together. They stay a team, however far apart they fly.",
-     "student": "This is an entangled pair: measure both in the same basis, Z or X, and the answers always agree.",
+     "student": "This is an entangled pair: check both bits of light the same way, and they always give the same answer.",
      "expert": "|Φ+⟩ = (|00⟩ + |11⟩)/√2. Results agree in the Z and X bases and are opposite in Y. Bell tests rule out local hidden variables that fix the answers in advance. A pair alone cannot carry a message.",
      "cue": "Silence, a low wind, then two glass bells a fifth apart split left and right.",
-     "notes": "Let the sound land before speaking. Tonight is about sharing these pairs across a network."},
-    {"id": "s0.2", "shot": "Slow crane down toward the towns while the title rises over the horizon glow.",
+     "notes": "Let the sound land before speaking. Tonight is about sharing these pairs across a network."
+    },
+    {
+     "id": "s0.2",
+     "shot": "Slow crane down toward the towns while the title rises over the horizon glow.",
      "kid": "Tonight, one request needs a few of these pairs to cross the towns. Should they all take one route, or split up?",
      "student": "We rebuilt a recent study that asked whether splitting a request over several routes serves more requests.",
      "expert": "Halder, Matus and Fettweis, On the concurrent multipath entanglement distribution in quantum networks, IEEE GLOBECOM 2024.",
      "cue": "Title hit: a soft boom with a long tail; the pair motif once.",
-     "notes": "Introduce yourselves. Tell them they will follow one real request all the way through."}
+     "notes": "Introduce yourselves. Tell them they will follow one real request all the way through."
+    }
    ]
   },
   {
-   "id": "s1", "part": "The world", "title": "A network made of light", "question": "What is a quantum network, and why is it hard?", "budget_s": 130,
+   "id": "s1",
+   "part": "The world",
+   "title": "A network made of light",
+   "question": "What is a quantum network, and why is it hard?",
+   "budget_s": 130,
    "steps": [
-    {"id": "s1.1", "shot": "Establishing: a high three-quarter view of all towns, pushing in very slowly; roads light up one by one.",
+    {
+     "id": "s1.1",
+     "shot": "Establishing: a high three-quarter view of all towns, pushing in very slowly; roads light up one by one.",
      "kid": "Meet the basin: {{gridCities}} towns with roads between neighbours. In every town, a tall tower can join pairs.",
      "student": "The study's small network is a 3 by 3 grid. Pairs can only be made on a road between neighbouring towns.",
      "expert": "Grid graph with links between neighbours only; every node can perform entanglement swapping.",
      "cue": "Each road hums as it lights; the town beacons blink.",
-     "notes": "Point at a tower: that is where the magic happens later."},
-    {"id": "s1.2", "shot": "Push-in on town {{heroFrom}}: a gold beacon rises; a figure waves; an arc points toward town {{heroTo}}.",
+     "notes": "Point at a tower: that is where the magic happens later."
+    },
+    {
+     "id": "s1.2",
+     "shot": "Push-in on town {{heroFrom}}: a gold beacon rises; a figure waves; an arc points toward town {{heroTo}}.",
      "kid": "This is our hero, request {{heroId}}. Someone in town {{heroFrom}} needs {{heroPairs}} pairs shared with town {{heroTo}} before a deadline.",
-     "student": "It is real: one of {{heroRunRequests}} requests in one of our simulated nights, with link luck q = 0.5. It is not from the paper.",
-     "expert": "Seed 0, q = 0.5, quantumlab/data/arena.json (traces from results/traces). Request ⟨s, d, n⟩ = ⟨{{heroFrom}}, {{heroTo}}, {{heroPairs}}⟩, chosen by a fixed rule in export_story.py.",
+     "student": "It is real: one of {{heroRunRequests}} requests in one of our simulated nights, at luck q = 0.5. It is not from the paper.",
+     "expert": "Seed 0, q = 0.5, replayed from quantumlab/data/arena.json. Picked by a fixed rule in export_story.py: the first request the quick planner turns away on one route and serves when splitting. Request ⟨s, d, n⟩ = ⟨{{heroFrom}}, {{heroTo}}, {{heroPairs}}⟩.",
      "cue": "The hero motif: a gold bell rising a fifth.",
-     "notes": "From now on, gold means our hero."},
-    {"id": "s1.3", "shot": "Low tracking shot along one road: paper planes launch from the tower, some land as glowing seats, some fall into the dark.",
+     "notes": "From now on, the gold column, ring and label mean our hero."
+    },
+    {
+     "id": "s1.3",
+     "shot": "Low tracking shot along one road: paper planes launch from the tower, some land as glowing seats, some fall into the dark.",
      "kid": "Every round, each road throws {{attemptsM}} paper planes. The ones that land become seats for pairs. When the buzzer sounds, every seat is thrown away.",
-     "student": "Each link makes {{attemptsM}} attempts per round, each working with chance q. The successes are that link's seats. Unused pairs are discarded when the round ends.",
+     "student": "Each road makes {{attemptsM}} tries per round, and each try works with chance q. The tries that work are the road's seats. Any seat not used is thrown away when the round ends.",
      "expert": "C_ij ~ Binomial(M, q) with M = {{attemptsM}}, q from 0.5 to 0.9, drawn fresh each window. Pairs live one window (cut-off t_c).",
      "cue": "A whoosh per launch, a glass pluck per landing, a soft fall per miss; the low buzzer.",
-     "notes": "q is the luck: the chance a plane lands."},
-    {"id": "s1.4", "shot": "Orbit around a tower: two short pairs arrive, the beacon flares gold, the pairs merge into one long arc, two phone pulses race outward.",
+     "notes": "q is the luck: the chance a plane lands."
+    },
+    {
+     "id": "s1.4",
+     "shot": "Orbit around a tower: two short pairs arrive, the beacon flares gold, the pairs merge into one long arc, two phone pulses race outward.",
      "kid": "A tower joins its two short pairs into one long pair, then phones both ends to say how.",
-     "student": "Entanglement swapping: a measurement at the middle tower plus a classical message turns two short pairs into one long one.",
+     "student": "This is called entanglement swapping: the middle tower measures its two pairs and sends a short message, and the two ends now share one long pair.",
      "expert": "Bell-state measurement at the repeater, two classical bits, a Pauli correction at the end. The study assumes every join works.",
      "cue": "Two tones slide into one note; two phone chirps.",
-     "notes": "The long pair is useless until the phone call arrives."},
-    {"id": "s1.5", "shot": "Crane up over a long snaking route: the arc turns from gold to grey with each join and cracks red past the limit.",
+     "notes": "The long pair is useless until the phone call arrives."
+    },
+    {
+     "id": "s1.5",
+     "shot": "Crane up over a long snaking route: the arc turns from gold to grey with each join and cracks red past the limit.",
      "kid": "Each join adds a little grey paint. With more than {{maxMiddle}} middle towns, the pair is too washed out to use.",
-     "student": "Quality (fidelity) drops with every join, so a route may pass at most {{maxMiddle}} middle towns to stay above {{minFidelityf}}.",
+     "student": "The quality of a pair (its fidelity) drops with every join, so a route may pass at most {{maxMiddle}} middle towns and stay above {{minFidelityf}}.",
      "expert": "Werner model: w = (4F − 1)/3 and F_L = (3w^L + 1)/4 with F = {{linkFidelityF}}. F_L ≥ {{minFidelityf}} allows at most {{maxMiddle}} middle nodes (A5).",
      "cue": "The tone loses brightness with each join and cracks into noise past the limit.",
-     "notes": "The meter values come from the formula and match the exported limits."}
+     "notes": "The meter values come from the formula and match the exported limits."
+    }
    ]
   },
   {
-   "id": "s2", "part": "The study", "title": "The claim", "question": "What did the 2024 study say?", "budget_s": 60,
+   "id": "s2",
+   "part": "The study",
+   "title": "The claim",
+   "question": "What did the 2024 study say?",
+   "budget_s": 70,
    "steps": [
-    {"id": "s2.1", "shot": "Crane up into the sky: a thread of light arcs over the basin like a ribbon; one click per milestone object.", "milestones": ["H1", "H7", "H11", "H12"],
+    {
+     "id": "s2.1",
+     "shot": "Crane up into the sky: a thread of light arcs over the basin like a ribbon; one click per milestone object.",
+     "milestones": [
+      "H1",
+      "H7",
+      "H11",
+      "H12"
+     ],
      "kid": "People chased this idea for most of a century. Einstein doubted it, experiments proved it, and a recent study asked how to share pairs across a busy network.",
      "student": "Joining pairs was first shown in 1998, the 2022 Nobel Prize honoured the experiments, and the study we checked appeared in 2024.",
      "expert": "Every year and fact is cited in story/sources.md.",
      "cue": "A warm drone; one bell per milestone, lower for older years.",
-     "notes": "Each click shows the next milestone. Keep it brisk: twenty seconds."},
-    {"id": "s2.2", "shot": "Back down to the hero's towns: one vermillion route, then two blue routes that share no road.",
-     "kid": "The study's question, for our hero: send both pairs along one route, or split them over routes that share no road?",
-     "student": "Single path: all of a request's pairs use one route. Multipath: the pairs are split over routes that share no road.",
+     "notes": "Each click shows the next milestone. Keep it brisk: twenty seconds."
+    },
+    {
+     "id": "s2.2",
+     "shot": "Back down to the hero's towns: one vermillion route, then two blue routes that share no road.",
+     "kid": "The study's question, for our hero: send its {{heroPairs}} pairs along one route, or split them over routes that share no road?",
+     "student": "One route (single path): all of a request's pairs take the same chain of roads. Split (multipath): the pairs are shared out over routes with no road in common.",
      "expert": "Request ⟨s, d, n, deadline⟩. Multipath allows several edge-disjoint paths. Score: the blocking ratio, the share of requests turned away. Lower is better.",
      "cue": "One road hums in vermillion; then two hum in blue.",
-     "notes": "Vermillion means one route. Blue means split. Gold is our hero."},
-    {"id": "s2.3", "shot": "A hologram of one hundred requests per side rises over the river; the paper's turned-away share drops out of each.",
+     "notes": "Orange means one route, blue means split, and the gold column marks our hero."
+    },
+    {
+     "id": "s2.3",
+     "shot": "A hologram of one hundred requests per side rises over the river; the paper's turned-away share drops out of each.",
      "kid": "The study says splitting wins: {{pct:paperBRMPILPqNine}} of requests turned away, against {{pct:paperBRSPILPqNine}} on one route.",
-     "student": "Paper, best link quality (q = 0.9): blocking ratio {{paperBRMPILPqNine}} with multipath and {{paperBRSPILPqNine}} with one path.",
+     "student": "The paper, at the best luck (q = 0.9): {{pct:paperBRMPILPqNine}} turned away when splitting, {{pct:paperBRSPILPqNine}} on one route.",
      "expert": "Section IV-A text, best-possible planner (ILP), small setup: 3 by 3 grid, {{requestsR}} requests, M = {{attemptsM}}, f = {{minFidelityf}}.",
      "cue": "One low thud per turned-away request; the single-route side thuds more often.",
-     "notes": "This is the claim we set out to check."}
+     "notes": "This is the claim we set out to check."
+    }
    ]
   },
   {
-   "id": "s3", "part": "Our method", "title": "How we checked it", "question": "How do you check someone else's science?", "budget_s": 130,
+   "id": "s3",
+   "part": "Our method",
+   "title": "How we checked it",
+   "question": "How do you check someone else's science?",
+   "budget_s": 120,
    "steps": [
-    {"id": "s3.1", "shot": "A hologram table rises out of the basin under the same camera; the camera flies along our project thread, one stop per click.", "milestones": ["J1", "J2", "J3"],
+    {
+     "id": "s3.1",
+     "shot": "A hologram table rises out of the basin under the same camera; the camera flies along our project thread, one stop per click.",
+     "milestones": [
+      "J1",
+      "J2",
+      "J3"
+     ],
      "kid": "To check the study, we built a model of this world, and kept every step in the open.",
-     "student": "Every stop is a real commit in git and a set of items on the lab's checklist.",
+     "student": "Every stop is a real save point in our project history (a git commit) and ticks items on the lab's checklist.",
      "expert": "tracker.yaml pairs each lab requirement with a machine check; the times and hashes come from git (presentation/data/checklist.json).",
      "cue": "A tick for each checklist item that passes.",
-     "notes": "Each click shows the next stop. Read the time and the hash: this is our audit trail."},
-    {"id": "s3.2", "shot": "The thread continues; the hologram shows the paper's worked example and our two planners.", "milestones": ["J4", "J5", "J6"],
+     "notes": "Each click shows the next stop. Read the time and the hash: this is our audit trail."
+    },
+    {
+     "id": "s3.2",
+     "shot": "The thread continues; the hologram shows the paper's worked example and our two planners.",
+     "milestones": [
+      "J4",
+      "J5",
+      "J6"
+     ],
      "kid": "We got the plan approved before any code, built both planners, and ran every setting {{seedsPartA}} times.",
-     "student": "The scope note fixed our prediction for the extension; the quick planner never beat the best-possible one in {{auditWindows}} checked rounds.",
+     "student": "Our written plan fixed the prediction for our extension before any test. In {{auditWindows}} checked rounds, the quick planner never beat the best-possible one.",
      "expert": "Order of work is checked from git: hand-solved toys before the solver, the hypothesis before any extension result.",
      "cue": "Ticks; a soft chord at each stop.",
-     "notes": "The prediction time matters later."},
-    {"id": "s3.3", "shot": "The last stops: the extension, the simulator, the write-up.", "milestones": ["J7", "J8", "J9"],
+     "notes": "The prediction time matters later."
+    },
+    {
+     "id": "s3.3",
+     "shot": "The last stops: the extension, the simulator, the write-up.",
+     "milestones": [
+      "J7",
+      "J8",
+      "J9"
+     ],
      "kid": "Then our own idea, the simulator, and the write-up.",
-     "student": "Part A and our extension results landed in the same commit; the simulator results followed; the report was rewritten for readers with no background.",
+     "student": "Part A and our extension finished together, the simulator results came next, and then we rewrote the report for readers with no background.",
      "expert": "AI_LOG.md lists every request to an AI and what we kept, changed or rejected.",
      "cue": "Ticks; the chord resolves.",
-     "notes": "Do not over-explain; the cards carry the detail."},
-    {"id": "s3.4", "shot": "Pull back: every checklist item lights in a grid of ticks; one stays open.", "milestones": ["J10"],
+     "notes": "Do not over-explain; the cards carry the detail."
+    },
+    {
+     "id": "s3.4",
+     "shot": "Pull back: every checklist item lights in a grid of ticks; one stays open.",
+     "milestones": [
+      "J10"
+     ],
      "kid": "{{checklistPass}} of {{checklistTotal}} checks pass. The last one needs a classmate to rerun our code from the instructions.",
-     "student": "Every requirement from the lab handout has a machine check; PASS means the evidence exists.",
+     "student": "Every requirement in the lab handout has an automatic check; a pass means the proof is in the project.",
      "expert": "tools/check_tracker.py; the open item is D-rerun-human.",
      "cue": "A full chord; one note left hanging.",
-     "notes": "Now we can trust the model. Back to the hero."}
+     "notes": "Now we can trust the model. Back to the hero."
+    }
    ]
   },
   {
-   "id": "s4", "part": "Part A", "title": "Same dice, two worlds", "question": "Does splitting really help?", "budget_s": 100,
+   "id": "s4",
+   "part": "Part A",
+   "title": "Same dice, two worlds",
+   "question": "Does splitting really help?",
+   "budget_s": 100,
    "steps": [
-    {"id": "s4.1", "shot": "The hologram splits into two identical maps above the river: the same requests and the same seats.",
+    {
+     "id": "s4.1",
+     "shot": "The hologram splits into two identical maps above the river: the same requests and the same seats.",
      "kid": "We made two copies of the same night: the same requests and the same lucky planes. Only the plan is different.",
-     "student": "A paired comparison: every planner sees identical requests and identical link luck (A19).",
+     "student": "A fair test: both planners get exactly the same requests and exactly the same luck on every road.",
      "expert": "{{seedsPartA}} seeds per setting; differences are computed per seed, so luck cancels out.",
      "cue": "A mirrored shimmer; one road hums left, two on the right.",
-     "notes": "Left: one route. Right: split allowed."},
-    {"id": "s4.2", "shot": "The replay plays round by round; the camera drifts toward the hero's towns as its fate is decided.",
-     "kid": "Listen: every pair that gets through plays a note. Watch our hero. On one route it never finds room. Split in two, it gets through in round {{heroSplitRound}}, its last chance.",
-     "student": "A real run from our results, replayed round by round, under the quick planner's rules.",
-     "expert": "Seed 0, q = 0.5, SP-Heu against MP-Heu traces. The hero's split uses {{heroSplitRoutes}} routes with one pair each.",
+     "notes": "Left: one route. Right: split allowed."
+    },
+    {
+     "id": "s4.2",
+     "shot": "The replay plays round by round; the camera drifts toward the hero's towns as its fate is decided.",
+     "kid": "Listen: every pair that gets through plays a note. Watch our hero. With the quick planner on one route, it never finds room. Split in two, it gets through in round {{heroSplitRound}}, its last chance.",
+     "student": "A real night from our results, replayed round by round with the quick planner.",
+     "expert": "Seed 0, q = 0.5, SP-Heu against MP-Heu traces. The hero's split uses {{heroSplitRoutes}} routes.",
      "cue": "Plucks on the left, glass bells on the right, thuds for requests lost; the hero's gold chord when it is served.",
-     "notes": "Stop talking for five seconds while the rounds play."},
-    {"id": "s4.3", "shot": "Both maps hold; the thirty-night result rises between them.",
+     "notes": "Stop talking for five seconds while the rounds play."
+    },
+    {
+     "id": "s4.3",
+     "shot": "Both maps hold; the thirty-night result rises between them.",
      "kid": "Over {{seedsPartA}} nights, one route turns away {{pct:brSPHeuqFive}} of requests and splitting {{pct:brMPHeuqFive}}. Tonight alone, {{heroRunAwaySP}} against {{heroRunAwayMP}} of {{heroRunRequests}}.",
-     "student": "At q = 0.5 the quick planner turns away {{brSPHeuqFive}} on one route and {{brMPHeuqFive}} split. The best-possible planner: {{brSPILPqFive}} and {{brMPILPqFive}}.",
-     "expert": "Means over {{seedsPartA}} paired seeds, 95% interval ±{{ciMPHeuqFive}} for the split quick planner. The general claim rests on the thirty nights, not on the hero.",
+     "student": "At q = 0.5 the quick planner turns away {{pct:brSPHeuqFive}} on one route and {{pct:brMPHeuqFive}} when splitting. The best-possible planner: {{pct:brSPILPqFive}} and {{pct:brMPILPqFive}}.",
+     "expert": "Means over {{seedsPartA}} paired seeds, 95% interval ±{{ciMPHeuqFive}} for the split quick planner. The general claim rests on all {{seedsPartA}} nights, not on the hero.",
      "cue": "Both worlds hold their last chord; the right one is brighter.",
-     "notes": "This matches the study's main claim."}
+     "notes": "This matches the study's main claim."
+    }
    ]
   },
   {
-   "id": "s5", "part": "Part A", "title": "Every result at once", "question": "Does it hold for every amount of luck?", "budget_s": 100,
+   "id": "s5",
+   "part": "Part A",
+   "title": "Every result at once",
+   "question": "Does it hold for every amount of luck, and do our numbers match the paper?",
+   "budget_s": 100,
    "steps": [
-    {"id": "s5.1", "shot": "The hologram becomes a frontal landscape of ribbons, bad luck on the left, good luck on the right.",
+    {
+     "id": "s5.1",
+     "shot": "The hologram becomes a frontal landscape of ribbons, bad luck on the left, good luck on the right.",
      "kid": "Each ribbon is one way of planning. Higher means more requests turned away. For the same planner, the blue ribbon, split, always sits below the orange one.",
-     "student": "Blocking ratio for five methods from bad luck (q = 0.5) to good luck (q = 0.9), {{seedsPartA}} runs each. The shells are 95% intervals.",
+     "student": "The share of requests turned away for five planners, from bad luck (q = 0.5) to good luck (q = 0.9), {{seedsPartA}} nights each. The soft shells show how sure we are.",
      "expert": "Methods: fewest-stops baseline, quick and best-possible planners with one route and with splitting.",
      "cue": "Each ribbon draws with rising tones; its height plays its pitch.",
-     "notes": "Blue below orange for the same planner, everywhere."},
-    {"id": "s5.2", "shot": "Push toward good luck: two gold rings float far above our ribbons.",
+     "notes": "Blue below orange for the same planner, everywhere."
+    },
+    {
+     "id": "s5.2",
+     "shot": "Push toward good luck: two gold rings float far above our ribbons.",
      "kid": "But the study's numbers float far above ours. With the best luck we turn away {{pct:brMPILPqNine}} and {{pct:brSPILPqNine}}.",
-     "student": "At q = 0.9 the paper reports {{paperBRMPILPqNine}} and {{paperBRSPILPqNine}}. We get {{brMPILPqNine}} and {{brSPILPqNine}}. The trend matches; the level does not.",
+     "student": "At q = 0.9 the paper reports {{pct:paperBRMPILPqNine}} and {{pct:paperBRSPILPqNine}}; we get {{pct:brMPILPqNine}} and {{pct:brSPILPqNine}}. The direction matches; the size does not.",
      "expert": "Levels not reproduced. Reproduced: blocking falls as q rises, multipath below single path, the quick planner splits less as links improve.",
      "cue": "Two gold rings ring high and alone.",
-     "notes": "Say it plainly: this part did not match."},
-    {"id": "s5.3", "shot": "Back to bad luck: a green bracket measures the gap between the quick and best-possible split ribbons.",
+     "notes": "Say it plainly: this part did not match."
+    },
+    {
+     "id": "s5.3",
+     "shot": "Back to bad luck: a green bracket measures the gap between the quick and best-possible split ribbons.",
      "kid": "The study also says its quick planner is about as good as its best-possible one. Ours is not: {{pct:brMPHeuqFive}} against {{pct:brMPILPqFive}}. Keep this gap in mind.",
-     "student": "At q = 0.5 the split quick planner turns away {{brMPHeuqFive}}, the split best-possible planner {{brMPILPqFive}}.",
+     "student": "At q = 0.5, splitting with the quick planner turns away {{pct:brMPHeuqFive}}; splitting with the best-possible planner, {{pct:brMPILPqFive}}.",
      "expert": "The paper calls them comparable. We find the cause in Part C.",
      "cue": "A question motif: two notes that do not resolve.",
-     "notes": "Plant the mystery."},
-    {"id": "s5.4", "shot": "Pillars for another reading of the paper rise toward the gold rings.",
+     "notes": "Plant the mystery."
+    },
+    {
+     "id": "s5.4",
+     "shot": "Pillars for another reading of the paper rise toward the gold rings.",
      "kid": "Maybe the study meant that a request needs its pairs again at every moment of the round, not just once. That makes the network much busier.",
-     "student": "Under that reading, at q = 0.9 the best-possible planner turns away {{sensBRPerSlotMPILPqNine}} with splitting and {{sensBRPerSlotSPILPqNine}} without, close to the paper's {{paperBRMPILPqNine}} and {{paperBRSPILPqNine}}.",
+     "student": "Read that way, at q = 0.9 the best-possible planner turns away {{pct:sensBRPerSlotMPILPqNine}} when splitting and {{pct:sensBRPerSlotSPILPqNine}} on one route, close to the paper's {{pct:paperBRMPILPqNine}} and {{pct:paperBRSPILPqNine}}.",
      "expert": "Tested after Part A was frozen, same {{sensSeeds}} seeds, not used for tuning. Only the authors' code could confirm it.",
      "cue": "Rising tones that almost reach the gold rings.",
-     "notes": "A likely explanation, not a proof."}
+     "notes": "A likely explanation, not a proof."
+    }
    ]
   },
   {
-   "id": "s6", "part": "Part B", "title": "Inside the simulator", "question": "Does it survive real quantum steps?", "budget_s": 80,
+   "id": "s6",
+   "part": "Part B",
+   "title": "Inside the simulator",
+   "question": "Does it survive real quantum steps?",
+   "budget_s": 80,
    "steps": [
-    {"id": "s6.1", "shot": "A lab-bench hologram: a pair is built hop by hop, measured and matched; the counters tick.",
-     "kid": "Next we tried a simulator, a program that acts out every quantum step, one message at a time. All {{pbDelivered}} pairs we built gave matching answers.",
-     "student": "In QuNetSim each long pair is built hop by hop: measure, phone the result, correct. {{pbCorrelated}} of {{pbDelivered}} delivered pairs matched; the exact answer sat inside the 95% band in {{pbAnalyticInside}} of {{pbAnalyticTotal}} settings.",
+    {
+     "id": "s6.1",
+     "shot": "A lab-bench hologram: a pair is built hop by hop, measured and matched; the counters tick.",
+     "kid": "Next we tried a simulator, a program that acts out every quantum step, one message at a time. When both ends checked their light, all {{pbDelivered}} pairs we built agreed.",
+     "student": "In the simulator (QuNetSim) each long pair is built hop by hop: measure, phone the result, fix the far end. Both ends agreed for {{pbCorrelated}} of {{pbDelivered}} pairs, and the simulator matched the exact maths in {{pbAnalyticInside}} of {{pbAnalyticTotal}} settings.",
      "expert": "Per-hop EPR pairs, Bell-state measurement, two classical bits, Pauli correction. Failure model: M attempts per link per round with chance q, shared by all requests (A22). Part B has its own maps and requests, so our hero is not here.",
      "cue": "Each delivered pair ends in two matching clicks.",
-     "notes": "The simulator is a qualitative check, not real hardware."},
-    {"id": "s6.2", "shot": "The two-route map: blue sings in two voices, vermillion runs out of seats and stalls.",
-     "kid": "When roads are short of seats, splitting wins big: {{pct:pbTwoBranchMPnFourqNine}} of requests served, against {{pct:pbTwoBranchSPnFourqNine}} on one route.",
-     "student": "On the two-route map with large requests and q = 0.9, splitting did better in {{pbBetterTwo}} of {{pbRunsTwo}} paired runs and worse in {{pbWorseTwo}}. Part B counts requests served.",
+     "notes": "The simulator is a qualitative check, not real hardware."
+    },
+    {
+     "id": "s6.2",
+     "shot": "The two-route map: blue sings in two voices, vermillion runs out of seats and stalls.",
+     "kid": "When roads are short of seats, splitting does much better: {{pct:pbTwoBranchMPnFourqNine}} of requests served, against {{pct:pbTwoBranchSPnFourqNine}} on one route.",
+     "student": "On the map with two routes, big requests and good luck, splitting did better in {{pbBetterTwo}} of {{pbRunsTwo}} matched nights and worse in {{pbWorseTwo}}. Here we count requests served.",
      "expert": "On the grid with four competing requests at q = 0.5: {{pbThreeGridMPnVarqFive}} against {{pbThreeGridSPnVarqFive}} served.",
      "cue": "Two blue voices; the vermillion voice stalls.",
-     "notes": "Splitting costs more tries, but it gets there."},
-    {"id": "s6.3", "shot": "Letterbox drops; dolly zoom on the 4-road second route as messages fall out of the air.",
+     "notes": "Splitting costs more tries, but it gets there."
+    },
+    {
+     "id": "s6.3",
+     "shot": "Letterbox drops; dolly zoom on the longer second route as messages fall out of the air.",
      "kid": "First surprise: when messages, like the phone calls, get lost on the way, splitting stops helping. On the grid it did worse in {{pbWorseFourGrid}} of {{pbRunsFourGrid}} runs and better in {{pbBetterFourGrid}}.",
-     "student": "With every try working but messages dropped, one route served {{pbFourGridSPnVardOne}} and splitting {{pbFourGridMPnVardOne}} at the lowest loss level.",
+     "student": "Every try works, but some messages get lost: one route served {{pct:pbFourGridSPnVardOne}} and splitting {{pct:pbFourGridMPnVardOne}}, at the smallest loss we tried.",
      "expert": "A likely reason, not tested separately: the second route is often two roads longer, and every extra road is one more chance to lose a message.",
      "cue": "A sub drop with the letterbox; dry crackles; the blue voice falters.",
-     "notes": "Our first honest twist. Multipath is not always better."}
+     "notes": "Our first honest twist. Multipath is not always better."
+    }
    ]
   },
   {
-   "id": "s7", "part": "Part C", "title": "Our extension: the spare seat", "question": "Why was the quick planner so far behind?", "budget_s": 90,
+   "id": "s7",
+   "part": "Part C",
+   "title": "Our extension: the spare seat",
+   "question": "Why was the quick planner so far behind?",
+   "budget_s": 90,
    "steps": [
-    {"id": "s7.1", "shot": "Back in the world, low over one highway: three seats taken, three saved and glowing green.",
+    {
+     "id": "s7.1",
+     "shot": "Back in the world, low over one highway: three seats taken, three saved and glowing green.",
      "kid": "The quick planner has a polite rule: never take more than half the seats on a road. Save some for others.",
-     "student": "The spare-seat rule (delta = 2) caps one request at half of a road's free seats. The best-possible planner has no such rule.",
+     "student": "The rule lets one request take at most half of a road's free seats. The best-possible planner has no such rule.",
      "expert": "Algorithm 3: a path qualifies alone if its bottleneck is at least n times delta (A8, A21).",
      "cue": "Saved seats hum with a held green note.",
-     "notes": "Ask the room first: what happens if we drop the polite rule? Take a show of hands, then click."},
-    {"id": "s7.2", "shot": "The prediction card: its commit time sits before the first extension result's commit time.",
+     "notes": "Ask the room first: what happens if we drop the polite rule? Take a show of hands, then click."
+    },
+    {
+     "id": "s7.2",
+     "shot": "The prediction card: its commit time sits before the first extension result's commit time.",
      "kid": "Our guess: break the rule only on a request's last chance. We wrote the guess down before testing. It worked: {{pct:brMPHeuqFive}} turned away became {{pct:brMPHeuDeadqFive}}.",
-     "student": "Prediction committed {{predictionWhen}} ({{predictionHash}}), before the first extension result, {{firstResultWhen}} ({{firstResultHash}}). Result: a cut of {{extDiffqFive}} (95% interval {{extCIloqFive}} to {{extCIhiqFive}}), {{extVerdict}}.",
+     "student": "Our guess was saved on {{predictionWhen}} ({{predictionHash}}), before the first result on {{firstResultWhen}} ({{firstResultHash}}). It cut the share turned away by {{extDiffqFive}}, so the guess held.",
      "expert": "Pre-registered threshold {{extThreshold}} at q = 0.5; it closes {{pct:extGapDeadqFive}} of the gap to the best-possible planner.",
      "cue": "An answer to the question motif.",
-     "notes": "Read the two times aloud. That order is what makes it a test."},
-    {"id": "s7.3", "shot": "Letterbox; the buzzer; the saved seats dissolve into ghosted dust labelled our best guess; silence; the hero gets through on one route.",
+     "notes": "Read the two times aloud. That order is what makes it a test."
+    },
+    {
+     "id": "s7.3",
+     "shot": "Letterbox; the buzzer; the saved seats dissolve into ghosted dust labelled our best guess; silence; the hero gets through on one route.",
      "kid": "Second surprise: drop the rule for everyone and only {{pct:brMPHeuDoneqFive}} are turned away. In the replay with the rule off, our hero gets through on one route, in round {{heroNoRuleRound}}.",
-     "student": "No spare seat for anyone improves by {{extDoneDiffqFive}} and closes {{pct:extGapDoneqFive}} of the gap. The deadline did not matter. The rule itself was the cost.",
-     "expert": "Our best guess why, not tested separately: the most urgent requests go first and every seat expires at the end of the round, so saved seats mostly go unused.",
+     "student": "With no spare seat for anyone, {{extDoneDiffqFive}} fewer are turned away, which closes {{pct:extGapDoneqFive}} of the gap. The deadline did not matter; the rule itself was the cost.",
+     "expert": "Our best guess why, not tested separately: the most urgent requests go first and every seat expires at the end of the round, so saved seats mostly go unused. The hero's beat replays the split quick planner with the rule off (MP-Heu-d1).",
      "cue": "The buzzer; a falling shimmer; silence; then the hero's gold chord.",
-     "notes": "Pause after the buzzer. This is the key finding of our extension."}
+     "notes": "Pause after the buzzer. This is the key finding of our extension."
+    }
    ]
   },
   {
-   "id": "s8", "part": "Your turn", "title": "The weather of luck", "question": "What does luck do?", "budget_s": 70,
+   "id": "s8",
+   "part": "Your turn",
+   "title": "The weather of luck",
+   "question": "What does luck do?",
+   "budget_s": 70,
    "steps": [
-    {"id": "s8.1", "interactive": true, "shot": "Over the basin, the weather follows the dial: storm clouds and falling planes at bad luck, a clear night at good luck.",
+    {
+     "id": "s8.1",
+     "interactive": true,
+     "shot": "Over the basin, the weather follows the dial: storm clouds and falling planes at bad luck, a clear night at good luck.",
      "kid": "Turn the luck dial. Better luck is clearer weather: more planes land and fewer requests are turned away. Splitting stays ahead at every setting.",
-     "student": "Measured share turned away at the chosen q, quick planner, one route against split ({{seedsPartA}} runs each).",
+     "student": "The share turned away at the luck you choose, with the quick planner, on one route and split ({{seedsPartA}} nights each).",
      "expert": "Values are the {{seedsPartA}}-run means from results/partA_small.csv for q = 0.5 to 0.9. The planes are a live draw from Binomial(M, q).",
      "cue": "The harmony brightens as the storm clears.",
-     "notes": "Keys 1 to 5 set q from 0.5 to 0.9, or drag the dial. Invite someone up."},
-    {"id": "s8.2", "interactive": true, "shot": "Same view; the spare-seat switch flips and the quick planner catches up.",
+     "notes": "Keys 1 to 5 set q from 0.5 to 0.9, or drag the dial. Let the storm roll in at 0.5, then clear the night."
+    },
+    {
+     "id": "s8.2",
+     "interactive": true,
+     "shot": "Same view; the spare-seat switch flips and the quick planner catches up.",
      "kid": "Now switch off the polite rule and watch the quick planner catch up with the best-possible one.",
-     "student": "The spare-seat switch shows the quick planner with delta = 1 at the chosen q.",
+     "student": "The switch shows the quick planner with the polite rule turned off, at the luck you choose.",
      "expert": "Values are the {{seedsPartA}}-run means for MP-Heu with delta = 2 and delta = 1, and MP-ILP for reference.",
      "cue": "With the rule off, the dissonance clears.",
-     "notes": "Press S to switch. Hand back to the verdict."}
+     "notes": "Press S to switch. Hand back to the verdict."
+    }
    ]
   },
   {
-   "id": "s9", "part": "Verdict", "title": "What held up", "question": "So, does splitting help?", "budget_s": 70,
+   "id": "s9",
+   "part": "Verdict",
+   "title": "What held up",
+   "question": "So, does splitting help?",
+   "budget_s": 70,
    "steps": [
-    {"id": "s9.1", "shot": "The hero's towns at night, the request served; then a slow pull back over the whole basin with every town lit.",
+    {
+     "id": "s9.1",
+     "shot": "The hero's towns at night, the request served; then a slow pull back over the whole basin with every town lit.",
      "kid": "Splitting helps, unless messages get lost on the way. The study's big numbers did not repeat. And a polite rule was holding the quick planner back.",
-     "student": "Held: multipath turns away fewer requests at every q, and in the simulator when seats are scarce. Exception: with lost messages on the grid it did worse. Did not hold: the paper's levels, and the quick planner matching the best-possible one.",
+     "student": "Held, in our model: splitting turns away fewer requests at every amount of luck, and in the simulator when seats are scarce. Exception: with lost messages on the grid it did worse. Did not hold: the paper's numbers, and the quick planner matching the best-possible one.",
      "expert": "New: the spare-seat rule, not greedy search alone, explains most of the quick planner's gap in our model.",
      "cue": "The pair motif, resolved.",
-     "notes": "Three sentences. Slow down."},
-    {"id": "s9.2", "shot": "High above the basin; the limits and the checklist settle beside it.",
+     "notes": "Three sentences. Slow down."
+    },
+    {
+     "id": "s9.2",
+     "shot": "High above the basin; the limits and the checklist settle beside it.",
      "kid": "Our model is a simple picture of a real network. The simulator is a check, not real hardware. And our results depend on choices we wrote down.",
-     "student": "Limits: joins always work and pairs do not fade inside a round. The simulator results are a qualitative check. The results depend on the parameters we chose.",
+     "student": "Limits: joins always work and pairs do not fade inside a round. The simulator is a check, not real hardware. The results depend on choices we wrote down.",
      "expert": "All code, data and the {{assumptionCount}} assumptions are public; {{checklistPass}} of {{checklistTotal}} lab checks pass. Every number in this talk is generated from results/.",
      "cue": "The music thins to the night wind.",
-     "notes": "These are the three limits the lab asks for."}
+     "notes": "These are the three limits the lab asks for."
+    }
    ]
   },
   {
-   "id": "s10", "part": "Epilogue", "title": "Thank you", "question": "", "budget_s": 30,
+   "id": "s10",
+   "part": "Epilogue",
+   "title": "Thank you",
+   "question": "",
+   "budget_s": 30,
    "steps": [
-    {"id": "s10.1", "shot": "The final poster frame: the basin at night, the hero's towns joined by a gold arc, credits and the QR code.",
+    {
+     "id": "s10.1",
+     "shot": "The final poster frame: the basin at night, the hero's towns joined by a gold arc, credits and the QR code.",
      "kid": "Thank you. Scan the code to play with the network yourself.",
      "student": "We used Claude (Anthropic) through Claude Code as a coding and writing assistant, and Codex (OpenAI) for an outside critique of this talk. Every result was checked against tests or hand-worked answers. AI_LOG.md lists what we kept, changed or rejected.",
      "expert": "3D models: CC0 and public-domain sources, credited in presentation/assets/ATTRIBUTION.md. Repository: github.com/BryanLim0214/multipath-entanglement-lab.",
      "cue": "Two bells a fifth apart, one last time; the wind.",
-     "notes": "Take questions."}
+     "notes": "Take questions."
+    }
    ]
   }
  ]

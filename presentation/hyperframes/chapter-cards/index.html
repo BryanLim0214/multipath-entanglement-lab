@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"no","type":"string","label":"Chapter number","default":"01"},
+  {"id":"total","type":"string","label":"Chapters","default":"09"},
+  {"id":"part","type":"string","label":"Part","default":"The world"},
+  {"id":"title","type":"string","label":"Title","default":"A network made of light"},
+  {"id":"question","type":"string","label":"Question","default":"What is a quantum network, and why is it hard?"}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Chapter card</title>
+<!--
+  The video version of the live talk's chapter cards (presentation/js/ui/cards.js): same markup,
+  same type and the same motion, rendered frame by frame by HyperFrames. Render all nine with
+  presentation/hyperframes/render_cards.mjs; the values come from story/script_v2.json.
+-->
+<style>
+  @font-face { font-family: "Fraunces"; src: url("vendor/fonts/fraunces-latin-full-normal.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: "Atkinson"; src: url("vendor/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "JetBrains Mono"; src: url("vendor/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  html, body { margin: 0; width: 1920px; height: 1080px; background: #070b16; overflow: hidden; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  .card { position: absolute; inset: 0; display: grid; align-items: center; visibility: hidden;
+    background: radial-gradient(120% 90% at 20% 30%, #101a33 0%, #0b1020 55%, #070b16 100%); }
+  .grain { position: absolute; inset: 0; opacity: 0.05; background-image: radial-gradient(#fff 0.5px, transparent 0.6px); background-size: 3px 3px; mix-blend-mode: overlay; }
+  .inner { margin-left: 173px; max-width: 1420px; }
+  .meta { display: flex; align-items: center; gap: 23px; margin: 0 0 35px; font: 400 18px/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.22em; overflow: hidden; }
+  .meta > span { display: inline-block; }
+  .no { color: #ffb347; font-size: 28px; }
+  .sep { width: 96px; height: 1px; background: #d9822b; transform-origin: left center; }
+  .part { color: #f3ede4; }
+  .of { color: #8a7f72; }
+  h1 { margin: 0; font: 300 146px/0.95 "Fraunces", Georgia, serif; letter-spacing: -0.03em; color: #f3ede4; font-variation-settings: "opsz" 144, "SOFT" 70; }
+  h1 .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+  h1 .word { display: inline-block; margin-right: 0.22em; }
+  .q { margin: 54px 0 0; max-width: 48ch; font: 400 36px/1.3 "Atkinson", sans-serif; color: #d6ccbd; }
+  .q b { display: block; font: 400 15px/1 "JetBrains Mono", monospace; letter-spacing: 0.22em; text-transform: uppercase; color: #ffb347; margin-bottom: 16px; font-weight: 400; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0" data-duration="5" data-fps="60">
+  <div class="card clip" id="card" data-start="0" data-duration="5">
+    <div class="grain"></div>
+    <div class="inner">
+      <p class="meta"><span class="no" id="no"></span><span class="sep" id="sep"></span><span class="part" id="part"></span></p>
+      <h1 id="title"></h1>
+      <p class="q" id="q"><b>The question</b><span id="question"></span></p>
+    </div>
+  </div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script>
+  const v = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
+  const $ = (id) => document.getElementById(id);
+  $('no').textContent = v.no || '01';
+  $('part').textContent = v.part || '';
+  $('question').textContent = v.question || '';
+  // Titles fit on one or two lines at this size; each line is a mask, each word rises out of it.
+  const words = String(v.title || '').split(' ');
+  const lines = words.length > 4 ? [words.slice(0, Math.ceil(words.length / 2)), words.slice(Math.ceil(words.length / 2))] : [words];
+  $('title').innerHTML = lines.map((l) => `<span class="line">${l.map((w) => `<span class="word">${w.replace(/[&<>]/g, '')}</span>`).join('')}</span>`).join('');
+
+  const card = $('card');
+  const tl = gsap.timeline({ paused: true });
+  tl.set(card, { visibility: 'visible' }, 0)
+    .fromTo(card, { clipPath: 'inset(50% 0% 50% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'expo.inOut' }, 0.1)
+    .from('.meta > span', { yPercent: 120, opacity: 0, stagger: 0.06, duration: 0.6, ease: 'expo.out' }, 0.55)
+    .fromTo('#sep', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'expo.inOut' }, 0.55)
+    .from('h1 .word', { yPercent: 110, stagger: 0.06, duration: 0.95, ease: 'expo.out' }, 0.62)
+    .from('#q', { y: 18, opacity: 0, duration: 0.8, ease: 'power3.out' }, 1.15)
+    .to(card, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.75, ease: 'expo.inOut' }, 4.1)
+    .set(card, { visibility: 'hidden' }, 4.9);
+  window.__timelines = window.__timelines || {};
+  window.__timelines.root = tl;
+</script>
+</body>
+</html>

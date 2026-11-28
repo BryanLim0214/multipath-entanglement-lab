@@ -47,7 +47,7 @@
    "id": "J4",
    "title": "Plan, prediction, permission",
    "kid": "We wrote a one-page plan with our guess for the extension, and our advisor approved it before any code.",
-   "fact": "The scope note fixes the maps, the scores, the extension and its prediction. No project code came before the approval.",
+   "fact": "The scope note with our prediction was saved first ({{predictionWhen}}); the advisor's approval followed, before any project code.",
    "items": [
     "W1-scope",
     "W1-approved",

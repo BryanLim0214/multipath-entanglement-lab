@@ -35,8 +35,11 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true, args:
 const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir: tmpDir, size: { width: 1920, height: 1080 } } });
 const page = await context.newPage();
 const t0 = Date.now();
-await page.goto(`http://127.0.0.1:${port}/presentation/index.html?record&tier=high`);
-await page.waitForTimeout(3000);
+// The ultra tier (depth of field, moon shadows) is the look of the talk machine.
+const tier = process.env.RECORD_TIER || 'ultra';
+await page.goto(`http://127.0.0.1:${port}/presentation/index.html?record&tier=${tier}`);
+await page.waitForSelector('#preload.done', { timeout: 120000 });
+await page.waitForTimeout(1500);
 await page.keyboard.press('Enter');
 console.log('recording... the talk plays itself for about 15 minutes');
 await page.waitForFunction(() => window.__backup, null, { timeout: 25 * 60 * 1000, polling: 2000 });

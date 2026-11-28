@@ -49,7 +49,7 @@ export default {
     table.setVisible(true);
     branch.clearArcs();
     if (!instant) ctx.audio.sfx('flight', null, { dur: 3 });
-    const shot = SHOTS.table(ctx, 8.5);
+    const shot = SHOTS.table(ctx, 7.2);
     ctx.rails.fly(shot.pos, shot.look, { duration: instant ? 0 : 3, lift: 4 });
   },
 
@@ -60,6 +60,9 @@ export default {
     grid.reset();
     if (step < 2) {
       show(ctx, ['basin', 'table', 'branch']);
+      const shot = SHOTS.table(ctx, 7.2);
+      if (instant) ctx.rails.cut(shot.pos, shot.look); else ctx.rails.fly(shot.pos, shot.look, { duration: 1.6, lift: 1 });
+      ctx.audio.chord('s8');
       bag.label(g.worldPos(1).add(new THREE.Vector3(-0.2, 1.1, 0)), 'start', { cls: 'tag3d' });
       bag.label(g.worldPos(6).add(new THREE.Vector3(0.2, 1.1, 0)), 'end', { cls: 'tag3d' });
     }
@@ -69,7 +72,7 @@ export default {
         { label: 'pairs delivered', value: ctx.story.num.pbDelivered, cls: 'gold' },
         { label: 'pairs that matched', value: ctx.story.num.pbCorrelated, cls: 'gold' },
         { label: 'exact answer inside the band', value: `${ctx.story.num.pbAnalyticInside} of ${ctx.story.num.pbAnalyticTotal}`, cls: 'gold' },
-      ], 'QuNetSim, hop by hop: measure, phone, correct'));
+      ], 'the simulator builds each pair hop by hop: measure, phone, fix'));
       if (instant) return;
       const routes = [[1, 2, 3, 6], [1, 4, 5, 6], [1, 2, 3, 6], [1, 4, 5, 6]];
       for (let k = 0; k < routes.length; k++) if (!(await buildPair(ctx, g, routes[k], 1 + k * 0.6, PALETTE.gold))) return;
@@ -81,7 +84,7 @@ export default {
         { label: 'split: served', value: `${Math.round(N(ctx, 'pbTwoBranchMPnFourqNine') * 100)}%`, cls: 'mp' },
         { label: 'runs where splitting did better', value: `${ctx.story.num.pbBetterTwo} of ${ctx.story.num.pbRunsTwo}`, cls: 'mp' },
         { label: 'runs where it did worse', value: ctx.story.num.pbWorseTwo, cls: 'mp' },
-      ], 'two-route map, large requests, q = 0.9; Part B counts requests served'));
+      ], 'map with two routes, big requests, good luck (q = 0.9); here we count requests served'));
       const top = g.arc([1, 2, 3, 6], PALETTE.mp, { lift: 1.1, duration: 1.4 * d + 0.01, instant });
       g.arc([1, 4, 5, 6], PALETTE.mp, { lift: 1.1, duration: 1.4 * d + 0.01, instant });
       ctx.audio.sfx('served', g.worldPos(3), { voice: 'mp', deg: 2 });
@@ -97,20 +100,21 @@ export default {
     grid.build(true);
     ctx.audio.chord('dark');
     if (!instant) { ctx.audio.sfx('letterbox'); ctx.audio.hush(); }
+    const longRoute = [7, 4, 5, 6, 9]; const shortRoute = [7, 8, 9];
     ctx.look.set({ letterbox: 0.1, fog: 0.0145, exposure: 0.92 }, { instant, duration: 0.9 });
     ctx.hud.panel(readout([
       { label: 'one route: served', value: `${Math.round(N(ctx, 'pbFourGridSPnVardOne') * 100)}%`, cls: 'sp' },
       { label: 'split: served', value: `${Math.round(N(ctx, 'pbFourGridMPnVardOne') * 100)}%`, cls: 'mp' },
       { label: 'runs where splitting did worse', value: `${ctx.story.num.pbWorseFourGrid} of ${ctx.story.num.pbRunsFourGrid}`, cls: 'fail' },
       { label: 'runs where it did better', value: ctx.story.num.pbBetterFourGrid, cls: 'mp' },
-    ], 'grid, every try works, messages get lost'));
+    ], 'grid map: every try works, but some messages get lost'));
     grid.arc([7, 8, 9], PALETTE.sp, { lift: 0.8, instant: true });
     grid.arc([7, 8, 9], PALETTE.mp, { lift: 1.5, instant: true });
     grid.arc([7, 4, 5, 6, 9], PALETTE.mp, { lift: 1.2, instant: true });
-    bag.label(grid.worldPos(8).add(new THREE.Vector3(0, 2.2, 0)), 'short route: 2 roads', { cls: 'tag3d' });
-    bag.label(grid.worldPos(5).add(new THREE.Vector3(0, 2.0, 0)), 'second route: 4 roads', { cls: 'tag3d mp' });
+    bag.label(grid.worldPos(8).add(new THREE.Vector3(0, 2.2, 0)), `short route: ${shortRoute.length - 1} roads`, { cls: 'tag3d' });
+    bag.label(grid.worldPos(5).add(new THREE.Vector3(0, 2.0, 0)), `second route: ${longRoute.length - 1} roads`, { cls: 'tag3d mp' });
     const subject = grid.worldPos(5);
-    const start = SHOTS.tableLow(ctx, 8.5);
+    const start = SHOTS.tableLow(ctx, 7.4);
     ctx.rails.cut(start.pos, subject.toArray());
     if (instant) return;
     // Dolly zoom on the long route: the table holds its size while the world behind it stretches.
@@ -132,7 +136,9 @@ export default {
             if (!lost) { msgs.set(i, pts[pts.length - 1], 0); grid.pulse(9, PALETTE.mp, { ring: false }); return; }
             const at = curve.getPointAt(s.t);
             ctx.audio.sfx('crackle', at);
-            bag.to(s, { y: -3, duration: 0.9, ease: 'power2.in', onUpdate: () => msgs.set(i, at.clone().add(new THREE.Vector3(0, s.y, 0)), 1 + s.y / 4), onComplete: () => msgs.set(i, at, 0) });
+            // The lost message drops onto the table's face and fades there (no falling through it).
+            const drop = TABLE.y + 0.06 - at.y;
+            bag.to(s, { y: drop, duration: 0.7, ease: 'power2.in', onUpdate: () => msgs.set(i, at.clone().add(new THREE.Vector3(0, s.y, 0)), 1), onComplete: () => bag.to({ k: 1 }, { k: 0, duration: 0.6, onUpdate() { msgs.set(i, at.clone().add(new THREE.Vector3(0, drop, 0)), this.targets()[0].k); } }) });
           },
         });
       });

@@ -157,8 +157,9 @@ def test_the_hero_is_real_and_its_story_matches_the_traces():
     assert served("SP-Heu") == [] and hero["fate"]["SP-Heu"]["served_round"] is None
     assert served("MP-Heu") == [hero["fate"]["MP-Heu"]["served_round"] - 1]
     assert len(hero["fate"]["MP-Heu"]["paths"]) >= 2, "the hero is served by splitting"
-    assert served("SP-Heu-d1") == [hero["fate"]["SP-Heu-d1"]["served_round"] - 1]
-    assert len(hero["fate"]["SP-Heu-d1"]["paths"]) == 1, "with the rule off it gets through on one route"
+    assert hero["fate"]["MP-Heu"]["served_round"] == hero["fate"]["SP-Heu"]["last_round"], "served on its last chance"
+    assert served("MP-Heu-d1") == [hero["fate"]["MP-Heu-d1"]["served_round"] - 1]
+    assert len(hero["fate"]["MP-Heu-d1"]["paths"]) == 1, "with the rule off it gets through on one route"
 
 
 def test_checklist_snapshot_matches_the_current_tracker():

@@ -18,7 +18,7 @@ let bag = null;
  * @returns {string} HTML.
  */
 export function stopCard(item, num) {
-  const F = (t) => fillHtml(escapeHtml(t || ''), num);
+  const F = (t) => fillHtml(t || '', num);
   if (item.kind === 'history') {
     return `<div class="mcard"><div class="year">${item.year}</div><p class="kidline">${F(item.kid)}</p><p class="fact">${F(item.fact)}</p><p class="cite">${escapeHtml(item.citation)}</p></div>`;
   }
@@ -69,7 +69,8 @@ export async function threadStops(ctx, b, ids, instant) {
     const props = W(ctx).props;
     if (props) {
       const side = new THREE.Vector3().crossVectors(m.tan, new THREE.Vector3(0, 1, 0)).normalize();
-      props.showObject(m.item.id, m.pos.clone().addScaledVector(side, -1.6).addScaledVector(m.tan, 2.6).add(new THREE.Vector3(0, 0.4, 0)));
+      // The object floats on the milestone's stem of light, just above the ring.
+      props.showObject(m.item.id, m.stemTop.clone().addScaledVector(side, -0.3).add(new THREE.Vector3(0, 0.95, 0)));
     }
     if (!instant) ctx.audio.sfx('milestone', m.pos, { deg: i, oct: 4 });
   };
@@ -150,8 +151,8 @@ export default {
     bag.add(L.beads.mesh); bag.add(R.beads.mesh);
     L.pos.forEach((p, i) => L.beads.set(i, p, 1)); R.pos.forEach((p, i) => R.beads.set(i, p, 1));
     const lost = [Math.round(N(ctx, 'paperBRSPILPqNine') * 100), Math.round(N(ctx, 'paperBRMPILPqNine') * 100)];
-    const a = pinNumber(bag, new THREE.Vector3(TABLE.x - 3.6, TABLE.y + 4.4, TABLE.z - 3.4), { who: 'one route', value: '0%', unit: 'turned away (paper)', cls: 'sp' });
-    const b = pinNumber(bag, new THREE.Vector3(TABLE.x + 3.6, TABLE.y + 4.4, TABLE.z - 3.4), { who: 'split', value: '0%', unit: 'turned away (paper)', cls: 'mp' });
+    const a = pinNumber(bag, new THREE.Vector3(TABLE.x - 3.6, TABLE.y + 3.0, TABLE.z - 3.0), { who: 'one route', value: '0%', unit: 'turned away (paper)', cls: 'sp' });
+    const b = pinNumber(bag, new THREE.Vector3(TABLE.x + 3.6, TABLE.y + 3.0, TABLE.z - 3.0), { who: 'split', value: '0%', unit: 'turned away (paper)', cls: 'mp' });
     if (!(await bag.wait(instant ? 0 : 3.4))) return;
     [[L, lost[0], a, 'sp'], [R, lost[1], b, 'mp']].forEach(([set, n, pin, voice], side) => {
       const order = Array.from({ length: 100 }, (_, i) => i).sort((x, y) => ((x * 37 + side * 11) % 100) - ((y * 37 + side * 11) % 100));

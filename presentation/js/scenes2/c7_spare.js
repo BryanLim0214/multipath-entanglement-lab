@@ -86,8 +86,9 @@ export default {
     // Six seats on the highway: three taken by one request, three saved and glowing green.
     const fill = () => { grid.setSeats({ [ROAD]: 6 }, { hex: PALETTE.ext }); grid.takeSeats(ROAD, 3, PALETTE.mp); };
     ctx.look.set({ dof: true, focus: 10, bokeh: 1.2 }, { instant });
+    if (W(ctx).props) W(ctx).props.receiver.wave(false);
+    if (step < 2) ctx.audio.chord('s9');
     if (step === 0) {
-      ctx.audio.chord('s9');
       if (!(await bag.wait(1.2 * d))) return;
       grid.setSeats({ [ROAD]: 6 });
       if (!(await bag.wait(0.8 * d))) return;
@@ -113,16 +114,15 @@ export default {
     ctx.look.set({ letterbox: 0.1, dof: true, focus: 10, bokeh: 1.2, exposure: 0.95 }, { instant, duration: 0.9 });
     bag.label(seatAt(1).add(new THREE.Vector3(0, 0.9, 0)), 'saved for others', { cls: 'tag3d ext' });
     if (!(await bag.wait(1.6 * d))) return;
-    ctx.audio.sfx('buzzer');
-    ctx.audio.hush();
+    if (!instant) { ctx.audio.sfx('buzzer'); ctx.audio.hush(); }
     if (!(await bag.wait(0.25 * d))) return;
     const saved = [0, 1, 2].map(seatAt);
     if (!instant) evaporate(ctx, saved);
     grid.clearSeats({ dust: false });
-    ctx.audio.sfx('evaporate', saved[1]);
-    bag.label(saved[1].clone().add(new THREE.Vector3(0, -0.5, 0)), '<span class="ghost">our best guess: mostly unused, gone at the buzzer</span>', { cls: 'tag3d small' });
+    if (!instant) ctx.audio.sfx('evaporate', saved[1]);
     if (!(await bag.wait(2.6 * d))) return;
-    const panel = ctx.hud.panel(bigNumber('no spare seat for anyone', `turned away (was ${pct(N(ctx, 'brMPHeuqFive'))}); closes ${pct(N(ctx, 'extGapDoneqFive'))} of the gap to the best-possible planner.`));
+    const panel = ctx.hud.panel(bigNumber('no spare seat for anyone', `turned away (was ${pct(N(ctx, 'brMPHeuqFive'))}); closes ${pct(N(ctx, 'extGapDoneqFive'))} of the gap to the best-possible planner.`)
+      + '<div class="readout best-guess"><p class="label">Our best guess why (not tested separately)</p><p class="caption">The most urgent requests go first, and every seat expires when the round ends, so the saved seats mostly go unused.</p></div>');
     const el = panel.querySelector('[data-n]');
     countTo(bag, el, N(ctx, 'brMPHeuqFive'), N(ctx, 'brMPHeuDoneqFive'), { duration: 2 * d + 0.01, fmt: pct });
     if (!(await bag.wait(3.2 * d))) return;
@@ -136,9 +136,9 @@ export default {
     grid.arc(r.noRule, HERO_GOLD, { lift: 1.2, radius: 0.1, duration: 1.4 * d + 0.01, instant, glow: 1.8 });
     grid.pulse(h.to, HERO_GOLD);
     if (W(ctx).props) W(ctx).props.receiver.wave(true);
-    ctx.audio.chord('resolve');
+    if (!instant) ctx.audio.chord('resolve');
     if (!instant) ctx.audio.sfx('hero', basin.townPos(h.to), { delay: 1.2 });
-    bag.label(mid.clone().add(new THREE.Vector3(0, 3.4, 0)), `request ${h.id}: through on one route, round ${h.fate['SP-Heu-d1'].served_round} (replay with the rule off)`, { cls: 'tag3d gold' });
+    bag.label(mid.clone().add(new THREE.Vector3(0, 2.2, 0)), `request ${h.id}: through on one route, round ${h.fate['MP-Heu-d1'].served_round} (replay with the rule off)`, { cls: 'tag3d gold' });
   },
 
   unmount(ctx) {

@@ -11,8 +11,8 @@
    "data/paper_values.yaml": "0dbb28623e7ada0281e5330f9c4df3edce82e1b4792c338f008bd85b1b8e2274",
    "ASSUMPTIONS.md": "5d840260858ee3ae481be4a9bb4319e9d41394eae2a8d7e2f4ba327e1a33c85e",
    "presentation/story/sources.md": "3c5333043114a195190d89da97f65f1e9d884773f488586ee4394ecb1abb5997",
-   "presentation/story/journey.json": "0662022ff669af1c50d606b33af286470654ce6299d1fa9a754f810c741ce247",
-   "presentation/data/checklist.json": "05dec500625963a62fc4dc40ebd0c0820aa328fc69a4f6d88fab563c446d27f1"
+   "presentation/story/journey.json": "4503cd0e82cd523b6eb54bb8c0c04097e6aa0c01f539bd5d6225472b4ee7b9fa",
+   "presentation/data/checklist.json": "cfde723de9aacbf7df81bce3f1a902f7cd9c1c31aeae3440318616085623560b"
   }
  },
  "num": {
@@ -86,8 +86,8 @@
   "brSPSPFqNine": "0.04",
   "brSPSPFqSeven": "0.33",
   "brSPSPFqSix": "0.52",
-  "checklistPass": "47",
-  "checklistTotal": "48",
+  "checklistPass": "50",
+  "checklistTotal": "51",
   "ciMPHeuDeadqEight": "0.00",
   "ciMPHeuDeadqFive": "0.02",
   "ciMPHeuDeadqNine": "0.00",
@@ -1578,7 +1578,7 @@
    "dated_by": "first commit",
    "title": "Plan, prediction, permission",
    "kid": "We wrote a one-page plan with our guess for the extension, and our advisor approved it before any code.",
-   "fact": "The scope note fixes the maps, the scores, the extension and its prediction. No project code came before the approval.",
+   "fact": "The scope note with our prediction was saved first ({{predictionWhen}}); the advisor's approval followed, before any project code.",
    "evidence": "docs/approvals/scope_approval.md",
    "items": [
     {
@@ -1811,8 +1811,8 @@
   {
    "kind": "work",
    "id": "J10",
-   "label": "Nov 27",
-   "date": "2026-11-27",
+   "label": "Nov 28",
+   "date": "2026-11-28",
    "hash": null,
    "dated_by": "tracker run",
    "title": "The checklist",
@@ -1837,7 +1837,7 @@
     },
     {
      "id": "P-script",
-     "req": "(ours) Talk script complete: 13 scenes, 15 minutes, kid/student/expert lines, cues, notes, every placeholder resolves, every milestone sourced",
+     "req": "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; both run 15 minutes with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces",
      "status": "PASS"
     },
     {
@@ -1891,6 +1891,21 @@
     "last_round": 5
    },
    "SP-Heu-d1": {
+    "served_round": 3,
+    "paths": [
+     {
+      "nodes": [
+       6,
+       5,
+       2
+      ],
+      "pairs": 2
+     }
+    ],
+    "first_round": 1,
+    "last_round": 3
+   },
+   "MP-Heu-d1": {
     "served_round": 3,
     "paths": [
      {

@@ -27,7 +27,8 @@ export default {
     const { sky, table } = W(ctx);
     show(ctx, ['basin', 'sky', 'table']);
     sky.group.visible = true;
-    if (instant) table.setVisible(true);
+    // The table already stands if we came from the claim; it only rises when it is not there yet.
+    if (instant || (table.group.visible && table.reveal.value > 0.9)) table.setVisible(true);
     else table.rise(ctx.gsap, 2.2);
   },
 
@@ -49,7 +50,7 @@ export default {
     const panel = ctx.hud.panel(tickGrid(Number(ctx.story.num.checklistPass), Number(ctx.story.num.checklistTotal)));
     if (!instant) {
       const cells = panel.querySelectorAll('.tickgrid span.on');
-      ctx.gsap.fromTo(cells, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.035, ease: 'back.out(2)' });
+      ctx.gsap.fromTo(cells, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.035, ease: 'power3.out' });
       cells.forEach((c, i) => { if (i % 6 === 0) ctx.audio.sfx('land', null, { deg: i % 12, delay: i * 0.035 }); });
       ctx.audio.chord('question');
     }

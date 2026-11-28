@@ -84,7 +84,9 @@ async function boot() {
   ctx.look = createLook(stage, { reduced });
   ctx.cards = V2 ? createCards(script, { reduced }) : null;
   ctx.v2 = V2;
-  if (!V2) document.getElementById('gate-kicker').textContent = `A live talk in ${script.scenes.length} scenes`;
+  document.getElementById('gate-kicker').textContent = V2
+    ? `A live talk in ${script.scenes.filter((sc) => sc.question).length} chapters`
+    : `A live talk in ${script.scenes.length} scenes`;
   let modules = SCENES;
   if (V2) {
     const v2 = await import('./scenes2/index.js');
@@ -93,6 +95,8 @@ async function boot() {
     await v2.prepare(ctx, (k, label) => progress(0.35 + 0.6 * k, label));
   }
   const director = createDirector({ script, modules, ctx, hud, audio });
+  // ?audit: install the scene audit used by tools/audit.mjs.
+  if (params.has('audit')) (await import('./audit.js')).installAudit(ctx);
   window.__talk = { director, ctx, stage, quality };
   document.documentElement.dataset.backend = stage.backend;
   progress(1, 'Ready');

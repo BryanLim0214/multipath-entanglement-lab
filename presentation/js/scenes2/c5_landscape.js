@@ -26,7 +26,7 @@ function nameTags(ctx, L) {
     const cls = m.startsWith('MP') ? 'mp' : m === 'SP-SPF' ? 'small' : 'sp';
     bag.label(L.group.localToWorld(r.pts[0].clone().add(new THREE.Vector3(-0.7, 0, 0))), r.style.name, { cls: `tag3d ${cls}`, anchor: 'right', dy: nudge[m] });
   }
-  [0.5, 0.6, 0.7, 0.8, 0.9].forEach((q) => bag.label(L.world([qx(q), -0.9, 9]), `q ${q}`, { cls: 'tag3d small gold' }));
+  ctx.story.landscape.q.forEach((q) => bag.label(L.world([qx(q), -0.9, 9]), `q ${q}`, { cls: 'tag3d small gold' }));
   bag.label(L.world([qx(0.9) + 0.8, 0.25 * HEIGHT, -7]), '25%', { cls: 'tag3d small', anchor: 'left' });
   bag.label(L.world([qx(0.9) + 0.8, 0.5 * HEIGHT, -7]), '50%', { cls: 'tag3d small', anchor: 'left' });
 }

@@ -9,7 +9,7 @@ import * as THREE from 'three/webgpu';
 import {
   Fn, uniform, float, vec2, vec3, mix, step, smoothstep, floor, fract, abs, max, hash,
   positionWorld, normalWorld, instanceIndex, attribute, uv, sin, dot, normalize, cameraPosition, mx_noise_float,
-  texture, normalMap, triplanarTexture, luminance, vec4,
+  texture, normalMap, triplanarTexture, luminance, vec4, exp, length,
 } from 'three/tsl';
 import { glowMRT, uTime } from './stage.js';
 import { rng } from './grid.js';
@@ -159,7 +159,8 @@ export function createBasin(ctx) {
   const rand = rng(23);
 
   // ---------- Terrain ----------
-  const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
+  const seg = ctx.tier && ctx.tier.name === 'low' ? Math.round(SEG * 0.55) : SEG;
+  const geo = new THREE.PlaneGeometry(SIZE, SIZE, seg, seg);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const glow = new Float32Array(pos.count);
@@ -225,6 +226,7 @@ export function createBasin(ctx) {
   glowMRT(tmat, aTown.mul(0.5));
   const terrain = new THREE.Mesh(geo, tmat);
   terrain.name = 'terrain';
+  terrain.receiveShadow = true;
   group.add(terrain);
 
   // ---------- River ----------
@@ -258,7 +260,11 @@ export function createBasin(ctx) {
   river.name = 'river';
   group.add(river);
 
-  // ---------- Sky: navy gradient, a warm horizon glow, faint steady stars, a moon ----------
+  // ---------- Sky: navy gradient, a faint Milky Way with dust lanes, stars that twinkle, a moon
+  // with a halo, and thin clouds the moon lights from behind ----------
+  const MOON = new THREE.Vector3(-170, 140, -320);
+  const moonDir = vec3(...MOON.clone().normalize().toArray());
+  const bandN = vec3(...new THREE.Vector3(0.42, 0.5, -0.76).normalize().toArray());
   const smat = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
   smat.colorNode = Fn(() => {
     const d = normalize(positionWorld);
@@ -266,20 +272,53 @@ export function createBasin(ctx) {
     const zenith = vec3(0.012, 0.02, 0.05);
     const horizon = vec3(0.05, 0.065, 0.13);
     const warm = vec3(0.17, 0.09, 0.06).mul(smoothstep(0.16, 0.0, hgt)).mul(smoothstep(-0.2, 0.8, d.x));
-    const sky = mix(horizon, zenith, smoothstep(0.0, 0.5, hgt)).add(warm);
+    const base = mix(horizon, zenith, smoothstep(0.0, 0.5, hgt)).add(warm);
+    const up = smoothstep(0.04, 0.3, hgt);
+    // The Milky Way: a soft band along a great circle, broken up by darker dust lanes.
+    const across = dot(d, bandN);
+    const band = exp(across.div(0.2).pow(2).negate());
+    const glowN = mx_noise_float(d.mul(5.0)).mul(0.5).add(0.5);
+    const lanes = smoothstep(0.35, 0.65, mx_noise_float(d.mul(11.0).add(3.0)).mul(0.5).add(0.5));
+    const milky = vec3(0.6, 0.64, 0.8).mul(band.mul(glowN).mul(float(1).sub(lanes.mul(0.7))).mul(0.055)).mul(up);
+    // Stars: a dense dim layer and a sparse bright layer, each twinkling at its own pace.
     const cell = floor(d.mul(260.0).add(1000.0));
     const sh = hash(cell.x.add(cell.y.mul(311)).add(cell.z.mul(97213)));
-    const star = step(0.9972, sh).mul(smoothstep(0.1, 0.4, hgt)).mul(hash(sh.mul(9973)).mul(0.5).add(0.15));
-    return sky.add(vec3(star));
+    const tw = sin(uTime.mul(2.3).add(sh.mul(60.0))).mul(0.25).add(0.75);
+    const dim = step(0.9965, sh).mul(hash(sh.mul(9973)).mul(0.45).add(0.12)).mul(tw);
+    const cell2 = floor(d.mul(120.0).add(500.0));
+    const sh2 = hash(cell2.x.add(cell2.y.mul(173)).add(cell2.z.mul(51151)));
+    const bright = step(0.9986, sh2).mul(sin(uTime.mul(1.4).add(sh2.mul(40.0))).mul(0.2).add(0.8)).mul(0.9);
+    const starTint = mix(vec3(1.0, 0.86, 0.72), vec3(0.75, 0.85, 1.0), hash(sh2.mul(77.0)));
+    const stars = vec3(dim).add(starTint.mul(bright)).add(vec3(dim).mul(band).mul(0.6)).mul(up);
+    // The moon's halo.
+    const m = max(dot(d, moonDir), 0);
+    const halo = vec3(0.55, 0.62, 0.82).mul(m.pow(90).mul(0.35).add(m.pow(10).mul(0.06)));
+    // Thin clouds, drifting slowly, brighter where the moon lights them.
+    const cuv = d.xz.div(d.y.add(0.18)).mul(1.4);
+    const cn = mx_noise_float(vec3(cuv.x.add(uTime.mul(0.006)), cuv.y, uTime.mul(0.002))).mul(0.5).add(0.5)
+      .add(mx_noise_float(vec3(cuv.mul(3.1), 1.7)).mul(0.25));
+    const cloud = smoothstep(0.58, 0.85, cn).mul(smoothstep(0.03, 0.25, hgt)).mul(0.55);
+    const cloudCol = mix(vec3(0.035, 0.045, 0.08), vec3(0.2, 0.23, 0.32), m.pow(6).add(0.12));
+    const clear = base.add(milky).add(stars).add(halo);
+    return mix(clear, cloudCol.add(halo.mul(0.6)), cloud);
   })();
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(460, 48, 24), smat);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(460, 64, 32), smat);
   sky.name = 'sky';
   sky.renderOrder = -10;
   group.add(sky);
-  const moonMat = new THREE.MeshBasicNodeMaterial({ color: 0xe8ecff, fog: false });
-  glowMRT(moonMat, 0.7);
-  const moon = new THREE.Mesh(new THREE.CircleGeometry(6, 48), moonMat);
-  moon.position.set(-170, 140, -320);
+  // The moon: a soft disc with darker seas and a little limb darkening.
+  const moonMat = new THREE.MeshBasicNodeMaterial({ fog: false });
+  moonMat.colorNode = Fn(() => {
+    const q = uv().sub(0.5).mul(2);
+    const r = length(q);
+    const seas = smoothstep(0.45, 0.7, mx_noise_float(vec3(q.mul(2.2), 4.0)).mul(0.5).add(0.5));
+    const craters = mx_noise_float(vec3(q.mul(9.0), 1.0)).mul(0.06);
+    const limb = smoothstep(1.05, 0.2, r).mul(0.25).add(0.75);
+    return vec3(0.92, 0.94, 1.0).mul(float(1).sub(seas.mul(0.22)).add(craters)).mul(limb);
+  })();
+  glowMRT(moonMat, 0.55);
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(6, 64), moonMat);
+  moon.position.copy(MOON);
   moon.lookAt(0, 0, 0);
   group.add(moon);
 
@@ -294,6 +333,8 @@ export function createBasin(ctx) {
         // Streets every fourth cell (aligned with the streetlight grid, period 2.25 around the center).
         const sx = Math.abs(((bx + 1000) / 2.25) % 1 - 0.5); const sz = Math.abs(((bz + 1000) / 2.25) % 1 - 0.5);
         if (sx < 0.13 || sz < 0.13) continue;
+        // The highways run along each town's centre lines to its tower: keep those corridors clear.
+        if (Math.abs(bx - c.x) < 0.55 || Math.abs(bz - c.y) < 0.55) continue;
         const d = Math.hypot(bx - c.x, bz - c.y);
         if (d > TOWN_R - 0.2 || d < 1.0) continue;
         const edge = d / TOWN_R;
@@ -319,7 +360,7 @@ export function createBasin(ctx) {
     const f = fract(c);
     const pane = step(0.2, f.x).mul(step(f.x, 0.8)).mul(step(0.25, f.y)).mul(step(f.y, 0.78));
     const seed = id.x.mul(73).add(id.y.mul(9277)).add(float(instanceIndex).mul(31));
-    const lit = step(0.62, hash(seed));
+    const lit = step(0.74, hash(seed));
     const tint = mix(vec3(1.0, 0.62, 0.3), vec3(0.8, 0.88, 1.0), step(0.55, hash(seed.add(7))));
     const walls = step(n.y, 0.5);
     const groundFloor = smoothstep(0.04, 0.1, p.y);
@@ -337,6 +378,8 @@ export function createBasin(ctx) {
     m4.compose(tr, q, sc); buildings.setMatrixAt(i, m4);
   });
   buildings.name = 'buildings';
+  buildings.castShadow = true;
+  buildings.receiveShadow = true;
   group.add(buildings);
 
   // ---------- Ranch lights: sparse warm points in the countryside ----------
@@ -374,6 +417,7 @@ export function createBasin(ctx) {
     const t = new THREE.Mesh(tgeo, beamMat);
     t.position.set(c.x, 0.02, c.y);
     t.rotation.y = Math.PI / 4 + id * 0.37;
+    t.castShadow = true;
     towers.add(t);
     const bm = new THREE.MeshBasicNodeMaterial();
     const bu = { emit: uniform(0.6), join: uniform(0) };
@@ -387,9 +431,22 @@ export function createBasin(ctx) {
   group.add(towers);
 
   // Moonlight and sky light for the night world (the stage's warm studio lights are dimmed).
-  const moonLight = new THREE.DirectionalLight(0xa8b8ff, 1.1);
+  const moonLight = new THREE.DirectionalLight(0xb4c2ff, 1.7);
   moonLight.position.set(-60, 60, -110);
-  const skyLight = new THREE.HemisphereLight(0x5a6fa8, 0x0a0c14, 0.55);
+  const shadowSize = ctx.tier && ctx.tier.shadows;
+  if (shadowSize) {
+    // One shadow map over the whole basin: long moon shadows from towers, turbines and houses.
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(shadowSize, shadowSize);
+    const sc = moonLight.shadow.camera;
+    sc.left = -62; sc.right = 62; sc.top = 62; sc.bottom = -62; sc.near = 10; sc.far = 320;
+    moonLight.shadow.bias = -0.0004;
+    moonLight.shadow.normalBias = 0.03;
+    moonLight.shadow.radius = 3;
+    moonLight.target.position.set(0, 0, 6);
+    group.add(moonLight.target);
+  }
+  const skyLight = new THREE.HemisphereLight(0x6a80c0, 0x10131e, 0.95);
   group.add(moonLight, skyLight);
 
   group.visible = false;
@@ -406,6 +463,10 @@ export function createBasin(ctx) {
 
   return {
     group, terrain, buildings, towers, river, sky, beacons, towerH, moonLight, skyLight,
+    /** Building footprints (centre, half sizes, height) for the scene audit. */
+    buildingBoxes: placed.map((b) => ({ x: b.x, z: b.z, hw: b.w / 2, hd: b.d / 2, h: b.h })),
+    /** River centre line and half width, for the scene audit. */
+    riverPath: { pts: RIVER_PTS, halfWidth: RIVER_W * 1.18 },
     /** @param {number} id Town. @returns {THREE.Vector3} Ground center of the town. */
     townPos(id) { const c = townXZ(id); return new THREE.Vector3(c.x, H(c.x, c.y), c.y); },
     /** @param {number} id Town. @returns {THREE.Vector3} Top of the town's repeater tower. */

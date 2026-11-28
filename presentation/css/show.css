@@ -171,7 +171,7 @@ body.talk-started #keys-hint { opacity: 0; }
 .overlay .hero { font-family: var(--serif); font-weight: 300; font-size: clamp(60px, 9vw, 176px); line-height: 0.9; letter-spacing: -0.03em; margin: 0; font-variation-settings: "opsz" 144, "SOFT" 60; }
 .overlay .hero em { color: var(--gold); font-weight: 280; font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; }
 .overlay .hero-sub { margin: 3vh 0 0; font-size: clamp(18px, 1.6vw, 30px); color: var(--muted); }
-.overlay .hero-names { margin: 5vh 0 0; font-family: var(--mono); font-size: clamp(12px, 0.9vw, 16px); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.overlay .hero-names { margin: 5vh 0 0; font-family: var(--mono); font-size: clamp(13px, 1vw, 18px); letter-spacing: 0.12em; text-transform: uppercase; color: var(--porcelain); text-shadow: 0 1px 12px rgba(4, 6, 12, 0.9); }
 .overlay.split { display: grid; grid-template-columns: 1fr 1fr; align-items: start; padding: 22vh 6vw 0; }
 .overlay.split .side { text-align: center; }
 .overlay.split .side .who { font-family: var(--mono); font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -232,7 +232,7 @@ body.talk-started #keys-hint { opacity: 0; }
 .card-part { color: var(--porcelain); }
 .card-of { color: var(--dim); }
 .card-title { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(56px, 7.6vw, 150px); line-height: 0.95; letter-spacing: -0.03em; color: var(--porcelain); font-variation-settings: "opsz" 144, "SOFT" 70; }
-.card-q { margin: 5vh 0 0; max-width: 48ch; font-size: clamp(20px, 1.9vw, 36px); line-height: 1.3; color: var(--muted); }
+.card-q { margin: 5vh 0 0; max-width: 48ch; font-size: clamp(20px, 1.9vw, 36px); line-height: 1.3; color: #d6ccbd; }
 .card-q-label { display: block; font-family: var(--mono); font-size: clamp(11px, 0.8vw, 15px); letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.4vh; }
 #preload { position: fixed; inset: 0; z-index: 12; display: grid; place-content: center; gap: 2vh; background: var(--graphite); transition: opacity 600ms; }
 #preload.done { opacity: 0; pointer-events: none; }

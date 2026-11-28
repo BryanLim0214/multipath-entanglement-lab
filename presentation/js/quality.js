@@ -3,8 +3,8 @@
  * own if frames run slow. Q cycles tiers by hand. ?tier=low|mid|high forces one.
  */
 export const TIERS = {
-  ultra: { name: 'ultra', dpr: 2, post: true, dof: true, bloom: 0.6, grain: 0.01, particles: 1 },
-  high: { name: 'high', dpr: 1.5, post: true, dof: true, bloom: 0.55, grain: 0.011, particles: 1 },
+  ultra: { name: 'ultra', dpr: 2, post: true, dof: true, shadows: 4096, bloom: 0.42, grain: 0.004, particles: 1 },
+  high: { name: 'high', dpr: 1.5, post: true, dof: true, shadows: 2048, bloom: 0.4, grain: 0.005, particles: 1 },
   mid: { name: 'mid', dpr: 1.25, post: true, bloom: 0.5, grain: 0.008, particles: 0.6 },
   low: { name: 'low', dpr: 1, post: false, bloom: 0, grain: 0, particles: 0.35 },
 };

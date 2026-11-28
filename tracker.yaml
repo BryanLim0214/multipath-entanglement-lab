@@ -202,7 +202,7 @@ items:
     check: {cmd: "python presentation/tools/export_story.py --check"}
   - id: P-script
     week: 4
-    req: "(ours) Talk script complete: 13 scenes, 15 minutes, kid/student/expert lines, cues, notes, every placeholder resolves, every milestone sourced"
+    req: "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; both run 15 minutes with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces"
     check: {cmd: "python -m pytest -q tests/test_presentation.py"}
   - id: P-sources
     week: 4
@@ -212,6 +212,18 @@ items:
     week: 4
     req: "(ours) Storyboard is the single source of truth the showrunner agent checks against"
     check: {exists: [presentation/story/STORYBOARD.md, .claude/agents/showrunner.md, presentation/presenter.html]}
+  - id: P-assets
+    week: 4
+    req: "(ours) Every 3D model and texture in the talk is CC0, public domain or ours, and credited with its source, license and sha256"
+    check: {contains: {file: presentation/assets/ATTRIBUTION.md, all: ["CC0", "sha256", "kenney.nl", "ambientcg.com"]}}
+  - id: P-handin-deck
+    week: 4
+    req: "(ours) A PowerPoint deck to hand in, built from the same story.json, and the HyperFrames chapter-card composition"
+    check: {exists: [slides/many_roads_or_one.pptx, slides/deck/build_pptx.js, presentation/hyperframes/chapter-cards/index.html, presentation/hyperframes/render_cards.mjs]}
+  - id: P-audit
+    week: 4
+    req: "(ours) Closed-loop scene audit: no collisions, nothing floating or buried, the camera never clips terrain or buildings, planes and cars stay out of the ground and the buildings, labels never overlap or leave the screen, text fits, no tree blocks a shot"
+    check: {contains: {file: presentation/tools/audit_report.json, all: ["\"failures\": 0", "\"objects_checked\""]}}
   - id: P-smoke
     week: 4
     req: "(ours) Smoke run: every step of the talk renders on WebGPU and on the WebGL fallback with no console errors"
@@ -220,4 +232,4 @@ items:
     week: 4
     req: "(ours) A recorded MP4 of the full talk exists as a backup for a weak classroom machine"
     check: {manual: backup_video}
-    evidence: "presentation/backup/many-roads-or-one.mp4 recorded 2026-11-28 (15:10, 1080p, with the score; kept out of git for size, remake steps in presentation/backup/README.md)"
+    evidence: "presentation/backup/many-roads-or-one.mp4 of talk v2 recorded 2026-11-28 on the ultra tier (15:11, 1080p, with the score); nine HyperFrames chapter cards in presentation/backup/cards/; both kept out of git for size, remake steps in presentation/backup/README.md"

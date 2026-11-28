@@ -38,10 +38,14 @@ export function createDirector({ script, modules, ctx, hud, audio }) {
     if (i < 0 || i >= steps.length) return;
     const prev = idx;
     idx = i;
+    if (ctx.cards && ctx.cards.active()) ctx.cards.clear();
     const s = steps[i];
     const mod = modules[s.scene.id];
     const sceneChanged = !mounted || mounted.id !== s.scene.id;
     const instant = !!o.instant || (i < prev);
+    // A chapter card holds the camera so the new chapter's first move lands as the card clears.
+    const willCard = sceneChanged && ctx.cards && !instant && s.scene.question;
+    if (willCard) ctx.rails.hold(2.6); else ctx.rails.release();
     if (sceneChanged) {
       if (mounted) { try { await mounted.module.unmount(ctx); } catch (e) { console.error(e); } }
       ctx.hud.panel('');
@@ -53,7 +57,7 @@ export function createDirector({ script, modules, ctx, hud, audio }) {
     // A chapter opens with its card; captions wait until the card has cleared.
     let captionDelay = instant ? 0 : 0.5;
     if (sceneChanged && ctx.cards && !instant && s.scene.question) {
-      const dur = ctx.cards.show(s.scene, s.sceneNo, { onHit: () => audio.sfx('cardHit') });
+      const dur = ctx.cards.show(s.scene, s.sceneNo, { onHit: () => audio.sfx('cardHit'), onClear: () => { ctx.rails.release(); hud.setStep(s.step, { delay: 0.1 }); } });
       captionDelay = Math.max(0.5, dur - 0.6);
     }
     hud.setStep(s.step, { delay: captionDelay });

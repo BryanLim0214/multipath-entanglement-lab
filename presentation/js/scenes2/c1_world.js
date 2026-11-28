@@ -67,6 +67,7 @@ export default {
     const d = instant ? 0 : 1;
     const current = bag.token();
     grid.reset();
+    if (W(ctx).props) W(ctx).props.sender.wave(false);
     if (step === 0) {
       const shot = SHOTS.establish(ctx);
       ctx.rails.fly(shot.pos, shot.look, { duration: 4.5 * d, lift: 3, drift: 0.35 });
@@ -82,7 +83,9 @@ export default {
     townTags(ctx);
     if (step === 1) {
       const from = basin.townPos(h.from); const to = basin.townPos(h.to);
-      const look = from.clone().lerp(to, 0.3).add(new THREE.Vector3(0, 3, 0));
+      // Both of the hero's towns and the full column of light stay in frame.
+      const mid = from.clone().lerp(to, 0.5);
+      const wide = ctx.rails.frame([mid.x, 4.5, mid.z], 15.5, 125, 24);
       const props = W(ctx).props;
       if (props && !instant) {
         // A close shot of the person who sent the request, then a pull back to both towns.
@@ -94,11 +97,11 @@ export default {
         bag.wait(4.2).then((ok) => {
           if (!ok) return;
           props.sender.wave(false);
-          ctx.rails.fly([from.x + 16, 11, from.z + 17], look.toArray(), { duration: 4.2, lift: 1, drift: 0.2, ease: 'power2.inOut' });
+          ctx.rails.fly(wide.pos, wide.look, { duration: 4.2, lift: 1, drift: 0.12, ease: 'power2.inOut' });
           ctx.look.set({ dof: true, focus: 24, bokeh: 1.1 }, { duration: 3 });
         });
       } else {
-        ctx.rails.fly([from.x + 16, 11, from.z + 17], look.toArray(), { duration: 3.6 * d, lift: 2, drift: 0.2 });
+        ctx.rails.fly(wide.pos, wide.look, { duration: 3.6 * d, lift: 2, drift: 0.12 });
         ctx.look.set({ dof: true, focus: 24, bokeh: 1.1 }, { instant });
       }
       hero.group.visible = true;
@@ -119,8 +122,9 @@ export default {
       const road = grid.road('5-6');
       const a = road.curve.getPointAt(0.95); const b = road.curve.getPointAt(0.1);
       ctx.rails.fly([a.x + 1.5, a.y + 2.6, a.z + 6.5], [b.x, b.y + 0.8, b.z], { duration: 3.2 * d, lift: 3, drift: 0.12 });
+      const q = Number(h.run.split('/')[0]);
       const panel = ctx.hud.panel(readout([
-        { label: 'chance a plane lands, q', value: '0.7', cls: 'gold' },
+        { label: 'chance a plane lands, q', value: String(q), cls: 'gold' },
         { label: 'seats this round', value: '0', cls: 'gold', key: 'seats' },
       ], `planes per road per round: ${ctx.story.num.attemptsM}`));
       const seatsEl = panel.querySelector('[data-key="seats"]');
@@ -130,7 +134,7 @@ export default {
       for (let round = 0; round < (instant ? 1 : 3); round++) {
         if (!current()) return;
         seatsEl.textContent = '0';
-        const got = await grid.throwRound(0.7, rand, { speed: instant ? 50 : 1 });
+        const got = await grid.throwRound(q, rand, { speed: instant ? 50 : 1 });
         if (!current()) return;
         const total = Object.values(got).reduce((x, y) => x + y, 0);
         seatsEl.textContent = `${total} of ${grid.keys.length * M}`;
@@ -147,11 +151,11 @@ export default {
       const route = h.fate['MP-Heu'].paths[0].nodes;
       const [p, m, q] = route;
       const c = basin.towerTop(m);
-      ctx.look.set({ dof: true, focus: 20.5, bokeh: 1.0 }, { instant });
-      const pose = awayPose(ctx, route, 20, 4.5);
+      ctx.look.set({ dof: true, focus: 26, bokeh: 0.8 }, { instant });
+      const pose = awayPose(ctx, route, 25, 7.5);
       await ctx.rails.fly(pose.pos, pose.look, { duration: 3 * d, lift: 2 });
       if (!current()) return;
-      if (!instant) orbit(ctx, c, 20, 4.5, pose.angle, 0.03);
+      if (!instant && !ctx.reduced) orbit(ctx, c, 25, 7.5, pose.angle, 0.018);
       const k1 = `${Math.min(p, m)}-${Math.max(p, m)}`; const k2 = `${Math.min(m, q)}-${Math.max(m, q)}`;
       grid.setSeats({ [k1]: 1, [k2]: 1 });
       const left = grid.arc([p, m], PALETTE.gold, { lift: 0.9, duration: 0.9 * d + 0.01, instant });
@@ -218,6 +222,7 @@ export default {
 
   unmount(ctx) {
     ctx.hud.panel('');
+    if (W(ctx).props) W(ctx).props.sender.wave(false);
     W(ctx).grid.reset();
     bag.dispose();
   },

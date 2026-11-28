@@ -20,7 +20,7 @@ export default {
     hero.raise(0);
     const h = ctx.story.hero;
     const a = W(ctx).basin.townPos(h.from); const b = W(ctx).basin.townPos(h.to);
-    const shot = ctx.rails.frame([(a.x + b.x) / 2, 1.5, (a.z + b.z) / 2], 17, 150, 30);
+    const shot = ctx.rails.frame([(a.x + b.x) / 2, 1.5, (a.z + b.z) / 2], 13, 150, 28);
     ctx.rails.fly(shot.pos, shot.look, { duration: instant ? 0 : 3.4, lift: 6 });
   },
 
@@ -42,7 +42,7 @@ export default {
     /** Weather and music for the current q: 0 is a storm, 1 a clear night. */
     const weather = () => {
       const k = (state.q - 0.5) / 0.4;
-      ctx.look.set({ fog: 0.0105 + (1 - k) * 0.0055, exposure: 0.9 + 0.12 * k }, { duration: 1.6 });
+      ctx.look.set({ fog: 0.0105 + (1 - k) * 0.008, exposure: 0.82 + 0.26 * k }, { duration: 1.2 });
       ctx.audio.storm(1 - k);
       ctx.audio.brightness(k);
     };
@@ -79,7 +79,7 @@ export default {
     let nextFlash = 3;
     let flashes = 0;
     bag.tick((dt) => {
-      if (state.q > 0.6) return;
+      if (state.q > 0.6 || ctx.reduced) return;
       nextFlash -= dt;
       if (nextFlash > 0) return;
       flashes += 1;

@@ -9,9 +9,24 @@ import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
-import { uniform, vec3 } from 'three/tsl';
+import { uniform, vec3, texture, uv, positionLocal, sin, float, Fn } from 'three/tsl';
 import { glowMRT } from './stage.js';
 import { townXZ, TOWN_R } from './basin.js';
+
+/**
+ * Distance from a point to a polyline in xz.
+ * @param {number} x X. @param {number} z Z. @param {THREE.Vector3[]} pts Points. @returns {number} Distance.
+ */
+export function distToPath(x, z, pts) {
+  let best = Infinity;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i]; const b = pts[i + 1];
+    const dx = b.x - a.x; const dz = b.z - a.z;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    best = Math.min(best, Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t)));
+  }
+  return best;
+}
 
 const MODELS = ['person_a', 'person_b', 'pumpjack', 'wind_turbine', 'water_tower', 'buildings', 'desk_objects', 'optical_table'];
 const TEX = { ground: 'desert_ground', rock: 'desert_rock' };
@@ -101,6 +116,10 @@ export function createProps(ctx, basin, assets) {
   const spinners = [];
   const jacks = [];
   const at = (x, z, y = 0) => new THREE.Vector3(x, H(x, z) + y, z);
+  // Every placed prop leaves a footprint, so nothing else is put on top of it.
+  const footprints = [];
+  const river = basin.riverPath;
+  const clearOf = (x, z, r) => distToPath(x, z, river.pts) > river.halfWidth + r && footprints.every((f) => Math.hypot(x - f.x, z - f.z) > f.r + r);
   // On the low tier (weak classroom PCs) keep only the props the story needs.
   const lite = ctx.tier && ctx.tier.name === 'low';
 
@@ -112,6 +131,8 @@ export function createProps(ctx, basin, assets) {
     j.scale.setScalar(0.5);
     j.position.copy(at(x, z));
     j.rotation.y = rot;
+    j.userData.kind = 'pumpjack';
+    footprints.push({ x, z, r: 0.8 });
     group.add(j);
     const node = (n) => j.getObjectByName(n);
     jacks.push({ beam: node('beam'), rod: node('rod'), weight: node('counterweight'), pitman: node('pitman'), phase: rot * 2.3, speed: 0.9 + (rot % 1) * 0.5 });
@@ -125,6 +146,8 @@ export function createProps(ctx, basin, assets) {
     t.scale.setScalar(0.72);
     t.position.copy(at(x, z));
     t.rotation.y = 0.35;
+    t.userData.kind = 'turbine';
+    footprints.push({ x, z, r: 0.75 });
     group.add(t);
     const rotor = t.getObjectByName('rotor');
     if (rotor) { rotor.rotation.z = i * 0.9; spinners.push({ rotor, speed: 0.55 + (i % 3) * 0.08 }); }
@@ -138,6 +161,8 @@ export function createProps(ctx, basin, assets) {
     w.scale.setScalar(0.75);
     const a = id * 1.7;
     w.position.copy(at(c.x + Math.cos(a) * (TOWN_R + 0.9), c.y + Math.sin(a) * (TOWN_R + 0.9)));
+    w.userData.kind = 'water_tower';
+    footprints.push({ x: w.position.x, z: w.position.z, r: 0.6 });
     group.add(w);
   }
 
@@ -152,7 +177,9 @@ export function createProps(ctx, basin, assets) {
     for (let k = 0; k < 14; k++) {
       const a = rnd() * Math.PI * 2; const r = TOWN_R + 0.35 + rnd() * 1.6;
       const x = c.x + Math.cos(a) * r; const z = c.y + Math.sin(a) * r;
-      if (Math.abs(x - c.x) < 0.6 || Math.abs(z - c.y) < 0.6) continue; // keep the highways clear
+      if (Math.abs(x - c.x) < 0.75 || Math.abs(z - c.y) < 0.75) continue; // keep the highways clear
+      if (!clearOf(x, z, 0.32)) continue; // not in the river, not on another house or prop
+      footprints.push({ x, z, r: 0.3 });
       const m = new THREE.Matrix4().compose(at(x, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.round(a / (Math.PI / 2)) * (Math.PI / 2), 0)), new THREE.Vector3(0.42, 0.42, 0.42));
       perVariant[Math.floor(rnd() * variants.length)].push(m);
     }
@@ -166,6 +193,7 @@ export function createProps(ctx, basin, assets) {
     const inst = new THREE.InstancedMesh(v.geometry, tmp.material, perVariant[i].length);
     perVariant[i].forEach((m, k) => inst.setMatrixAt(k, m.clone().multiply(local)));
     inst.castShadow = true; inst.receiveShadow = true;
+    inst.userData.kind = 'house';
     group.add(inst);
   });
 
@@ -176,12 +204,29 @@ export function createProps(ctx, basin, assets) {
     const g = gltf[name];
     const p = skeletonClone(g.scene);
     nightMaterials(p);
+    // Cloth: a fine woven texture (two crossing thread patterns) and softer highlights, so the
+    // clothes read as fabric in the close shots.
+    p.traverse((o) => {
+      if (!o.isMesh || !o.material.isMeshStandardNodeMaterial) return;
+      const m = o.material;
+      const baseCol = m.map ? texture(m.map, uv()).rgb : vec3(m.color.r, m.color.g, m.color.b);
+      m.colorNode = Fn(() => {
+        const q = positionLocal.mul(900.0);
+        const warp = sin(q.x.add(q.z)).mul(0.5).add(0.5);
+        const weft = sin(q.y.mul(1.1)).mul(0.5).add(0.5);
+        const weave = warp.mul(weft).mul(0.16).add(0.88);
+        return baseCol.mul(weave);
+      })();
+      m.roughness = 0.92;
+    });
     p.scale.setScalar(0.52);
     const c = townXZ(town);
     const r = TOWN_R + 0.55;
     const x = c.x + Math.sin(dirAngle) * r; const z = c.y + Math.cos(dirAngle) * r;
     p.position.copy(at(x, z));
     p.rotation.y = dirAngle + Math.PI;
+    p.userData.kind = 'person';
+    footprints.push({ x, z, r: 0.35 });
     group.add(p);
     // A small warm pool of light so the figure reads at night.
     const lamp = new THREE.PointLight(0xffc98a, 1.6, 2.2, 1.6);
@@ -209,9 +254,11 @@ export function createProps(ctx, basin, assets) {
   // ---------- Museum objects for the thread of time ----------
   const desk = gltf.desk_objects.scene;
   /** Clone a named object from a model and size it. */
-  const museum = (src, name, size) => {
+  const museum = (src, name, size, standUp = false) => {
     const o = (name ? src.getObjectByName(name) : src).clone(true);
     o.position.set(0, 0, 0);
+    // Flat things (a sheet of paper, a medal) are stood up like museum pieces so they face the lens.
+    if (standUp) o.rotation.set(-Math.PI / 2, 0, 0);
     nightMaterials(o);
     const holder = new THREE.Group();
     holder.add(o);
@@ -223,12 +270,12 @@ export function createProps(ctx, basin, assets) {
     return holder;
   };
   const objects = {
-    H1: museum(desk, 'paper', 1.5),
-    H7: museum(gltf.optical_table.scene, null, 1.9),
-    H11: museum(desk, 'medal', 1.3),
-    H12: museum(desk, 'paper', 1.5),
+    H1: museum(desk, 'paper', 1.7, true),
+    H7: museum(gltf.optical_table.scene, null, 2.0),
+    H11: museum(desk, 'medal', 1.5, true),
+    H12: museum(desk, 'paper', 1.7, true),
   };
-  const museumLight = new THREE.PointLight(0xfff0dc, 0, 12, 1.4);
+  const museumLight = new THREE.PointLight(0xfff0dc, 0, 9, 1.2);
   ctx.scene.add(museumLight);
 
   group.visible = false;
@@ -246,11 +293,11 @@ export function createProps(ctx, basin, assets) {
       if (j.beam) j.beam.rotation.z = beamA;
       if (j.rod) j.rod.position.y = 1.04 + 1.05 * Math.sin(beamA);
     }
-    for (const o of Object.values(objects)) if (o.visible) o.rotation.y += dt * 0.25;
+    for (const o of Object.values(objects)) if (o.visible) o.rotation.y = Math.sin(t * 0.4) * 0.6;
   });
 
   return {
-    group, sender, receiver, objects, museumLight,
+    group, sender, receiver, objects, museumLight, footprints,
     /**
      * Show one museum object beside a milestone and light it.
      * @param {string|null} id Milestone id (null hides all).
@@ -258,8 +305,8 @@ export function createProps(ctx, basin, assets) {
      */
     showObject(id, pos) {
       for (const [k, o] of Object.entries(objects)) o.visible = k === id;
-      museumLight.intensity = id && objects[id] ? 3 : 0;
-      if (id && objects[id] && pos) { objects[id].position.copy(pos); museumLight.position.copy(pos).add(new THREE.Vector3(1.5, 2, 2.5)); }
+      museumLight.intensity = id && objects[id] ? 26 : 0;
+      if (id && objects[id] && pos) { objects[id].position.copy(pos); museumLight.position.copy(pos).add(new THREE.Vector3(1.2, 1.6, 2.2)); }
     },
   };
 }

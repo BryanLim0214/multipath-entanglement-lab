@@ -21,7 +21,7 @@ gsap.registerPlugin(SplitText);
 export function cardHtml(scene, no, total) {
   const q = scene.question ? `<p class="card-q"><span class="card-q-label">The question</span>${escapeHtml(scene.question)}</p>` : '';
   return `<div class="card-inner">
-    <p class="card-meta"><span class="card-no">${String(no).padStart(2, '0')}</span><span class="card-sep"></span><span class="card-part">${escapeHtml(scene.part || '')}</span><span class="card-of">of ${String(total).padStart(2, '0')}</span></p>
+    <p class="card-meta"><span class="card-no">${String(no).padStart(2, '0')}</span><span class="card-sep"></span><span class="card-part">${escapeHtml(scene.part || '')}</span></p>
     <h1 class="card-title">${escapeHtml(scene.title)}</h1>
     ${q}
   </div>`;
@@ -59,6 +59,7 @@ export function cardTimeline(root, o = {}) {
 export function createCards(script, opts) {
   const root = document.getElementById('card');
   let tl = null;
+  let onClear = null;
   // Chapters are the scenes that ask a question (the prologue and epilogue have no card).
   const total = script.scenes.filter((sc) => sc.question).length;
   return {
@@ -71,6 +72,7 @@ export function createCards(script, opts) {
      */
     show(scene, no, o = {}) {
       if (tl) tl.kill();
+      onClear = o.onClear || null;
       root.innerHTML = cardHtml(scene, no, total);
       if (opts.reduced) { gsap.set(root, { autoAlpha: 1, clipPath: 'none' }); tl = gsap.timeline().to(root, { autoAlpha: 0, duration: 0.3, delay: 2.4 }); return 2.7; }
       tl = cardTimeline(root);
@@ -78,7 +80,11 @@ export function createCards(script, opts) {
       return tl.duration();
     },
     /** Clear the card now (a click during the card). */
-    clear() { if (tl) { tl.kill(); tl = null; } gsap.to(root, { autoAlpha: 0, duration: 0.25 }); },
+    clear() {
+      if (tl) { tl.kill(); tl = null; }
+      gsap.to(root, { autoAlpha: 0, duration: 0.25 });
+      if (onClear) { const f = onClear; onClear = null; f(); }
+    },
     /** @returns {boolean} Whether a card is on screen. */
     active: () => !!tl && tl.isActive(),
   };

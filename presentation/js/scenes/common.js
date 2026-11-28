@@ -71,7 +71,8 @@ export function makeBag(ctx) {
     wait(s) {
       const serial = ctx.stepSerial;
       return new Promise((resolve) => {
-        const id = setTimeout(() => { timers.delete(id); resolve(bag.alive && ctx.stepSerial === serial); }, ctx.reduced ? Math.min(s, 0.05) * 1000 : s * 1000);
+        // Reduced motion removes movement, not time: every beat keeps its length.
+        const id = setTimeout(() => { timers.delete(id); resolve(bag.alive && ctx.stepSerial === serial); }, s * 1000);
         timers.add(id);
       });
     },

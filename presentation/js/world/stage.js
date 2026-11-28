@@ -47,6 +47,9 @@ export async function createStage(host, opts) {
   await renderer.init();
   renderer.setClearColor(PALETTE.graphite, 1);
   renderer.toneMapping = THREE.AgXToneMapping;
+  // Moonlight shadows on strong GPUs (the ultra and high tiers).
+  renderer.shadowMap.enabled = !!opts.tier.shadows;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMappingExposure = 1.0;
   host.appendChild(renderer.domElement);
   const backend = renderer.backend && renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
