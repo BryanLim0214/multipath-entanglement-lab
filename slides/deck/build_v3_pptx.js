@@ -73,7 +73,11 @@ pres.defineSlideMaster({
 pres.defineSlideMaster({ title: 'FULL', background: { color: HEX.dk1 }, objects: [] });
 
 /** Plain text box. */
-function text(s, t, o) { s.addText(t, { isTextBox: true, margin: 0, color: C.background1, fontSize: 15, valign: 'top', ...o }); }
+function text(s, t, o) {
+  // An empty run makes PowerPoint refuse the whole file once Morph links the slides, so never write one.
+  if (Array.isArray(t) && t.some((r) => r.text === '')) throw new Error('empty text run');
+  s.addText(t, { isTextBox: true, margin: 0, color: C.background1, fontSize: 15, valign: 'top', ...o });
+}
 /** The small gold label above a title. */
 function kicker(s, t, x = 0.6, y = 0.3) { text(s, t.toUpperCase(), { x, y, w: 8, h: 0.3, fontSize: 11, bold: true, charSpacing: 2, color: C.accent1, objectName: '!!kicker' }); }
 /** Where we are: one dot per main slide in the footer; the gold one slides along (Morph). */
@@ -95,6 +99,28 @@ function badge(s, n, x, y, hex = C.accent1, d = 0.42) {
   s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: hex }, line: { color: hex }, objectName: `badge ${n}` });
   s.addText(String(n), { isTextBox: true, x, y, w: d, h: d, margin: 0, align: 'center', valign: 'middle', fontSize: 14, bold: true, color: C.text1 });
 }
+const LOGO = (n) => path.join(__dirname, 'logos', `${n}.png`);
+const ICON = (n, ink = 'dark') => path.join(__dirname, 'icons', `${n}_${ink}.png`);
+/** Width and height of a PNG, read from its header. */
+function pngSize(file) { const b = fs.readFileSync(file); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; }
+/** Place an image inside a box, keeping its shape, centred. */
+function fitImage(s, file, x, y, w, h, alt, name) {
+  const { w: iw, h: ih } = pngSize(file); const r = Math.min(w / iw, h / ih); const dw = iw * r; const dh = ih * r;
+  s.addImage({ path: file, x: x + (w - dw) / 2, y: y + (h - dh) / 2, w: dw, h: dh, altText: alt, objectName: name });
+}
+/** A real logo on a white tile, like an app icon (see logos/SOURCES.md). wide stretches the tile for wordmarks. */
+function logoChip(s, n, x, y, size, alt, wide = 1) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: size * wide, h: size, rectRadius: 0.06, fill: { color: 'FFFFFF' }, line: { color: 'FFFFFF' }, objectName: `logo tile ${n}` });
+  const pad = size * 0.14; fitImage(s, LOGO(n), x + pad, y + pad, size * wide - 2 * pad, size - 2 * pad, alt, `logo ${n}`);
+  return x + size * wide;
+}
+/** A line icon (Lucide) inside a coloured circle: the deck's motif. */
+function iconBadge(s, n, x, y, hex = C.accent1, d = 0.42) {
+  s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: hex }, line: { color: hex }, objectName: `icon badge ${n}` });
+  const q = d * 0.23; fitImage(s, ICON(n, 'dark'), x + q, y + q, d - 2 * q, d - 2 * q, `${n} icon`, `icon ${n}`);
+}
+/** A light line icon straight on the dark slide. */
+function lineIcon(s, n, x, y, size) { fitImage(s, ICON(n, 'light'), x, y, size, size, `${n} icon`, `icon ${n}`); }
 /** A soft card, optionally with a colored left edge. */
 function card(s, x, y, w, h, name, edge) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.07, fill: { color: HEX.accent5 }, line: { color: HEX.accent5 }, objectName: name });
@@ -120,7 +146,9 @@ function codeCard(s, key, x, y, w, caption, fontSize = 13) {
   const lineH = fontSize * 1.32 / 72;
   const h = 0.5 + sn.code.length * lineH + 0.18;
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.06, fill: { color: HEX.dk1 }, line: { color: '2B3550', width: 0.75 }, objectName: `code ${key}` });
-  text(s, `${sn.file}  ·  ${sn.func}()  ·  lines ${sn.start} to ${sn.end}`, { x: x + 0.2, y: y + 0.14, w: w - 0.4, h: 0.28, fontFace: MONO, fontSize: 10.5, color: C.accent6 });
+  const py = sn.file.endsWith('.py');
+  if (py) logoChip(s, 'python', x + 0.18, y + 0.11, 0.3, 'Python logo');
+  text(s, `${sn.file}  ·  ${sn.func}()  ·  lines ${sn.start} to ${sn.end}`, { x: x + (py ? 0.6 : 0.2), y: y + 0.14, w: w - (py ? 0.8 : 0.4), h: 0.28, fontFace: MONO, fontSize: 10.5, color: C.accent6 });
   const runs = [];
   sn.code.forEach((line, i) => {
     const hot = i === sn.highlight;
@@ -170,8 +198,10 @@ pic(s, 'title', 0, 0, 13.333, 7.5, 'The 3D workbench studio of our second talk a
 kicker(s, 'Quantum networks final project', 0.7, 0.6);
 text(s, 'What we made with AI agents,\nand how we checked it', { x: 0.7, y: 0.95, w: 10.5, h: 1.55, fontFace: 'Cambria', fontSize: 42, objectName: '!!headline' });
 text(s, 'We directed an AI agent team to rebuild a published quantum network study', { x: 0.7, y: 2.6, w: 11.9, h: 0.45, fontSize: 20, color: C.accent1 });
-text(s, 'Study rebuilt: J. Halder, E. Matus and G. Fettweis, "On the concurrent multipath entanglement distribution in quantum networks", IEEE GLOBECOM 2024', { x: 0.7, y: 3.12, w: 8.8, h: 0.7, fontSize: 14, color: C.background2 });
-text(s, `${AUTHORS}  ·  ${talks[1].school}  ·  November 2026`, { x: 0.7, y: 6.75, w: 11.9, h: 0.4, fontSize: 14 });
+logoChip(s, 'ieee', 0.7, 3.17, 0.42, 'IEEE logo', 2.3);
+text(s, 'Study rebuilt: J. Halder, E. Matus and G. Fettweis, "On the concurrent multipath entanglement distribution in quantum networks", IEEE GLOBECOM 2024', { x: 1.85, y: 3.12, w: 8.6, h: 0.7, fontSize: 14, color: C.background2 });
+fitImage(s, LOGO('utpb_white'), 0.7, 6.32, 3.0, 0.62, 'The University of Texas Permian Basin logo', 'utpb logo');
+text(s, `${AUTHORS}  ·  November 2026`, { x: 3.95, y: 6.5, w: 8.6, h: 0.4, fontSize: 14 });
 s.addNotes('Introduce yourselves. Be honest from the first sentence: we did not write the code ourselves. We set up a team of AI agents, gave it the goal and the rules, approved its plans, and checked everything it made. Together we rebuilt a 2024 quantum network study from the paper alone. One slide of background, then our project: what was made, who did what, the agent team and how we prompted it, the mistakes we caught, what we found, our extension, how we checked it, and the 3D talks.');
 
 // ---------- 2. Background (the only basics slide) ----------
@@ -191,7 +221,8 @@ vocab.forEach(([h, b], i) => {
 text(s, 'The question', { x: 7.5, y: 1.55, w: 5.2, h: 0.4, fontSize: 18, bold: true, color: C.accent1 });
 text(s, 'One route is often not enough for a request. Does splitting its pairs over routes that share no link serve more requests?', { x: 7.5, y: 1.98, w: 5.2, h: 1.0, fontSize: 15 });
 card(s, 7.5, 3.15, 5.2, 1.8, 'paper claim card', HEX.accent1);
-text(s, "The paper's claim (its best-possible planners, q = 0.9)", { x: 7.75, y: 3.27, w: 4.8, h: 0.35, fontSize: 12.5, color: C.background2 });
+text(s, "The paper's claim (its best-possible planners, q = 0.9)", { x: 7.75, y: 3.27, w: 3.9, h: 0.35, fontSize: 12.5, color: C.background2 });
+logoChip(s, 'ieee', 11.72, 3.24, 0.34, 'IEEE logo', 2.4);
 stat(s, 7.75, 3.62, 2.3, pct('paperBRMPILPqNine'), 'turned away when split', C.accent2);
 stat(s, 10.2, 3.62, 2.3, pct('paperBRSPILPqNine'), 'turned away on one route', C.accent3);
 text(s, [{ text: 'Our job: ', options: { bold: true, color: C.accent4 } }, { text: 'direct an AI agent team to rebuild it from the paper alone, test it in a quantum simulator and try to improve it, and check everything it made.' }], { x: 7.5, y: 5.2, w: 5.2, h: 1.1, fontSize: 14 });
@@ -204,17 +235,20 @@ pic(s, 's2.2', 0.6, 1.55, 5.3, 2.98, 'Tool cards floating over the three trays o
 const ver = V3.versions;
 const SETUP = [`git clone ${V3.setup.repo}`, `cd ${path.basename(V3.setup.repo, '.git')}`, V3.setup.commands[0], V3.setup.commands[1], V3.setup.commands[4]];
 const tools = [
-  ['Python', ver.python, `the language (QuNetSim needs ${ver.python})`],
-  ['NetworkX', ver.networkx, 'the map: stations, links, routes'],
-  ['NumPy', ver.numpy, 'the dice: which tries work'],
-  ['PuLP + HiGHS', `${ver.pulp} + ${ver.highspy}`, 'best-possible plans: write, solve'],
-  ['QuNetSim', ver.qunetsim, 'quantum steps: qubits, swaps'],
-  ['matplotlib, pytest', `${ver.matplotlib}, ${ver.pytest}`, 'figures; tests'],
+  [[['python', 1]], 'Python', ver.python, `the language (${ver.python} for QuNetSim)`],
+  [[['networkx', 1]], 'NetworkX', ver.networkx, 'the map: stations and links'],
+  [[['numpy', 1]], 'NumPy', ver.numpy, 'the dice: which tries work'],
+  [[['pulp_coinor', 1], ['highs', 1]], 'PuLP, HiGHS', `${ver.pulp}, ${ver.highspy}`, 'best-possible plans'],
+  [[['qunetsim', 1]], 'QuNetSim', ver.qunetsim, 'quantum steps: qubits, swaps'],
+  [[['matplotlib', 2.7]], 'matplotlib', ver.matplotlib, 'the figures'],
+  [[['pytest', 1]], 'pytest', ver.pytest, 'the automatic tests'],
 ];
-tools.forEach(([n, v, job], i) => {
-  const y = 4.68 + i * 0.37;
-  text(s, [{ text: `${n} `, options: { bold: true } }, { text: v, options: { color: C.accent6, fontFace: MONO, fontSize: 11 } }], { x: 0.6, y, w: 2.6, h: 0.34, fontSize: 13 });
-  text(s, job, { x: 3.25, y, w: 2.75, h: 0.34, fontSize: 12, color: C.background2 });
+tools.forEach(([logos, n, v, job], i) => {
+  const y = 4.64 + i * 0.33;
+  let x = 0.6;
+  for (const [lg, wide] of logos) x = logoChip(s, lg, x, y, 0.29, `${lg} logo`, wide) + 0.06;
+  text(s, [{ text: `${n} `, options: { bold: true } }, { text: v, options: { color: C.accent6, fontFace: MONO, fontSize: 10 } }], { x: x + 0.04, y: y + 0.02, w: 3.5 - x, h: 0.3, fontSize: 12 });
+  text(s, job, { x: 3.55, y: y + 0.02, w: 2.45, h: 0.3, fontSize: 11.5, color: C.background2 });
 });
 // pipeline: inputs -> code written by our agents -> outputs
 const colY = 1.55;
@@ -225,7 +259,8 @@ text(s, 'In', { x: 6.4, y: colY, w: 1.8, h: 0.3, fontSize: 12, bold: true, color
   text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.background2, fontSize: 11 } }], { x: 6.52, y: y + 0.08, w: 1.75, h: 0.86, fontSize: 12.5 });
   arrow(s, 8.4, y + 0.49, 8.75, y + 0.49);
 });
-text(s, 'Code by our agents', { x: 8.8, y: colY, w: 2.4, h: 0.3, fontSize: 12, bold: true, color: C.accent1 });
+logoChip(s, 'claude', 8.8, colY - 0.03, 0.3, 'Claude logo');
+text(s, 'Code by our agents', { x: 9.17, y: colY, w: 2.1, h: 0.3, fontSize: 12, bold: true, color: C.accent1 });
 card(s, 8.8, colY + 0.38, 2.1, 3.22, 'agent code', HEX.accent1);
 [['Model', 'src/qmp/model.py'], ['Window loop', 'sim.py'], ['Five planners', 'heuristic.py, ilp.py'], ['Checker', 'core.py'], ['Quantum runs', 'partB_qunetsim/']].forEach(([h, f], i) => {
   text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: f, options: { fontFace: MONO, fontSize: 10, color: C.accent6 } }], { x: 9.0, y: colY + 0.5 + i * 0.6, w: 1.85, h: 0.56, fontSize: 12.5 });
@@ -237,7 +272,8 @@ text(s, 'Out', { x: 11.3, y: colY, w: 1.4, h: 0.3, fontSize: 12, bold: true, col
   card(s, 11.3, y, 1.45, 0.98, `output ${i + 1}`);
   text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.background2, fontSize: 11 } }], { x: 11.4, y: y + 0.08, w: 1.3, h: 0.86, fontSize: 12.5 });
 });
-text(s, 'Everything lives in one GitHub repository. To set it up on Windows:', { x: 6.4, y: 5.27, w: 6.3, h: 0.3, fontSize: 13, color: C.background2 });
+logoChip(s, 'github', 6.4, 5.22, 0.32, 'GitHub logo');
+text(s, 'Everything lives in one GitHub repository. To set it up on Windows:', { x: 6.82, y: 5.27, w: 5.9, h: 0.3, fontSize: 13, color: C.background2 });
 terminal(s, SETUP.slice(0, 4), 6.4, 5.62, 6.3, 10.5);
 s.addNotes(F(`We downloaded the paper through the UTPB library and turned the lab handout into a checklist that a program checks. We use Python {{pythonVersion}}, because QuNetSim does not run on newer versions. NetworkX holds the map. NumPy rolls the dice, with a fixed seed so every run can be repeated. PuLP writes the best-possible plan as equations and HiGHS solves them. QuNetSim simulates the quantum steps. The code that connects these tools, the model, the window loop, the five planners, the checker and the quantum experiments, was written by our AI agents to our instructions; we did not type it ourselves. Where the paper is silent, the choice is written down: {{assumptionCount}} assumptions, drafted with AI and kept by us. Everything is on GitHub, with the install commands in the README.`));
 
@@ -270,7 +306,9 @@ const cols = [
 cols.forEach(([h, col, items], i) => {
   const x = 0.6 + i * 4.1;
   card(s, x, 1.55, 3.9, 3.05, `who ${i + 1}`, col);
-  text(s, h, { x: x + 0.25, y: 1.67, w: 3.5, h: 0.36, fontSize: 15, bold: true, color: col });
+  if (i === 1) logoChip(s, 'claude', x + 0.25, 1.64, 0.4, 'Claude logo');
+  else iconBadge(s, i === 0 ? 'users' : 'shield-check', x + 0.25, 1.64, col, 0.4);
+  text(s, h, { x: x + 0.75, y: 1.69, w: 3.0, h: 0.36, fontSize: 15, bold: true, color: col });
   text(s, items.map((it, k) => ({ text: it, options: { bullet: true, breakLine: k < items.length - 1 } })), { x: x + 0.25, y: 2.08, w: 3.5, h: 2.45, fontSize: 12, paraSpaceAfter: 3, color: C.background1 });
 });
 pic(s, 's10.1', 0.6, 4.78, 3.75, 2.11, 'The AI log stand in the second talk: one real row of our log laid out as asked, made, kept and rejected');
@@ -287,10 +325,12 @@ s.addNotes(`Say this plainly, because it is the truth and it is the interesting 
 // ---------- 5. Our agent team ----------
 s = content(4, 'Our project: the agentic system', 'Our AI agent team: one lead agent, three roles, one outside critic', 'Our work');
 card(s, 0.6, 1.6, 3.6, 1.15, 'us', HEX.accent4);
-text(s, [{ text: 'Us, two students', options: { bold: true, color: C.accent4, breakLine: true } }, { text: 'set the goal, approve each plan, decide what we keep', options: { color: C.background2 } }], { x: 0.85, y: 1.7, w: 3.25, h: 1.0, fontSize: 13.5 });
+iconBadge(s, 'users', 0.85, 1.75, HEX.accent4, 0.5);
+text(s, [{ text: 'Us, two students', options: { bold: true, color: C.accent4, breakLine: true } }, { text: 'set the goal, approve each plan, decide what we keep', options: { color: C.background2 } }], { x: 1.5, y: 1.7, w: 2.6, h: 1.0, fontSize: 13.5 });
 arrow(s, 4.25, 2.17, 4.75, 2.17, HEX.accent4);
 card(s, 4.8, 1.6, 7.9, 1.15, 'lead agent', HEX.accent1);
-text(s, [{ text: 'Claude Code (Claude, by Anthropic): the lead agent', options: { bold: true, color: C.accent1, breakLine: true } }, { text: 'writes a plan first, splits the work into small tasks, hands them to the roles below, runs every check', options: { color: C.background2 } }], { x: 5.05, y: 1.7, w: 7.5, h: 1.0, fontSize: 13.5 });
+logoChip(s, 'claude', 5.0, 1.8, 0.7, 'Claude logo');
+text(s, [{ text: 'Claude Code (Claude, by Anthropic): the lead agent', options: { bold: true, color: C.accent1, breakLine: true } }, { text: 'writes a plan first, splits the work into small tasks, hands them to the roles below, runs every check', options: { color: C.background2 } }], { x: 5.9, y: 1.7, w: 6.7, h: 1.0, fontSize: 13.5 });
 const roles = [
   ['Builder', 'builds one task, tests first; touches only the files the task names', 'reads, writes, runs code', HEX.accent2],
   ['Hostile reviewer', 'hunts errors and overclaims; every finding cites a file and line', 'read-only', HEX.accent3],
@@ -307,7 +347,10 @@ roles.forEach(([n, job, access, col], i) => {
   if (i < 3) arrow(s, centers[i], busY, centers[i], 3.22, HEX.accent6);
   if (i < 3) card(s, x, 3.25, 2.9, 1.45, `role ${n}`, col);
   else s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 3.25, w: 2.9, h: 1.45, rectRadius: 0.07, fill: { color: HEX.dk1 }, line: { color: HEX.lt2, width: 1, dashType: 'dash' }, objectName: `role ${n}` });
-  text(s, [{ text: n, options: { bold: true, color: col, breakLine: true } }, { text: job, options: { breakLine: true } }, { text: access, options: { color: C.accent6, fontSize: 11 } }], { x: x + 0.22, y: 3.35, w: 2.55, h: 1.3, fontSize: 13 });
+  if (i < 3) iconBadge(s, ['hammer', 'search', 'clapperboard'][i], x + 0.2, 3.34, col, 0.4);
+  else logoChip(s, 'openai', x + 0.2, 3.34, 0.4, 'OpenAI logo');
+  text(s, n, { x: x + 0.7, y: 3.4, w: 2.1, h: 0.3, fontSize: 13, bold: true, color: col });
+  text(s, [{ text: job, options: { breakLine: true } }, { text: access, options: { color: C.accent6, fontSize: 11 } }], { x: x + 0.22, y: 3.8, w: 2.6, h: 0.86, fontSize: 12.5 });
 });
 const rejRow = V3.ai.find((r) => /first extension idea/i.test(r.rejected || ''));
 const nRejected = V3.ai.filter((r) => String(r.rejected || '').trim()).length;
@@ -324,7 +367,8 @@ const gates = [
 gates.forEach(([h, b], i) => {
   const x = 0.6 + i * 2.44;
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.97, w: 2.3, h: 0.82, rectRadius: 0.07, fill: { color: HEX.dk1 }, line: { color: HEX.accent4, width: 1 }, objectName: `gate ${h}` });
-  text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.background2, fontSize: 11.5 } }], { x: x + 0.15, y: 6.04, w: 2.05, h: 0.72, fontSize: 13 });
+  lineIcon(s, ['flask-conical', 'gavel', 'scan-search', 'clipboard-check', 'scroll-text'][i], x + 1.9, 6.05, 0.28);
+  text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.background2, fontSize: 11.5 } }], { x: x + 0.15, y: 6.04, w: 1.72, h: 0.72, fontSize: 13 });
 });
 s.addNotes(`We used Claude in Claude Code as the lead agent. It writes a plan first; we approve it. It then splits the work into small tasks for three roles, each set up as a written prompt file in .claude/agents: a builder that writes one task with its tests, a hostile reviewer that only reads and hunts for mistakes and overclaims, and a showrunner that checks the 3D talks. Builders can run side by side when their files do not overlap. We also asked Codex, from OpenAI, for outside critiques of our plans, our talk screenshots and these slides, in a read-only sandbox. The roles are prompts, not people. No agent decides what is true: the tests, the checker, the audit and the checklist do, and our AI log records what we asked for and what we kept, changed or rejected (${V3.ai.length} rows).`);
 
@@ -365,7 +409,7 @@ const tricks = [
 ];
 tricks.forEach(([h, b], i) => {
   const y = 1.62 + i * 1.02;
-  badge(s, i + 1, 7.0, y + 0.03);
+  iconBadge(s, ['lock', 'file-search', 'hand', 'database', 'list-checks'][i], 7.0, y + 0.03, C.accent1, 0.44);
   text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.background2 } }], { x: 7.6, y, w: 5.1, h: 0.95, fontSize: 13.5 });
 });
 s.addNotes(F(`Each role is a short written prompt with hard rules, quoted on the left from our repository. Five habits made it work. One role, one job, least access: the reviewers can only read. Evidence, not trust: every finding must point to a file and line, and every library call is checked in the installed source instead of guessed. Stop instead of guessing: if a builder needs a modelling choice that is not in our assumption list, it stops and asks us. Numbers only from data: no number is typed into the talks; a test fails if one is. Plan, critique, then build: plans were reviewed before any code was written (that is how our first extension idea was rejected), Codex read the plan for the second talk, and our prediction for the extension was committed on {{hypothesisWhen}}, before the first result on {{firstResultWhen}}.`));
@@ -383,7 +427,9 @@ const statsAI = [
 statsAI.forEach(([v, l], i) => {
   const x = 0.6 + (i % 2) * 2.55; const y = 1.55 + Math.floor(i / 2) * 1.75;
   card(s, x, y, 2.4, 1.6, `stat ${i + 1}`);
-  text(s, v, { x: x + 0.2, y: y + 0.12, w: 2.0, h: 0.8, fontFace: 'Cambria', fontSize: 40, color: C.accent1 });
+  if (i === 5) logoChip(s, 'openai', x + 1.86, y + 0.16, 0.36, 'OpenAI logo');
+  else lineIcon(s, ['calendar-days', 'scroll-text', 'flask-conical', 'list', 'circle-x'][i], x + 1.86, y + 0.16, 0.36);
+  text(s, v, { x: x + 0.2, y: y + 0.12, w: 1.6, h: 0.8, fontFace: 'Cambria', fontSize: 40, color: C.accent1 });
   text(s, l, { x: x + 0.2, y: y + 0.95, w: 2.05, h: 0.6, fontSize: 12.5, color: C.background2 });
 });
 const rCrit = aiRow(/critical review of Part A/i);
@@ -401,8 +447,9 @@ const caught = [
 text(s, 'Mistakes we caught before they reached you', { x: 5.9, y: 1.55, w: 6.8, h: 0.38, fontSize: 15, bold: true, color: C.accent3 });
 caught.forEach(([d, what, fix], i) => {
   const y = 2.02 + i * 0.97;
-  text(s, day(d), { x: 5.9, y: y + 0.02, w: 0.85, h: 0.3, fontSize: 11.5, color: C.accent6 });
-  text(s, [{ text: what, options: { breakLine: true } }, { text: fix, options: { color: C.accent4 } }], { x: 6.8, y, w: 5.9, h: 0.9, fontSize: 12.5 });
+  iconBadge(s, 'bug', 5.9, y, C.accent3, 0.3);
+  text(s, day(d), { x: 6.25, y: y + 0.03, w: 0.6, h: 0.3, fontSize: 11, color: C.accent6 });
+  text(s, [{ text: what, options: { breakLine: true } }, { text: fix, options: { color: C.accent4 } }], { x: 6.9, y, w: 5.8, h: 0.9, fontSize: 12.5 });
 });
 s.addNotes(`The agents did a great deal of work, and they made mistakes. The point of our setup is that the mistakes were caught. ${AI.length} log rows over ${nDays} working days, ${nTests} automatic tests, ${N.assumptionCount} written assumptions, ${nRejectedAll} rejections, ${nCodexAll} outside critiques. Pick two examples and tell them: the report claimed every window was solved to optimality, but a critical review found time-limited windows, so the agents built an equivalent model that proves every window optimal and reran Part A. And Part B once ran every run and saved nothing; we found the cause, fixed it and reran everything. The dates come from our AI log.`);
 
@@ -468,7 +515,9 @@ steps.forEach(([who, when, what], i) => {
   const col = WHO_COL[who];
   card(s, x, y, 3.85, 2.12, `step ${i + 1}`, col);
   badge(s, i + 1, x + 0.22, y + 0.18, col, 0.4);
-  text(s, who === 'We' ? 'Us' : who, { x: x + 0.75, y: y + 0.2, w: 1.6, h: 0.35, fontSize: 13, bold: true, color: col });
+  if (who === 'Agents') logoChip(s, 'claude', x + 0.74, y + 0.2, 0.32, 'Claude logo');
+  else lineIcon(s, who === 'We' ? 'users' : 'cpu', x + 0.76, y + 0.22, 0.28);
+  text(s, who === 'We' ? 'Us' : who, { x: x + 1.14, y: y + 0.2, w: 1.3, h: 0.35, fontSize: 13, bold: true, color: col });
   if (when) text(s, when, { x: x + 2.0, y: y + 0.22, w: 1.7, h: 0.3, fontSize: 11, color: C.accent6, align: 'right' });
   text(s, what, { x: x + 0.25, y: y + 0.68, w: 3.4, h: 1.38, fontSize: 12.5 });
   if (i % 3 < 2) arrow(s, x + 3.88, y + 1.06, x + 4.07, y + 1.06, HEX.accent6);
@@ -488,17 +537,18 @@ const checks = [
 ];
 checks.forEach(([h, b], i) => {
   const y = 1.6 + i * 1.12;
-  badge(s, i + 1, 7.2, y + 0.03, C.accent4);
+  iconBadge(s, ['grid-3x3', 'bug', 'scan-search'][i], 7.2, y + 0.03, C.accent4, 0.44);
   text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.background2 } }], { x: 7.8, y, w: 4.9, h: 1.05, fontSize: 13.5 });
 });
 const yc = codeCard(s, 'window', 0.6, 4.9, 6.2, null, 12);
 text(s, 'Every plan passes through check_legal; one illegal plan stops the whole run.', { x: 0.6, y: yc + 0.07, w: 6.2, h: 0.3, fontSize: 12, color: C.background2 });
 text(s, 'What these checks cannot show: that our rules match real quantum hardware.', { x: 7.2, y: 4.55, w: 5.5, h: 0.5, fontSize: 12.5, italic: true, color: C.background2 });
 card(s, 7.2, 5.15, 5.5, 1.45, 'checklist card', HEX.accent1);
+lineIcon(s, 'clipboard-check', 12.25, 5.25, 0.32);
 text(s, [
   { text: F('Checklist: {{checklistPass}} of {{checklistTotal}} items pass a machine check'), options: { bold: true, color: C.accent1, breakLine: true } },
   { text: 'Still open, because they need people: a classmate reruns the code from the README; a new backup video of the first talk.', options: { color: C.background2 } },
-], { x: 7.45, y: 5.27, w: 5.1, h: 1.25, fontSize: 13 });
+], { x: 7.45, y: 5.27, w: 4.72, h: 1.25, fontSize: 13 });
 s.addNotes(F(`No agent decides whether a result is right; programs do. A second program tries every possible answer on small cases, and the solver must agree with it. We plant bugs on purpose to prove that our tests catch them. Every plan passes through the checker, shown in code; one illegal plan, such as using more short pairs than a link made, stops the whole run. And in every one of {{auditWindows}} windows we checked, the quick planner scored no higher than the best-possible planner: {{auditViolations}} violations. We turned the lab handout into a checklist that a program checks: {{checklistPass}} of {{checklistTotal}} items pass. The {{checklistOpen}} open ones need people: a classmate rerunning the code, and a new backup video. Do not claim a classmate has rerun it. If asked whether this proves the model is right: no. It shows the code follows our rules; whether the rules match real hardware is a separate question.`));
 
 // ---------- 12. The 3D showcase ----------
@@ -524,7 +574,9 @@ const facts = [
 ];
 facts.forEach(([h, b], i) => {
   const y = 1.6 + i * 1.18;
-  badge(s, i + 1, 8.6, y + 0.03, C.accent2);
+  if (i === 0) logoChip(s, 'threejs', 8.6, y + 0.03, 0.44, 'three.js logo');
+  else if (i === 2) logoChip(s, 'playwright', 8.6, y + 0.03, 0.44, 'Playwright logo');
+  else iconBadge(s, i === 1 ? 'database' : 'eye', 8.6, y + 0.03, C.accent2, 0.44);
   text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.background2 } }], { x: 9.2, y, w: 3.55, h: 1.12, fontSize: 12.5 });
 });
 s.addNotes(`The talks themselves are part of the work. Our agents built two live 3D talks, to our directions, that run in the browser with three.js: "${talks[0].title}", which follows one real request, and "${talks[1].title}", which shows what we did step by step. Every number on screen comes from one data file that our exporter writes from the results, so the talk cannot drift from the experiments. A program walks every step and checks that labels stay on screen and nothing clips, and a smoke run plays the talk on both graphics back ends. We also read every frame ourselves and asked Codex to critique screenshots. To open the second talk, add ?v3 to the address.`);
@@ -546,7 +598,10 @@ finds.forEach(([h, b, col], i) => {
 text(s, F('Rerun it on Windows; the last line runs a quick check with {{quickSeeds}} seeds:'), { x: 0.6, y: 4.95, w: 6.4, h: 0.32, fontSize: 13, color: C.background2 });
 terminal(s, SETUP, 0.6, 5.32, 6.4, 11);
 text(s, 'Thank you', { x: 7.3, y: 4.85, w: 5.4, h: 0.8, fontFace: 'Cambria', fontSize: 36, objectName: '!!headline' });
-text(s, `${AUTHORS}  ·  ${talks[1].school}`, { x: 7.3, y: 5.7, w: 5.4, h: 0.7, fontSize: 13, color: C.background2 });
+text(s, AUTHORS, { x: 7.3, y: 5.62, w: 5.4, h: 0.32, fontSize: 13, color: C.background2 });
+fitImage(s, LOGO('utpb_white'), 7.3, 5.98, 2.0, 0.42, 'The University of Texas Permian Basin logo', 'utpb logo close');
+text(s, 'Built with', { x: 9.55, y: 6.06, w: 1.2, h: 0.28, fontSize: 11, color: C.accent6 });
+['claude', 'openai', 'python', 'networkx', 'numpy', 'pulp_coinor', 'highs', 'qunetsim', 'github', 'threejs'].forEach((lg, k) => logoChip(s, lg, 7.3 + k * 0.54, 6.5, 0.44, `${lg} logo`));
 s.addNotes(F(`Three sentences, slowly. The direction held: splitting serves more requests. The paper's levels did not repeat, and when messages got lost on the grid, splitting did worse in {{pbWorseFourGrid}} of {{pbRunsFourGrid}} runs. Our one-rule change helped, and removing the limit helped more. Anyone can rerun it: the repository is public, and one command runs a quick check with {{quickSeeds}} seeds. Then take questions.`));
 
 // ================= Backup slides (after "Thank you"; show them only if asked) =================
@@ -634,9 +689,11 @@ codeSlide('Code our agents wrote: the quantum simulator', ['try', 'swap', 'split
 // B8. Real terminal output from our checks (captured text, committed in slides/deck/terminal/).
 s = backup('Real output from our checks');
 const term = (f) => fs.readFileSync(path.join(__dirname, 'terminal', f), 'utf8').replace(/\r/g, '').trimEnd().split('\n');
-text(s, 'The tests', { x: 0.6, y: 1.5, w: 12.1, h: 0.32, fontSize: 14, bold: true, color: C.accent4 });
+logoChip(s, 'pytest', 0.6, 1.47, 0.3, 'pytest logo');
+text(s, 'The tests', { x: 1.0, y: 1.5, w: 11.7, h: 0.32, fontSize: 14, bold: true, color: C.accent4 });
 terminal(s, term('tests.txt'), 0.6, 1.85, 12.1, 10.5);
-text(s, 'The checklist', { x: 0.6, y: 3.42, w: 12.1, h: 0.32, fontSize: 14, bold: true, color: C.accent4 });
+iconBadge(s, 'clipboard-check', 0.6, 3.39, C.accent4, 0.3);
+text(s, 'The checklist', { x: 1.0, y: 3.42, w: 11.7, h: 0.32, fontSize: 14, bold: true, color: C.accent4 });
 terminal(s, term('checklist.txt'), 0.6, 3.77, 12.1, 10.5);
 s.addNotes(F('Real output, copied from the terminal, not retyped. Left: the whole test suite passes. Right: the checklist program; {{checklistPass}} of {{checklistTotal}} items pass, and the {{checklistOpen}} manual ones need people: a classmate rerun and a new backup video.'));
 
