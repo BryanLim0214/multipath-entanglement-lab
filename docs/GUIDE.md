@@ -1,6 +1,6 @@
 # Beginner guide: many roads or one?
 
-For Panhapiseth Lim and Victor Akinmade (UTPB). Each idea starts with a kid picture, then the real version, then the math in plain words. A number marked "(source: ...)" is a result, and that file backs it. Sections 7 to 10 explain the tools, the code file by file, how the files connect, and how we used AI.
+For Panhapiseth Lim and Victor Akinmade (UTPB). Each idea starts with a kid picture, then the real version, then the math in plain words. A number marked "(source: ...)" is a result, and that file backs it. Sections 7 to 10 explain the tools, the code file by file, how the files connect, and how we used AI. For a plain-English version with no math, read `docs/PLAIN_GUIDE.pdf` first.
 
 **Who did the work, in one line.** We, the two students, directed the project and made the decisions; AI agents (Claude Code and its helper roles) wrote all the code, the tests and most first drafts; programs (the tests, the referee, the audit, the checklist) decided whether a result stands. When this guide says "we built" or "we ran", read it as "we had our agents build or run it, and we checked it". Section 10 explains exactly who did what.
 
