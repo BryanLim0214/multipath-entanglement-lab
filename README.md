@@ -59,6 +59,10 @@ On a strong GPU (the talk machine has an RTX 4070) the talk starts on the ultra 
 
 A PowerPoint version to hand in is [`slides/many_roads_or_one.pptx`](slides/many_roads_or_one.pptx): 9 slides for a 10-minute talk, with native charts and speaker notes. Its pictures are frames from the talk, and its numbers come from the same `story.json`.
 
+### Second talk: how we checked it
+
+A second, shorter-to-follow 3D talk shows what we did rather than telling a story: the setup (paper, GitHub, Python 3.11, the libraries and what each one does), one window of our model in real code snippets, the five planners, a swap in the simulator, our one-rule change, how we checked ourselves, and how we used AI. It uses one vocabulary of real terms (slot, window, try, q, run, seed, setting), each defined in plain words when it first appears. Open it with `?v3`: `http://localhost:8765/presentation/index.html?v3`. The presenter script, with what to say and short answers to likely questions, is [`presentation/story/SCRIPT_V3.md`](presentation/story/SCRIPT_V3.md) (generated from `presentation/story/script_v3.json`).
+
 ## Setup (Windows, Python 3.11)
 ```powershell
 py -3.11 -m venv .venv
@@ -94,7 +98,7 @@ QuNetSim starts one process per qubit, so never run Part A and Part B at the sam
 | `quantumlab/` | QuantumLab, the interactive 3D lab: open `quantumlab/index.html` through any local web server |
 | `presentation/` | The live talk: a cinematic 3D story with a score generated from our data (see "The live talk" above) |
 | `tests/toy_expected.md` | Toy networks solved by hand *before* any solver code, with progressive hints |
-| `.claude/agents/` | The AI agents used: `builder` and `hostile-reviewer` (see `AI_LOG.md`) |
+| `.claude/agents/` | The AI agent roles used: `builder`, `hostile-reviewer` and `showrunner` (see `AI_LOG.md`) |
 
 ## AI use
 AI assistants were used under the lab's rules. Every request and every accept/change/reject decision is logged in [`AI_LOG.md`](AI_LOG.md).

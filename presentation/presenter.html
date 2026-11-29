@@ -37,6 +37,8 @@
   #bar i { position: absolute; top: -4px; width: 1px; height: 11px; background: var(--muted); }
   .question { color: #ffb347; font-size: 20px; margin: 6px 0 4px; }
   .shot { color: #8a7f72; font-size: 13px; margin: 0 0 12px; }
+  #asked { padding-left: 1.1em; } #asked li { margin: 0 0 8px; }
+  #remember { color: var(--gold); }
 </style>
 </head>
 <body>
@@ -52,6 +54,9 @@
     <p class="notes" id="notes">Open the talk (index.html) and press any key there to begin. This window follows it.</p>
     <p class="line" id="kid"></p>
     <p class="line" id="student"></p>
+    <p class="line" id="word"></p>
+    <ul class="line" id="asked"></ul>
+    <p class="line" id="remember"></p>
     <p class="cue mono" id="cue"></p>
   </section>
   <section>
@@ -82,6 +87,9 @@ let sceneNo = 0;
 /** @param {number} s Seconds. @returns {string} mm:ss. */
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
+/** @param {string} t Text. @returns {string} HTML-safe text. */
+const esc = (t) => String(t || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
 /** Strip {{placeholders}} for display in notes (numbers are shown in the talk window). */
 const plain = (t) => String(t || '').replace(/\{\{(?:pct:)?([A-Za-z0-9]+)\}\}/g, '[$1]');
 
@@ -97,10 +105,15 @@ ch.onmessage = (ev) => {
   $('question').textContent = m.scene.question ? `Chapter question (read it aloud on the card): ${m.scene.question}` : '';
   $('shot').textContent = m.step.shot ? `Shot: ${m.step.shot}` : '';
   $('notes').textContent = m.step.notes || '';
-  $('kid').textContent = `Kid: ${plain(m.step.kid)}`;
-  $('student').textContent = `Student: ${plain(m.step.student)}`;
-  $('cue').textContent = `Sound: ${m.step.cue || ''}`;
-  $('next').textContent = m.next ? `${m.next.scene}: ${plain(m.next.kid)}` : 'End of talk. Take questions.';
+  // v3 steps carry say, if_asked, word and notes; the scene carries remember. v1 and v2 steps carry kid and student.
+  const v3 = m.step.say !== undefined;
+  $('kid').textContent = v3 ? `Say: ${plain(m.step.say)}` : `Kid: ${plain(m.step.kid)}`;
+  $('student').textContent = v3 ? `On screen: ${plain(m.step.screen)}` : `Student: ${plain(m.step.student)}`;
+  $('word').textContent = v3 && m.step.word ? `Word to define: ${m.step.word}` : '';
+  $('asked').innerHTML = v3 ? (m.step.if_asked || []).map((x) => `<li>Q: ${esc(x.q)}<br>A: ${esc(x.a)}</li>`).join('') : '';
+  $('remember').textContent = v3 && m.scene.remember ? `Remember: ${m.scene.remember}` : '';
+  $('cue').textContent = v3 ? '' : `Sound: ${m.step.cue || ''}`;
+  $('next').textContent = m.next ? `${m.next.scene}: ${plain(v3 ? m.next.screen : m.next.kid)}` : 'End of talk. Take questions.';
   let acc = 0;
   $('plan').innerHTML = budgets.map((b, i) => { const at = acc; acc += b.budget_s; return `<li class="${i < sceneNo ? 'done' : i === sceneNo ? 'now' : ''}"><span class="mono">${mmss(at)}</span><span>${b.title}</span><span class="mono">${b.budget_s}s</span></li>`; }).join('');
   const total = budgets.reduce((a, b) => a + b.budget_s, 0);

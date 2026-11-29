@@ -5,6 +5,22 @@
    "report/numbers.tex": "7c44633cb914e78ff1b4a6461d9ba427362cc024820fb3e22b23c8b7c063d358",
    "report/partB.tex": "fbfc6ed7dfc5a8d0b0c4c40baf74acadb01efbfe1360f32c36fc984a68993345",
    "report/sensitivity.tex": "2bd7d80ef93dc394b4e2e06e6098fca3b478aa12eba116768b18b19ba30b3364",
+   "partB_qunetsim/budget.py": "0e72f47b89cad97ca2904d291b2846e0897f6cd303de06bc14af409f42a69d91",
+   "partB_qunetsim/delivery.py": "3c9085e1c1b384e5289fb5ed3885a9e8aa42bbc814a490d05ff6b1d2e5f3536a",
+   "partB_qunetsim/routing.py": "e02d0e53e9d2e04988c71f74cc63d83f90d53f570992affea13bf85540bef492",
+   "src/qmp/core.py": "c647de2fb0731470e7dd992a9913737083479d8e79cd9918f9fb80222bef826e",
+   "src/qmp/heuristic.py": "03eae84feda3cb9f81326cce69c42c0ce12963774b10020df75307ca807d96ea",
+   "src/qmp/ilp.py": "2311a4d05edc135693e4e32cea44c02c3bb6a0b27f94b9da12261da107c7f54b",
+   "src/qmp/model.py": "f370a8480800e5192ec88e0714237083f8a4a2d8bdaadd071fc20cf3a01d3f85",
+   "src/qmp/sim.py": "62d627869071ffb66f132f0ee5043d919396beb4fb480b9f5981bfbbd45beee1",
+   "requirements.lock.txt": "50d5c538350a9bc42855a55022c52759a4277eda31461daeae78e2a159d05fdb",
+   "README.md": "48718781219546bb351ee81de2ba571096a2835659468318b9c171c3d0116772",
+   "AI_LOG.md": "2f23ee2852476a4c08ce83ec959397a7b2278dab55f04be0895577fe5130e80a",
+   "experiments/configs/small.yaml": "6e8f747dc65c5e5b70661343ab5aa776abbadfaad1d5d7d06029ff700ca81786",
+   "experiments/configs/load.yaml": "d3d085690aed299f338c2099db7903f2df330d82c1ab51aebd80286d3516bd10",
+   "results/calibration_choice.yaml": "5a0f953cbecf9227ee35982cb1f80caadfd3046efaa005f85edfeb6b18d7b02f",
+   "partB_qunetsim/run_partB.py": "d4f9d469f2c3add34eaea0d5520fcfd4be5312f16e312996b2ed92c7a265a5c8",
+   "experiments/common.py": "a08a0ccb999dc667c3c18999e8a5d545a38745744aa08194944ceb1b89d0e946",
    "quantumlab/data/arena.json": "649264b13241053208bed00c99407ab8304ff914eef3c2c733aef4fc177337fc",
    "quantumlab/data/fidelity.json": "f02f490232b8549e67738be85437d4efe090930b811d03fa70360ce346b648a3",
    "quantumlab/data/fig1_steps.json": "013f1493a3648327976c8d2aca987190ad00887c75228ca1bb961d109c2bb990",
@@ -12,7 +28,7 @@
    "ASSUMPTIONS.md": "5d840260858ee3ae481be4a9bb4319e9d41394eae2a8d7e2f4ba327e1a33c85e",
    "presentation/story/sources.md": "3c5333043114a195190d89da97f65f1e9d884773f488586ee4394ecb1abb5997",
    "presentation/story/journey.json": "6381f80b866432a1ce14d825675dcfc4420f23107836170bb111133f504095af",
-   "presentation/data/checklist.json": "135475c0d7b548060f05e632c1aad3a899cb2158e92440e9e1277efc4dd0fb12"
+   "presentation/data/checklist.json": "2bea6b380e155c772d72d530ec974be3e5697d9d144544355b3fd645c073d38f"
   }
  },
  "num": {
@@ -86,8 +102,9 @@
   "brSPSPFqNine": "0.04",
   "brSPSPFqSeven": "0.33",
   "brSPSPFqSix": "0.52",
-  "checklistPass": "49",
-  "checklistTotal": "51",
+  "checklistOpen": "2",
+  "checklistPass": "52",
+  "checklistTotal": "54",
   "ciMPHeuDeadqEight": "0.00",
   "ciMPHeuDeadqFive": "0.02",
   "ciMPHeuDeadqNine": "0.00",
@@ -330,24 +347,33 @@
   "gammaciSPSPFqSix": "0.00",
   "gridCities": "9",
   "heroBestOneRouteRound": "3",
+  "heroDeadline": "45",
   "heroFrom": "6",
   "heroId": "9",
   "heroLastRound": "5",
   "heroNoRuleRound": "3",
   "heroPairs": "2",
+  "heroRouteA": "6-5-2",
+  "heroRouteB": "6-3-2",
+  "heroRouteLinks": "2",
   "heroRunAwayMP": "25",
   "heroRunAwaySP": "38",
   "heroRunRequests": "60",
   "heroSplitRound": "5",
   "heroSplitRoutes": "2",
   "heroTo": "2",
+  "heroWindows": "5",
+  "hypothesisWhen": "Nov 17 19:51",
   "ilpRuns": "750",
   "ilpTimeLimitWindows": "0",
   "linkFidelityF": "0.95",
+  "loadHi": "100",
+  "loadLo": "20",
   "maxMiddle": "4",
   "minFidelityf": "0.78",
   "nChoiceHi": "2",
   "nChoiceLo": "2",
+  "pairsPer": "2",
   "paperBRLargeMPHeutcTenqNine": "0.156",
   "paperBRLargeMPHeutcTwentyqNine": "0.173",
   "paperBRLargeSPHeutcTenqNine": "0.231",
@@ -391,6 +417,7 @@
   "pbDiffFourGrid": "-0.08",
   "pbDiffThree": "0.08",
   "pbDiffTwo": "0.33",
+  "pbDrop": "0.1",
   "pbFourBranchMPnTwodOne": "0.09",
   "pbFourBranchMPnTwodThree": "0.00",
   "pbFourBranchMPnTwodTwo": "0.01",
@@ -407,6 +434,7 @@
   "pbFourGridSPnVardThree": "0.12",
   "pbFourGridSPnVardTwo": "0.21",
   "pbFourGridSPnVardZero": "1.00",
+  "pbGridM": "6",
   "pbOneChainSPnOneqSix": "0.96",
   "pbOneChainSPnOneqTen": "1.00",
   "pbRequests": "19600",
@@ -453,6 +481,9 @@
   "pbTwoBranchSPnTwoqNine": "0.99",
   "pbTwoBranchSPnTwoqSeven": "0.79",
   "pbTwoBranchSPnTwoqSix": "0.55",
+  "pbTwoM": "4",
+  "pbTwoN": "4",
+  "pbTwoQ": "0.9",
   "pbWorseFour": "34",
   "pbWorseFourGrid": "34",
   "pbWorseThree": "1",
@@ -587,6 +618,11 @@
   "pbciTwoBranchSPnTwoqSix": "0.07",
   "predictionHash": "18b57b2",
   "predictionWhen": "Nov 17 19:51",
+  "pythonVersion": "3.11",
+  "qHigh": "0.9",
+  "qLow": "0.5",
+  "quickSeeds": "3",
+  "qunetsimVersion": "0.1.3.post1",
   "requestsR": "60",
   "rmseOneFive": "0.146",
   "rmseOneFour": "0.146",
@@ -669,6 +705,7 @@
   "runtimeSPSPFqNine": "0.0",
   "runtimeSPSPFqSeven": "0.0",
   "runtimeSPSPFqSix": "0.0",
+  "seedsA": "30",
   "seedsPartA": "30",
   "sensBRBaseMPHeuqFive": "0.48",
   "sensBRBaseMPHeuqNine": "0.01",
@@ -734,7 +771,10 @@
   "sensCIPerSlotSPHeuqNine": "0.02",
   "sensCIPerSlotSPILPqFive": "0.02",
   "sensCIPerSlotSPILPqNine": "0.02",
-  "sensSeeds": "30"
+  "sensSeeds": "30",
+  "slotsT": "100",
+  "windowCount": "10",
+  "windowSlots": "10"
  },
  "paper": {
   "blocking_ratio_q09": {
@@ -1837,7 +1877,7 @@
     },
     {
      "id": "P-script",
-     "req": "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; v2 runs 10 minutes and v1 15, both with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces",
+     "req": "(ours) Talk script complete: v2 (default) has 10 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; v2 runs 10 minutes and v1 15, both with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces. The v3 talk is checked separately (P3-script)",
      "status": "PASS"
     },
     {
@@ -2074,5 +2114,460 @@
    "id": "A27",
    "topic": "Pairs needed per window or per slot"
   }
- ]
+ ],
+ "v3": {
+  "snippets": {
+   "capacity": {
+    "file": "src/qmp/model.py",
+    "func": "sample_capacity",
+    "start": 98,
+    "end": 101,
+    "code": [
+     "caps = {}",
+     "for u, v in sorted(edge(*e) for e in graph.edges):",
+     "    prob = q[(u, v)] if isinstance(q, dict) else q",
+     "    caps[(u, v)] = int(rng.binomial(M, prob))"
+    ],
+    "highlight": 3
+   },
+   "priority": {
+    "file": "src/qmp/model.py",
+    "func": "rho_for",
+    "start": 92,
+    "end": 93,
+    "code": [
+     "elig = sorted(eligible_windows(req, wins))",
+     "return {w: (i + 1) / len(elig) for i, w in enumerate(elig)}"
+    ],
+    "highlight": 1
+   },
+   "window": {
+    "file": "src/qmp/sim.py",
+    "func": "simulate",
+    "start": 100,
+    "end": 103,
+    "code": [
+     "result = placer(win)",
+     "check_legal(win, result, w)",
+     "for alloc in result.allocations:",
+     "    placed[alloc.request_id] = alloc"
+    ],
+    "highlight": 1
+   },
+   "checker": {
+    "file": "src/qmp/core.py",
+    "func": "validate",
+    "start": 106,
+    "end": 108,
+    "code": [
+     "for e, load in sorted(used.items()):",
+     "    cap = win.capacity.get(e, 0)",
+     "    if load > cap:"
+    ],
+    "highlight": 2
+   },
+   "share": {
+    "file": "src/qmp/heuristic.py",
+    "func": "choose_split",
+    "start": 138,
+    "end": 142,
+    "code": [
+     "chosen, remaining = [], n",
+     "for path, bc in paths:",
+     "    gamma = min(bc // delta, remaining)  # A8: seats consumed = gamma",
+     "    if gamma > 0:",
+     "        chosen.append((path, gamma))"
+    ],
+    "highlight": 2
+   },
+   "delta": {
+    "file": "src/qmp/heuristic.py",
+    "func": "delta_for",
+    "start": 149,
+    "end": 151,
+    "code": [
+     "if policy == \"deadline\" and rho == 1.0:",
+     "    return 1",
+     "return delta"
+    ],
+    "highlight": 1
+   },
+   "goal": {
+    "file": "src/qmp/ilp.py",
+    "func": "solve_arc",
+    "start": 109,
+    "end": 110,
+    "code": [
+     "prob += (pulp.lpSum(r_rho * X[rid] for rid, r_rho in win.rho.items() if rid in X)",
+     "         + pulp.lpSum(tie[rid] * X[rid] for rid in X))"
+    ],
+    "highlight": 0
+   },
+   "try": {
+    "file": "partB_qunetsim/budget.py",
+    "func": "attempt",
+    "start": 28,
+    "end": 33,
+    "code": [
+     "k = self.key(a, b)",
+     "if self.left[k] == 0:",
+     "    return None",
+     "self.left[k] -= 1",
+     "self.used += 1",
+     "return bool(self.rngs[k].random() < self.q)"
+    ],
+    "highlight": 5
+   },
+   "swap": {
+    "file": "partB_qunetsim/delivery.py",
+    "func": "bell_measure",
+    "start": 60,
+    "end": 62,
+    "code": [
+     "q_left.cnot(q_right)",
+     "q_left.H()",
+     "return q_left.measure(), q_right.measure()"
+    ],
+    "highlight": 0
+   },
+   "split": {
+    "file": "partB_qunetsim/routing.py",
+    "func": "split_pairs",
+    "start": 52,
+    "end": 54,
+    "code": [
+     "base, extra = divmod(n, len(paths))",
+     "loads = [(path, base + (1 if i < extra else 0)) for i, path in enumerate(paths)]",
+     "return [(p, m) for p, m in loads if m > 0]"
+    ],
+    "highlight": 0
+   }
+  },
+  "versions": {
+   "networkx": "3.3",
+   "numpy": "1.26.4",
+   "pulp": "2.9.0",
+   "highspy": "1.7.2",
+   "qunetsim": "0.1.3.post1",
+   "matplotlib": "3.8.4",
+   "pyyaml": "6.0.1",
+   "pytest": "8.2.2",
+   "python": "3.11"
+  },
+  "setup": {
+   "repo": "https://github.com/BryanLim0214/multipath-entanglement-lab.git",
+   "commands": [
+    "py -3.11 -m venv .venv",
+    ".venv\\Scripts\\python.exe -m pip install -r requirements.txt",
+    ".venv\\Scripts\\python.exe tools\\check_tracker.py",
+    ".venv\\Scripts\\python.exe -m pytest -q",
+    ".venv\\Scripts\\python.exe run_all.py --quick",
+    ".venv\\Scripts\\python.exe run_all.py --full",
+    "powershell -ExecutionPolicy Bypass -File tools\\run_safe.ps1 -Steps small,load,audit,partC,figures,partB,sensitivity",
+    ".venv\\Scripts\\python.exe -m partB_qunetsim.report_partB"
+   ]
+  },
+  "checklist": {
+   "pass": 52,
+   "total": 54,
+   "open": [
+    {
+     "id": "D-rerun-human",
+     "req": "Another person can rerun your code from the README (a real person)"
+    },
+    {
+     "id": "P-backup",
+     "req": "(ours) A recorded MP4 of the full talk exists as a backup for a weak classroom machine"
+    }
+   ]
+  },
+  "ai": [
+   {
+    "date": "2026-11-17",
+    "task": "Read the handout and the paper; research the QuNetSim source, the paper's context, and a 3D visualisation stack; propose a plan",
+    "outcome": "A 4-week plan, a list of paper gaps and inconsistencies, research reports",
+    "kept": "The two-layer plan.",
+    "changed": "Two analogies that taught something physically false.",
+    "rejected": "The first extension idea (fidelity-aware paths), after a critical review showed it was true by construction and really two extensions; it was replaced with..."
+   },
+   {
+    "date": "2026-11-17",
+    "task": "Set up a Python 3.11 environment with pinned versions",
+    "outcome": "`requirements.txt`, `requirements.lock.txt`",
+    "kept": "I verified the pins with a real install.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-17",
+    "task": "Draft `ASSUMPTIONS.md`, a study guide, the scope note and a requirement tracker",
+    "outcome": "Those files",
+    "kept": "After a critical review.",
+    "changed": "I labelled secondary-source claims, cut the scope note to 2 topologies and 3 metrics, and made the tracker checks stricter.",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-17",
+    "task": "Run QuNetSim feasibility probes P1 to P6",
+    "outcome": "Probe scripts, `docs/qunetsim_feasibility.md`, runtime data, plot F0",
+    "kept": "The probes and findings.",
+    "changed": "I re-drew F0 on a linear axis, because a log axis made linear growth look like it was accelerating.",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-17",
+    "task": "Enforce a strict quality bar on every deliverable",
+    "outcome": "`docs/DESIGN_RULES.md`, `tools/lint_slop.py` (it caught 11 of 11 planted violations), `figures/qmp.mplstyle`",
+    "kept": "I rewrote earlier drafts that broke the rules.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-17",
+    "task": "Write the paper notes and work out the toy networks by hand, with progressive hints",
+    "outcome": "`docs/paper_notes.md`, `tests/toy_expected.md`",
+    "kept": "I checked the toy answers with an independent brute-force enumeration (same objectives), and re-traced Fig.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-17",
+    "task": "Run QuNetSim probes P7 (failure injection) and P8 (concurrency), after a critical review rejected our earlier \"GO\" as untested",
+    "outcome": "Probes P7 and P8, their results, and a per-component verdict in `docs/qunetsim_feasibility.md`",
+    "kept": "The manual hop-by-hop design, with a real Bell measurement, classical bits and a Pauli correction; injecting faults inside QuNetSim's own swap crashes it.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-18",
+    "task": "Find out why the PC and Claude Code kept crashing during experiments",
+    "outcome": "Root cause: memory exhaustion.",
+    "kept": "We confirmed the cause by measurement before changing anything, and stopped the orphaned run, which had stalled for an hour.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-18",
+    "task": "Find out why Part B ran all 740 runs but never wrote its results",
+    "outcome": "Cause: the process pool waited forever for QuNetSim workers that never exit.",
+    "kept": "We tested the fix end to end on 6 tasks per group before rerunning everything.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-18",
+    "task": "A critical review of Part A, Part C and the report",
+    "outcome": "10 findings, including one blocker: SP-ILP hit the 60 s limit in 193 windows while the report said \"solved to optimality\"",
+    "kept": "",
+    "changed": "An equivalent single-path ILP model (checked on 200 random windows) now proves every window optimal.",
+    "rejected": "Nothing."
+   },
+   {
+    "date": "2026-11-18",
+    "task": "Test two other readings of the request model, to explain why our blocking levels are below the paper's",
+    "outcome": "`experiments/sensitivity.py`, 30 seeds, run after Part A was frozen",
+    "kept": "As a held-out explanation only.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-18",
+    "task": "Write the report sections, the slides and the explain-back sheets for weeks 3 and 4",
+    "outcome": "Drafts using only generated number macros",
+    "kept": "",
+    "changed": "We corrected a claim that blamed the gap between heuristic and ILP on greedy search alone.",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-18",
+    "task": "Build the QuantumLab Arena and chapter 6",
+    "outcome": "Twin replays of the real traces, switches that turn each rule off, a predict-then-see chapter, and 25 data tests",
+    "kept": "",
+    "changed": "After a visual check we asked for a top-down view, labels that do not overlap, and the heading first on phones.",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-18",
+    "task": "Finish the Part B loss sweep (E4), fix the native-swap cross-check, add a loss panel to Fig.",
+    "outcome": "The cross-check crashed when restoring QuNetSim's default router, and it measured each path in only one basis",
+    "kept": "The E4 result that multipath is worse under loss on the grid, after checking that half of the grid's second paths are two links longer.",
+    "changed": "The restore now bypasses the library's setter, and every path is measured in both bases (25 of 25 correlated).",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-18",
+    "task": "Final critical review after Part B",
+    "outcome": "9 findings, no blocker.",
+    "kept": "The two-branch E4 rows, which are disclosed as identical.",
+    "changed": "All three are now qualified (multipath wins when capacity is short, not under packet drop).",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-18",
+    "task": "Rewrite the report in plain prose, matching the voice of the student's thesis abstract",
+    "outcome": "Lists and bold lead-ins turned into short declarative paragraphs; the seven paper inconsistencies the abstract mentions are now named in the body",
+    "kept": "After a line-by-line read.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-18",
+    "task": "Rewrite the report so a reader with no background can follow it",
+    "outcome": "Everyday words (roads, seats, rounds, best-possible and quick planner), each technical name given once in brackets, the fidelity formula moved to a footnote",
+    "kept": "Every number still comes from the generated macros, the required section titles and limitation phrases are unchanged, and the report stays at 5 pages.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-18",
+    "task": "Add the missing QuantumLab animations and polish the existing ones",
+    "outcome": "Planes crossing roads, beads travelling routes, rings for joins and blocked requests, seats that shrink and refill, a walker for the Fig.",
+    "kept": "The rest: every room runs with no console errors, reduced motion jumps to the final picture, and the scene stops drawing when idle.",
+    "changed": "After watching frame captures we made the used-up pairs in chapter 3 thin and grey instead of staying blue.",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-27",
+    "task": "Research what reads as \"AI slop\" in 2025-26 web design and pick a library stack for a cinematic, offline-capable 3D talk with a generated score",
+    "outcome": "A slop catalog (cyan glow on black, starfields, bloom on everything, glass cards, stock fonts) and a stack: three.js 0.187 WebGPU with WebGL2 fallback, GSAP...",
+    "kept": "The stack, after a spike showed WebGPU and the WebGL2 fallback both render the selective bloom.",
+    "changed": "",
+    "rejected": "Theatre.js (stalled, AGPL studio), reveal.js (built for slides), troika text (no WebGPU), HyperFrames for the live talk (it renders video only)."
+   },
+   {
+    "date": "2026-11-27",
+    "task": "Fact-check thirteen history milestones for the thread of time",
+    "outcome": "`presentation/story/sources.md` with a citation and a checked link per year",
+    "kept": "With the corrections it found: \"spooky action at a distance\" is from Einstein's 1947 letter, not the 1935 paper; Bell's 1964 paper lists Wisconsin; Micius in...",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-27",
+    "task": "Build the 15-minute talk: 13 scenes, 34 clicker steps, three reading levels, a presenter window, a score generated from the Part A traces",
+    "outcome": "`presentation/`, the exporter `presentation/tools/export_story.py`, `tests/test_presentation.py`, a smoke run on WebGPU and WebGL2",
+    "kept": "",
+    "changed": "After reading every screenshot: leftovers from earlier steps (now cleared per step), numbers colliding with 3D (pinned next to what they describe), a confusing...",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-27",
+    "task": "An outside critique by Codex (OpenAI) of twelve frames and the code",
+    "outcome": "Five design weaknesses, three story problems, three live-demo risks, three ideas",
+    "kept": "A clear caption corner, calmer bloom and grain, larger labels, a flatter results view, \"route\" for a whole path and \"road\" for one link, one note per delivered...",
+    "changed": "",
+    "rejected": "Turning the landscape into a flat 2D chart; it stays 3D but frontal, with 25% and 50% rules on every row."
+   },
+   {
+    "date": "2026-11-27",
+    "task": "A showrunner review (our new agent, `.claude/agents/showrunner.md`) of all 34 steps",
+    "outcome": "FAIL with two blockers: the landscape's height mixed depth and data, and a kid line said saved seats were \"never used\"",
+    "kept": "",
+    "changed": "Rules on every landscape row and an eye-level camera; \"our best guess: the saved seats mostly went unused\"; one history card per click; the twist-1 picture now...",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-27",
+    "task": "Revise the report so a beginner can follow it, keeping 4 to 6 pages and every required section",
+    "outcome": "Figure S0 (the whole study in one picture), a \"Words we use\" table, a worked blur example generated into `report/story.tex`, shorter sentences",
+    "kept": "After a hostile review (PASS-WITH-ISSUES): we relabelled the figure to \"best-possible\", used \"route\" consistently, named q = 0.9 for the paper's numbers, and...",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-27",
+    "task": "Rebuild the talk as a story in a real world (\"One request's night\"): a night basin with towns, one real request followed through Parts A, B and C, chapter...",
+    "outcome": "`presentation/story/script_v2.json`, `presentation/js/scenes2/`, the basin, props and hologram table in `presentation/js/world/`, CC0 and public-domain models...",
+    "kept": "",
+    "changed": "After reading every frame: placeholder cone towers replaced by lattice towers, a table shader that lit its whole face, a storm that hid the world, labels off...",
+    "rejected": "Sketchfab models (they need an account) and a NASA satellite labelled as Micius (it would show the wrong spacecraft)."
+   },
+   {
+    "date": "2026-11-27",
+    "task": "A second outside critique by Codex of sixteen v2 frames",
+    "outcome": "Ranked problems: the hologram table out-shines the data, bloom and grain read as interference on a projector, gold means too many things, the Part A push-in...",
+    "kept": "Calmer bloom and almost no grain, a dimmer table with rings only, muted road light so gold stays for pairs and the hero, no push-in during the twin replay...",
+    "changed": "",
+    "rejected": "Removing the landscape's depth entirely; it stays frontal with value rules."
+   },
+   {
+    "date": "2026-11-27",
+    "task": "Make a PowerPoint deck to hand in",
+    "outcome": "`slides/many_roads_or_one.pptx` (14 slides, native charts, speaker notes, frames from the talk), built by `slides/deck/build_pptx.js` from `story.json`",
+    "kept": "After the skill's validator and a rendered check of every slide: titles aligned left and the opening and twist slides split into text and picture instead of a...",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-28",
+    "task": "A showrunner review of v2, then a pass to remove jargon and make every detail right: sky, ground, textures, trees, physics, camera, transitions",
+    "outcome": "The showrunner's FAIL found one blocker (a typed q = 0.7 on screen) and twelve should-fix items.",
+    "kept": "The remaining items, including chapter 2's extra 10 s from chapter 3.",
+    "changed": "Q comes from the hero's night.",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-28",
+    "task": "Build a closed loop that checks every detail automatically",
+    "outcome": "`presentation/js/audit.js` and `presentation/tools/audit.mjs` check collisions, ground contact, camera clearance, planes and cars against the ground and the...",
+    "kept": "",
+    "changed": "After the first run found 69 problems: houses, brush and poles stood in the river, brush grew through pumpjacks and turbines, houses overlapped, highways ran...",
+    "rejected": "Hiding problems instead of fixing them, and two false alarms from the audit itself (a turbine's blade sweep counted as its footprint)."
+   },
+   {
+    "date": "2026-11-28",
+    "task": "Write one beginner guide to the whole project, as a PDF",
+    "outcome": "`docs/GUIDE.md` and `docs/GUIDE.pdf` (16 pages): the paper and the lab handout explained from a five-year-old's picture up to the math, what our team built in...",
+    "kept": "After checking every number against `results/`, `report/numbers.tex` and `story.json`.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-28",
+    "task": "Cut the live talk and the deck to 10 minutes, and rework the look",
+    "outcome": "Script v2: 27 steps and 600 s instead of 32 and 900 s, shorter lines, no commit hashes on screen.",
+    "kept": "After frame-by-frame review and the scene audit, which gained a check that the thread of time and its rings stay clear of the hills (the thread is now lifted...",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-28",
+    "task": "Put the presenter in control and remove filler: chapters must not move on by themselves, no jargon, no text covering text, a calm camera, a working QR code...",
+    "outcome": "Chapter 3 (how we checked it) removed from the talk and its slide from the deck (now 9 slides); the checklist result moved into the verdict.",
+    "kept": "After the audit (0 problems at 16:9 and 4:3) and a frame review.",
+    "changed": "",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-28",
+    "task": "Check the 49-page study PDF (made with ChatGPT) against the paper and our repository; fix what is out of date",
+    "outcome": "Every number, worked calculation and paper fact re-checked; four small updates and a plain-words page (slot, window, try, q, run, seed, setting) added as two...",
+    "kept": "After redoing the arithmetic and reading the paper text.",
+    "changed": "A slip in `docs/GUIDE.md` (\"2 ≥ 4\" now reads \"2, which is less than 4\"); the README's agent list now names the showrunner too.",
+    "rejected": ""
+   },
+   {
+    "date": "2026-11-28",
+    "task": "Build a second, simpler 3D talk that shows what we did: setup, settings, real code, checks, AI use, one vocabulary, no jargon",
+    "outcome": "\"How we checked it\" (`?v3`): 12 scenes, 27 steps, 600 s, in a new workbench studio; real code lines read from our source by the exporter; a printable presenter...",
+    "kept": "After reading every screenshot at 16:9 and 4:3.",
+    "changed": "Codex's plan critique (never show the paper's numbers beside ours as if they compare; the simulator tests are separate experiments, so our example request does...",
+    "rejected": "A separate \"glossary\" scene; each word is defined where its object first appears."
+   }
+  ],
+  "agents": [
+   {
+    "name": "builder",
+    "role": "Feature developer for the multipath-entanglement lab."
+   },
+   {
+    "name": "hostile-reviewer",
+    "role": "Skeptical \"Reviewer #2 + strictest advisor\" for the multipath-entanglement lab."
+   },
+   {
+    "name": "showrunner",
+    "role": "Keeps the cinematic presentation (presentation/) on track."
+   }
+  ]
+ }
 }

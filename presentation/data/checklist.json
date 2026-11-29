@@ -1,7 +1,7 @@
 {
  "note": "Written by presentation/tools/snapshot_checklist.py from the tracker's last run and git history.",
  "tracker_run": "2026-11-28",
- "tracker_sha256": "1d880b3b950642977c3f3c55f365601d2ae3e0d88a32f2eea1c703552c5f711d",
+ "tracker_sha256": "f6a58e0f699b9b7bc1fa74d4fc92abe1a33137ee9aeed3d78bd91cd036aac865",
  "status": {
   "W1-notes": "PASS",
   "W1-assumptions": "PASS",
@@ -47,12 +47,15 @@
   "D-rerun-human": "MANUAL",
   "P-story-data": "PASS",
   "P-script": "PASS",
+  "P3-script": "PASS",
   "P-sources": "PASS",
   "P-storyboard": "PASS",
   "P-assets": "PASS",
   "P-handin-deck": "PASS",
   "P-audit": "PASS",
   "P-smoke": "PASS",
+  "P3-audit": "PASS",
+  "P3-smoke": "PASS",
   "P-backup": "MANUAL"
  },
  "requirement": {
@@ -99,13 +102,16 @@
   "D-rerun": "Another person can rerun your code from the README",
   "D-rerun-human": "Another person can rerun your code from the README (a real person)",
   "P-story-data": "(ours) Every number in the live talk comes from results/ through presentation/tools/export_story.py",
-  "P-script": "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; v2 runs 10 minutes and v1 15, both with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces",
+  "P-script": "(ours) Talk script complete: v2 (default) has 10 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; v2 runs 10 minutes and v1 15, both with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces. The v3 talk is checked separately (P3-script)",
+  "P3-script": "(ours) The second talk, \"How we checked it\", has a complete script: 12 scenes, 10 minutes, every number from data, every new word introduced once and before it is used, and every code excerpt equal to the source file",
   "P-sources": "(ours) Every history milestone in the thread of time has a checked citation",
   "P-storyboard": "(ours) Storyboard is the single source of truth the showrunner agent checks against",
   "P-assets": "(ours) Every 3D model and texture in the talk is CC0, public domain or ours, and credited with its source, license and sha256",
   "P-handin-deck": "(ours) A PowerPoint deck to hand in, built from the same story.json, and the HyperFrames chapter-card composition",
   "P-audit": "(ours) Closed-loop scene audit: no collisions, nothing floating or buried, the camera never clips terrain or buildings, planes and cars stay out of the ground and the buildings, labels never overlap or leave the screen, text fits, no tree blocks a shot",
   "P-smoke": "(ours) Smoke run: every step of the talk renders on WebGPU and on the WebGL fallback with no console errors",
+  "P3-audit": "(ours) Closed-loop scene audit of the second talk: nothing floating or buried, the camera never clips, labels never overlap or leave the screen, text fits",
+  "P3-smoke": "(ours) Smoke run of the second talk: every step renders on WebGPU and on the WebGL fallback with no console errors",
   "P-backup": "(ours) A recorded MP4 of the full talk exists as a backup for a weak classroom machine"
  },
  "dates": {

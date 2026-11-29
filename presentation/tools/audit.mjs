@@ -9,6 +9,8 @@
  *
  *   PLAYWRIGHT_MODULE=/path/to/node_modules/playwright/index.mjs node presentation/tools/audit.mjs
  *   AUDIT_VIEWPORT=1024x768 for a 4:3 projector; AUDIT_STEPS=s1.2,s4.2 to check some steps only.
+ *   TALK=v3 audits the "How we checked it" talk (index.html?v3) and writes audit_report_v3.json and
+ *   data/sightlines_v3.json, so v2's committed files are untouched.
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -20,6 +22,7 @@ const root = path.resolve(here, '..', '..');
 const modPath = process.env.PLAYWRIGHT_MODULE;
 const { chromium } = await import(modPath ? pathToFileURL(modPath).href : 'playwright');
 const [vw, vh] = (process.env.AUDIT_VIEWPORT || '1600x900').split('x').map(Number);
+const V3 = process.env.TALK === 'v3';
 const only = process.env.AUDIT_STEPS ? process.env.AUDIT_STEPS.split(',') : null;
 const SAMPLES = [800, 2500, 5000, 9000];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.glb': 'model/gltf-binary', '.webp': 'image/webp' };
@@ -36,7 +39,7 @@ const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 const consoleErrors = [];
 page.on('pageerror', (e) => consoleErrors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
-await page.goto(`http://127.0.0.1:${server.address().port}/presentation/index.html?audit`);
+await page.goto(`http://127.0.0.1:${server.address().port}/presentation/index.html?${V3 ? 'v3&' : ''}audit`);
 await page.waitForSelector('#preload.done', { timeout: 120000 });
 await page.click('#gate-start');
 await page.waitForTimeout(1200);
@@ -75,14 +78,14 @@ const report = {
   date: new Date().toISOString().slice(0, 10), viewport: `${vw}x${vh}`, objects_checked: staticResult.counted,
   samples: frames.length, failures: problems.length + consoleErrors.length, counts, console_errors: consoleErrors, slow_frames: slow, problems,
 };
-fs.writeFileSync(path.join(here, 'audit_report.json'), `${JSON.stringify(report, null, 1)}\n`);
+fs.writeFileSync(path.join(here, V3 ? 'audit_report_v3.json' : 'audit_report.json'), `${JSON.stringify(report, null, 1)}\n`);
 // Sightlines: every camera position and look target seen, so the world keeps trees out of them.
 if (!only) {
   const seen = new Set();
   const lines = frames.map((f) => ({ cam: f.cam, look: f.look })).filter((l) => { const k = `${l.cam}|${l.look}`; if (seen.has(k)) return false; seen.add(k); return true; });
   // Camera distances adapt to the screen shape, so each viewport keeps its own set; the world
   // keeps trees out of all of them.
-  const file = path.join(root, 'presentation', 'data', 'sightlines.json');
+  const file = path.join(root, 'presentation', 'data', V3 ? 'sightlines_v3.json' : 'sightlines.json');
   let byViewport = {};
   try { const old = JSON.parse(fs.readFileSync(file, 'utf8')); byViewport = old.byViewport || {}; } catch (e) { byViewport = {}; }
   byViewport[`${vw}x${vh}`] = lines;

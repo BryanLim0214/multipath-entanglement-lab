@@ -6,8 +6,11 @@ Run: .venv\\Scripts\\python.exe presentation\\tools\\export_story.py   (add --ch
 """
 import hashlib
 import json
+import ast
 import re
+import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 import yaml
@@ -144,6 +147,179 @@ def landscape(arena):
     }
 
 
+# ---------- v3 ("How we checked it"): code excerpts, versions, setup, checklist, AI log ----------
+# key: (file, function, regex for the first line, number of lines, regex for the highlighted line)
+SNIPPETS = {
+    "capacity": ("src/qmp/model.py", "sample_capacity", r"caps = \{\}", 4, r"binomial"),
+    "priority": ("src/qmp/model.py", "rho_for", r"elig = sorted", 2, r"return"),
+    "window": ("src/qmp/sim.py", "simulate", r"result = placer\(win\)", 4, r"check_legal"),
+    "checker": ("src/qmp/core.py", "validate", r"for e, load in sorted", 3, r"if load > cap"),
+    "share": ("src/qmp/heuristic.py", "choose_split", r"chosen, remaining", 5, r"gamma = min"),
+    "delta": ("src/qmp/heuristic.py", "delta_for", r"if policy", 3, r"return 1"),
+    "goal": ("src/qmp/ilp.py", "solve_arc", r"prob \+= \(pulp\.lpSum\(r_rho", 2, r"r_rho"),
+    "try": ("partB_qunetsim/budget.py", "attempt", r"k = self\.key", 6, r"return bool"),
+    "swap": ("partB_qunetsim/delivery.py", "bell_measure", r"q_left\.cnot", 3, r"cnot"),
+    "split": ("partB_qunetsim/routing.py", "split_pairs", r"base, extra", 3, r"divmod"),
+}
+MAX_SNIPPET_LINES = 6
+MAX_SNIPPET_WIDTH = 90  # a few real lines are wider than 60 characters; none is cut
+VERSION_KEYS = ["networkx", "numpy", "pulp", "highspy", "qunetsim", "matplotlib", "pyyaml", "pytest"]
+
+
+def read_text(rel):
+    """One repository file as text (universal newlines, so Windows and Unix copies agree)."""
+    return (ROOT / rel).read_text(encoding="utf-8-sig")
+
+
+def find_function(tree, name):
+    """The first function (or method) called `name` in a parsed module."""
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name:
+            return node
+    raise KeyError(f"no function {name}")
+
+
+def snippet(file, func, start_rx, count, mark_rx):
+    """One real code excerpt: its 1-based line numbers, dedented lines and the highlighted line."""
+    lines = read_text(file).splitlines()
+    node = find_function(ast.parse("\n".join(lines)), func)
+    first = next(n for n in range(node.lineno, node.end_lineno + 1) if re.search(start_rx, lines[n - 1]))
+    block = textwrap.dedent("\n".join(lines[first - 1:first - 1 + count])).splitlines()
+    block = [line.rstrip() for line in block]
+    assert len(block) == count <= MAX_SNIPPET_LINES, f"{func}: bad line count"
+    assert max(len(line) for line in block) <= MAX_SNIPPET_WIDTH, f"{func}: a line is too wide"
+    mark = next(i for i, line in enumerate(block) if re.search(mark_rx, line))
+    return {"file": file, "func": func, "start": first, "end": first + count - 1, "code": block, "highlight": mark}
+
+
+def read_versions():
+    """Pinned versions from requirements.lock.txt, plus the Python version from the README's Setup heading."""
+    pins = {}
+    for line in read_text("requirements.lock.txt").splitlines():
+        if "==" in line:
+            name, version = line.strip().split("==", 1)
+            pins[name.lower()] = version
+    out = {k: pins[k] for k in VERSION_KEYS if k in pins}
+    out["python"] = re.search(r"^## Setup \([^)]*Python (\d+\.\d+)\)", read_text("README.md"), re.M).group(1)
+    return out
+
+
+def repo_url():
+    """The GitHub address of this repository (from git, with any user name or token removed)."""
+    url = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True,
+                         check=True).stdout.strip()
+    return re.sub(r"^(https?://)[^@/]+@", r"\1", url)
+
+
+def readme_commands(*headings):
+    """Command lines (comments removed) from every code block under the given README headings, in order."""
+    text = read_text("README.md")
+    cmds = []
+    for heading in headings:
+        section = re.search(rf"^## {re.escape(heading)}[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S).group(1)
+        for block in re.findall(r"```\w*\n(.*?)```", section, re.S):
+            for line in block.splitlines():
+                cmd = re.split(r"\s+#\s", line.strip())[0].strip()
+                if cmd:
+                    cmds.append(cmd)
+    return cmds
+
+
+def checklist_summary(check):
+    """Passed count, total count and the requirements that are not PASS (from data/checklist.json)."""
+    status = check["status"]
+    open_items = [{"id": i, "req": check["requirement"][i]} for i, v in status.items() if v != "PASS"]
+    return {"pass": sum(1 for v in status.values() if v == "PASS"), "total": len(status), "open": open_items}
+
+
+def first_sentence(text, limit=160):
+    """The first sentence of a text, cut at a word boundary if longer than `limit` characters."""
+    text = re.sub(r"\*\*", "", text).strip()
+    m = re.match(r"^(.+?[.!?])(\s|$)", text)
+    text = m.group(1) if m else text
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+
+
+def segments(cell):
+    """Split the 'Kept ... Changed ... Rejected ...' text of an AI-log row into labelled parts."""
+    parts = re.split(r"\*\*(Kept|Changed|Rejected)[^*]*\*\*:?", cell)
+    found = {"Kept": "", "Changed": "", "Rejected": ""}
+    for label, body in zip(parts[1::2], parts[2::2]):
+        found[label] = (found[label] + " " + body.strip()).strip()
+    for label, body in found.items():
+        body = body.lstrip(" ,.:;")
+        found[label] = body[:1].upper() + body[1:]
+    if len(parts) == 1:
+        found["Kept"] = cell
+    return found
+
+
+def read_ai_log():
+    """Every row of the AI_LOG.md table as date, task, outcome, kept, changed, rejected (each trimmed)."""
+    rows = []
+    for line in read_text("AI_LOG.md").splitlines():
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        if len(cells) == 4 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", cells[0]):
+            seg = segments(cells[3])
+            rows.append({"date": cells[0], "task": first_sentence(cells[1]), "outcome": first_sentence(cells[2]),
+                         **{k.lower(): first_sentence(v) if v else "" for k, v in seg.items()}})
+    return rows
+
+
+def read_agents():
+    """Name and one-sentence role of every agent in .claude/agents/ (the description line of its front matter)."""
+    out = []
+    for path in sorted((ROOT / ".claude" / "agents").glob("*.md")):
+        head = path.read_text(encoding="utf-8").split("---")[1]
+        name = re.search(r"^name:\s*(.+)$", head, re.M).group(1).strip()
+        desc = re.search(r"^description:\s*(.+)$", head, re.M).group(1).strip()
+        out.append({"name": name, "role": first_sentence(desc)})
+    return out
+
+
+def v3_numbers(hero, check, counts):
+    """The extra num keys for the v3 talk, each read from a config, a script constant or the data."""
+    small = yaml.safe_load(read_text("experiments/configs/small.yaml"))
+    load = yaml.safe_load(read_text("experiments/configs/load.yaml"))
+    choice = yaml.safe_load(read_text("results/calibration_choice.yaml"))["choice"]  # "uniform:2:2"
+    lo, hi = choice.split(":")[1:]
+    assert lo == hi, "pairsPer expects a fixed pair count"
+    pb = read_text("partB_qunetsim/run_partB.py")
+    two_n = re.search(r"for n in \(([\d, ]+)\):", pb).group(1)
+    drops = [float(x) for x in re.search(r"for drop in \(([\d., ]+)\):", pb).group(1).split(",")]
+    qs = [float(x) for x in re.search(r"^QS = \[([\d., ]+)\]", pb, re.M).group(1).split(",")]
+    fate = hero["fate"]["SP-Heu"]
+    return {
+        "slotsT": small["T"], "windowSlots": small["tc"][0], "windowCount": small["T"] // small["tc"][0],
+        "requestsR": small["R"][0], "seedsA": small["seeds"], "pairsPer": lo,
+        "qLow": min(small["q"]), "qHigh": max(small["q"]), "loadLo": load["R"][0], "loadHi": load["R"][-1],
+        "pbTwoM": re.search(r'Task\("E2", "two_branch", method, k, q, (\d+),', pb).group(1),
+        "pbTwoN": max(int(x) for x in two_n.split(",")), "pbTwoQ": max(qs),
+        "pbGridM": re.search(r'Task\(exp, "grid", method, k, q, (\d+),', pb).group(1),
+        "pbDrop": min(d for d in drops if d > 0),
+        "quickSeeds": re.search(r"^QUICK_SEEDS = (\d+)", read_text("experiments/common.py"), re.M).group(1),
+        "heroDeadline": hero["deadline_slot"], "heroWindows": fate["last_round"] - fate["first_round"] + 1,
+        "heroRouteA": "-".join(map(str, hero["fate"]["MP-Heu"]["paths"][0]["nodes"])),
+        "heroRouteB": "-".join(map(str, hero["fate"]["MP-Heu"]["paths"][1]["nodes"])),
+        "heroRouteLinks": len(hero["fate"]["MP-Heu"]["paths"][0]["nodes"]) - 1,
+        "checklistOpen": len(checklist_summary(check)["open"]), "hypothesisWhen": counts["predictionWhen"],
+    }
+
+
+def v3_block(check, versions):
+    """Everything only the v3 talk needs: code excerpts, versions, setup, checklist and the AI log."""
+    return {
+        "snippets": {key: snippet(*spec) for key, spec in SNIPPETS.items()},
+        "versions": versions,
+        "setup": {"repo": repo_url(), "commands": readme_commands("Setup", "Rerun everything")},
+        "checklist": checklist_summary(check),
+        "ai": read_ai_log(),
+        "agents": read_agents(),
+    }
+
+
 def sha(rel):
     """sha256 of one input file, so a stale export is easy to spot."""
     return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
@@ -176,7 +352,17 @@ def build():
     history = read_sources()
     stops, counts = timeline(history)
     num.update(counts)
-    inputs = MACRO_FILES + ["quantumlab/data/arena.json", "quantumlab/data/fidelity.json",
+    check = json.loads((ROOT / "presentation" / "data" / "checklist.json").read_text(encoding="utf-8"))
+    versions = read_versions()
+    for key, value in v3_numbers(hero, check, counts).items():
+        num.setdefault(key, str(value))  # only keys the earlier talks did not define
+    num["pythonVersion"] = versions["python"]
+    num["qunetsimVersion"] = versions["qunetsim"]
+    v3_sources = sorted({spec[0] for spec in SNIPPETS.values()})
+    inputs = MACRO_FILES + v3_sources + [
+                            "requirements.lock.txt", "README.md", "AI_LOG.md", "experiments/configs/small.yaml",
+                            "experiments/configs/load.yaml", "results/calibration_choice.yaml",
+                            "partB_qunetsim/run_partB.py", "experiments/common.py","quantumlab/data/arena.json", "quantumlab/data/fidelity.json",
                             "quantumlab/data/fig1_steps.json", "data/paper_values.yaml", "ASSUMPTIONS.md", "presentation/story/sources.md",
                             "presentation/story/journey.json", "presentation/data/checklist.json"]
     return {
@@ -192,6 +378,7 @@ def build():
         "timeline": stops,
         "hero": hero,
         "assumptions": read_assumptions(),
+        "v3": v3_block(check, versions),
     }
 
 

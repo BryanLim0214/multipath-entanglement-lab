@@ -1,0 +1,69 @@
+/* v3 talk, "How we checked it": plates for code, terminal output, cards and chart values.
+   Every rule is scoped under body.v3, so the v2 and v1 talks are untouched. Plates are solid dark
+   rectangles (no blur, no gradient) so text stays legible over the studio and a projector's glare. */
+
+body.v3 #student, body.v3 #expert { display: none !important; }
+
+body.v3 .v3-plate {
+  position: absolute; left: 0; top: 0; pointer-events: none; color: var(--porcelain);
+  background: rgba(10, 11, 22, 0.86); border: 1px solid var(--rule); border-radius: 2px;
+}
+
+/* Code: monospace, at least 28px, one amber line, a small file:line tag. About 34 characters per line fit. */
+body.v3 .v3-code { font-family: var(--mono); font-size: clamp(28px, 2.4vw, 56px); line-height: 1.4; padding: 0.45em 0 0.3em; max-width: 56vw; }
+body.v3 .v3-code .ln { display: block; padding: 0 0.7em; white-space: pre; }
+body.v3 .v3-code .ln.hl { background: #3b2f1a; box-shadow: inset 0.14em 0 0 var(--gold); }
+body.v3 .v3-code .src { display: block; padding: 0.5em 0.9em 0; font-size: clamp(14px, 0.9vw, 20px); color: var(--muted); letter-spacing: 0.02em; }
+
+/* Terminal: darker plate, gold prompt, output in a quieter colour. */
+body.v3 .v3-term { font-family: var(--mono); font-size: clamp(28px, 2.4vw, 56px); line-height: 1.4; padding: 0.45em 0 0.45em; max-width: 56vw; background: #070812; }
+body.v3 .v3-term .ln { display: block; padding: 0 0.7em; white-space: pre; }
+body.v3 .v3-term .ln .pr { color: var(--gold); }
+body.v3 .v3-term .ln.out { color: #cfc5b7; }
+
+/* Card: a title and one to three short lines. */
+body.v3 .v3-card { padding: 0.7em 1em 0.8em; max-width: 34vw; border-left: 3px solid var(--gold); }
+body.v3 .v3-card .ct { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 2.6vw, 54px); line-height: 1.08; }
+body.v3 .v3-card .cl { display: block; margin-top: 0.4em; font-weight: 700; font-size: clamp(22px, 1.9vw, 38px); line-height: 1.3; color: #d6ccbd; }
+
+/* Bar chart: the value on top of each bar, the name under it. */
+body.v3 .v3-barval { font-family: var(--mono); font-size: clamp(26px, 2.4vw, 46px); line-height: 1; padding: 0.25em 0.5em; white-space: nowrap; background: rgba(10, 11, 22, 0.9); }
+body.v3 .v3-barval.sp { color: var(--sp); } body.v3 .v3-barval.mp { color: var(--mp); } body.v3 .v3-barval.ext { color: var(--ext); } body.v3 .v3-barval.gold { color: var(--gold); }
+body.v3 .v3-barname { font-weight: 700; font-size: clamp(20px, 1.6vw, 30px); line-height: 1.1; padding: 0.25em 0.55em; white-space: nowrap; background: rgba(10, 11, 22, 0.9); }
+
+/* Tray titles and small station tags in the studio. */
+body.v3 .tag3d.v3-tray { font-family: var(--sans); font-weight: 700; font-size: clamp(22px, 1.8vw, 34px); padding: 0.25em 0.7em; background: rgba(10, 11, 22, 0.9); border-left: 3px solid var(--gold); border-radius: 2px; }
+body.v3 .tag3d { background: rgba(10, 11, 22, 0.86); }
+
+/* Side panel (right): real code, terminal lines or a short list. The code font shrinks only as far as
+   the longest real line needs, so a line is never cut; at most ~44% of the width. */
+body.v3 #panel { max-width: 60vw; }
+body.v3 #panel > .v3-side::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(9, 10, 20, 0.92); }
+body.v3 .v3-codeblock { font-family: var(--mono); line-height: 1.45;
+  font-size: clamp(12px, min(2.3vw, calc(50vw / (var(--chars) * 0.61))), 46px); }
+body.v3 .v3-codeblock .cap { display: block; margin-bottom: 0.7em; font-family: var(--sans); font-weight: 700; font-size: clamp(18px, 1.5vw, 30px); color: #e6dccd; white-space: normal; max-width: 42vw; }
+body.v3 .v3-codeblock .ln { display: block; padding: 0 0.6em; margin: 0 -0.6em; white-space: pre; color: #d9d0c2; }
+body.v3 .v3-codeblock .ln.hl { background: #3b2f1a; box-shadow: inset 0.16em 0 0 var(--gold); color: #fff6e6; }
+body.v3 .v3-codeblock .src { display: block; margin-top: 0.8em; font-size: clamp(12px, 0.85vw, 17px); color: #b8ad9e; letter-spacing: 0.02em; }
+body.v3 .v3-termblock .ln .pr { color: var(--gold); }
+body.v3 .v3-termblock .ln.out { color: #b9c7d8; }
+body.v3 .v3-list { font-family: var(--sans); max-width: 40vw; }
+body.v3 .v3-list .ttl { display: block; margin-bottom: 0.6em; font-family: var(--serif); font-size: clamp(24px, 2.1vw, 44px); line-height: 1.1; }
+body.v3 .v3-list .row { display: block; font-weight: 700; font-size: clamp(17px, 1.45vw, 30px); line-height: 1.35; margin-top: 0.35em; color: #e3d9ca; }
+body.v3 .v3-list .row .mk { display: inline-block; position: relative; width: 1.5em; height: 0.8em; vertical-align: -0.02em; }
+body.v3 .v3-list .row .mk.ok::before { content: ""; position: absolute; left: 0.18em; top: 0.02em; width: 0.32em; height: 0.62em; border: solid var(--ext); border-width: 0 0.16em 0.16em 0; transform: rotate(45deg); }
+body.v3 .v3-list .row .mk.open::before { content: ""; position: absolute; left: 0.1em; top: 0.05em; width: 0.62em; height: 0.62em; border: 0.13em solid var(--gold); border-radius: 50%; box-sizing: border-box; }
+body.v3 .v3-list .row .mk.dot::before { content: ""; position: absolute; left: 0.2em; top: 0.18em; width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--ext); }
+body.v3 .v3-list .row.no .mk.dot::before { background: var(--fail, #e5534b); }
+body.v3 .v3-list .row.dim { color: #b9ae9f; font-weight: 400; }
+/* One-line tags (station notes, window notes, priority badges). */
+body.v3 .v3-tag { font-family: var(--sans); font-weight: 700; font-size: clamp(16px, 1.3vw, 26px); line-height: 1.15; padding: 0.22em 0.55em; white-space: nowrap; background: rgba(10, 11, 22, 0.9); }
+body.v3 .v3-tag.gold { color: var(--gold); border-left: 3px solid var(--gold); }
+body.v3 .v3-tag.mp { color: var(--mp); } body.v3 .v3-tag.sp { color: var(--sp); } body.v3 .v3-tag.ext { color: var(--ext); }
+body.v3 .v3-tag.bad { color: #ff8a80; border-left: 3px solid #e5534b; }
+body.v3 .v3-tag.ok { color: var(--ext); border-left: 3px solid var(--ext); }
+/* Two-line cards (a name and one job line), small enough for four in a row at 1024x768. */
+body.v3 .v3-tool { font-family: var(--sans); padding: 0.35em 0.7em 0.45em; max-width: 22vw; border-left: 3px solid var(--gold); background: rgba(10, 11, 22, 0.9); }
+body.v3 .v3-tool .nm { display: block; font-family: var(--serif); font-size: clamp(20px, 1.7vw, 34px); line-height: 1.1; color: #fff6e6; white-space: nowrap; }
+body.v3 .v3-tool .jb { display: block; margin-top: 0.25em; font-weight: 700; font-size: clamp(14px, 1.15vw, 23px); line-height: 1.25; color: #d6ccbd; }
+body.v3 .v3-tool.mp { border-left-color: var(--mp); } body.v3 .v3-tool.ext { border-left-color: var(--ext); } body.v3 .v3-tool.sp { border-left-color: var(--sp); }

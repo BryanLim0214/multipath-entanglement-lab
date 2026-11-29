@@ -46,13 +46,17 @@ async function boot() {
   const params = new URLSearchParams(location.search);
   const reduced = reducedMotion();
   // v2 (the night world and the hero) is the default; ?v1 keeps the first version as a fallback.
-  const V2 = !params.has('v1');
+  // ?v3 is the second talk, "How we checked it" (story/script_v3.json, js/scenes3/).
+  const V3 = params.has('v3');
+  const V2 = !params.has('v1') && !V3;
+  const scriptUrl = V3 ? 'story/script_v3.json' : V2 ? 'story/script_v2.json' : 'story/script.json';
+  if (V3) document.body.classList.add('v3');
   const progress = (k, label) => {
     document.getElementById('preload-fill').style.width = `${Math.round(k * 100)}%`;
     if (label) document.getElementById('preload-label').textContent = label;
   };
   progress(0.05, 'Reading the data');
-  const [story, script] = await Promise.all([getJson('data/story.json'), getJson(V2 ? 'story/script_v2.json' : 'story/script.json')]);
+  const [story, script] = await Promise.all([getJson('data/story.json'), getJson(scriptUrl)]);
   await document.fonts.ready;
   progress(0.2, 'Starting the 3D stage');
 
@@ -84,15 +88,21 @@ async function boot() {
   ctx.look = createLook(stage, { reduced });
   ctx.cards = V2 ? createCards(script, { reduced }) : null;
   ctx.v2 = V2;
+  ctx.v3 = V3;
   document.getElementById('gate-kicker').textContent = V2
     ? `A live talk in ${script.scenes.filter((sc) => sc.question).length} chapters`
-    : `A live talk in ${script.scenes.length} scenes`;
+    : V3 ? `How we checked it: a live talk in ${script.scenes.length} scenes` : `A live talk in ${script.scenes.length} scenes`;
   let modules = SCENES;
   if (V2) {
     const v2 = await import('./scenes2/index.js');
     modules = v2.SCENES;
     progress(0.35, 'Building the basin');
     await v2.prepare(ctx, (k, label) => progress(0.35 + 0.6 * k, label));
+  } else if (V3) {
+    const v3 = await import('./scenes3/index.js');
+    modules = v3.SCENES;
+    progress(0.35, 'Setting up the studio');
+    await v3.prepare(ctx, (k, label) => progress(0.35 + 0.6 * k, label));
   }
   const director = createDirector({ script, modules, ctx, hud, audio });
   // ?audit: install the scene audit used by tools/audit.mjs.

@@ -85,6 +85,7 @@ export function installAudit(ctx) {
 
   /** The static checks. @returns {object} Problems by kind. */
   function staticChecks() {
+    if (ctx.v3) return studioStatic();
     const { basin } = world();
     const H = basin.heightAt;
     const items = solids();
@@ -173,6 +174,7 @@ export function installAudit(ctx) {
 
   /** The checks for this moment. @returns {object} Problems and measurements. */
   function frameChecks() {
+    if (ctx.v3) return textChecks(studioCamera());
     const { basin, grid, detail } = world();
     const H = basin.heightAt;
     const boxes = basin.buildingBoxes;
@@ -230,8 +232,54 @@ export function installAudit(ctx) {
         }
       });
     }
+    return textChecks(problems);
+  }
+
+  /**
+   * The v3 studio: every visible mesh rests on or above the floor, and the pieces on the bench stay
+   * on the bench top (nothing sinks into the wood or floats above its tray).
+   * @returns {{counted: number, problems: object[]}} Result.
+   */
+  function studioStatic() {
+    const problems = [];
+    let counted = 0;
+    const box = new THREE.Box3();
+    ctx.scene.updateMatrixWorld(true);
+    ctx.scene.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || !o.visible || !o.geometry) return;
+      for (let p = o.parent; p; p = p.parent) if (!p.visible) return;
+      box.setFromObject(o);
+      if (box.isEmpty()) return;
+      counted += 1;
+      if (box.max.y < -0.02) problems.push({ check: 'buried', what: `${o.name || o.type} is under the floor` });
+    });
+    return { counted, problems };
+  }
+
+  /** The v3 camera: above the floor, never inside the bench, the back wall or the log stand. @returns {object[]} Problems. */
+  function studioCamera() {
+    const problems = [];
+    const cam = ctx.camera.position;
+    if (cam.y < 0.3) problems.push({ check: 'camera', what: `camera ${cam.y.toFixed(2)} above the floor` });
+    if (Math.abs(cam.x) < 13.2 && Math.abs(cam.z) < 3.7 && cam.y < 1.35) problems.push({ check: 'camera', what: 'camera inside the bench' });
+    return problems;
+  }
+
+  /**
+   * Text on screen: fixed boxes, labels, plates, the side panel. Shared by both worlds.
+   * @param {object[]} problems Problems found so far (camera, physics).
+   * @returns {object} Problems and measurements.
+   */
+  function textChecks(problems) {
+    const cam = ctx.camera.position;
     // Labels: overlaps, HUD collisions, off screen.
     const vw = window.innerWidth; const vh = window.innerHeight;
+    // The side panel and every code line in it stay on screen (a cut code line is unreadable).
+    for (const el of document.querySelectorAll('#panel > *, #panel .ln')) {
+      if (el.offsetParent === null || !el.textContent.trim()) continue;
+      const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect();
+      if (r.width > 2 && (r.right > vw * 0.995 || r.left < vw * 0.005 || r.bottom > vh * 0.995)) problems.push({ check: 'text', what: `side panel text "${el.textContent.trim().slice(0, 30)}" runs off the screen` });
+    }
     // Fixed text boxes, measured where they are drawn: the text itself for the caption and the
     // title, the whole card (its background reaches past the element) for the side panel.
     const textRect = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };

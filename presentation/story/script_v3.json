@@ -1,0 +1,449 @@
+{
+  "title": "How we checked it",
+  "subtitle": "Rebuilding a quantum network study, step by step",
+  "authors": ["Panhapiseth Lim", "Victor Akinmade"],
+  "school": "University of Texas of the Permian Basin",
+  "format_note": "Second talk. Same project and numbers as the first talk; this one shows what we did and how. Every number comes from data/story.json. One vocabulary of real terms, each defined once when its object first appears.",
+  "vocabulary": [
+    { "word": "qubit", "plain": "the smallest piece of quantum information; a station stores some", "example": "two linked qubits, one at each end, make a pair" },
+    { "word": "station", "plain": "a place in the network that stores qubits and can join pairs", "example": "our map has {{gridCities}} stations in a three by three grid" },
+    { "word": "link", "plain": "a direct connection between two neighbouring stations", "example": "station {{heroFrom}} has a link to each of its neighbours" },
+    { "word": "request", "plain": "an order: one station needs some pairs with another before a deadline", "example": "request {{heroId}} needs {{heroPairs}} pairs from station {{heroFrom}} to station {{heroTo}}" },
+    { "word": "short pair", "plain": "two linked qubits across one link, made by one try that worked; used once, then gone", "example": "a link with three short pairs can help three endpoint pairs" },
+    { "word": "route", "plain": "the chain of links between the two ends of a request", "example": "route {{heroRouteA}} has {{heroRouteLinks}} links" },
+    { "word": "endpoint pair", "plain": "a pair shared by the two ends of a route, made by joining one short pair from every link", "example": "on a two-link route, one endpoint pair uses two short pairs" },
+    { "word": "try", "plain": "one attempt to make a short pair on one link; it works or it fails", "example": "each link gets {{attemptsM}} tries per window" },
+    { "word": "q", "plain": "the chance that one try works; we choose it", "example": "q of {{pct:qLow}} means about half the tries work" },
+    { "word": "slot", "plain": "one tick of the model's clock; it has no length in seconds", "example": "one run has {{slotsT}} slots" },
+    { "word": "window", "plain": "a block of slots; fresh short pairs at the start, unused ones thrown away at the end", "example": "{{windowSlots}} slots make one window, so {{windowCount}} windows per run" },
+    { "word": "priority", "plain": "how urgent a request is; it climbs each window and is highest on its last chance", "example": "request {{heroId}} is most urgent in window {{heroWindows}}" },
+    { "word": "run", "plain": "one full simulation from the first slot to the last, with its own requests and dice", "example": "each model setting has {{seedsA}} runs" },
+    { "word": "seed", "plain": "the starting number that fixes a run's dice, so every method gets the same requests and tries", "example": "the same seed gives every planner the same dice" },
+    { "word": "setting", "plain": "one combination of choices we test, such as a planner plus a value of q", "example": "quick planner, q of {{pct:qLow}}, {{requestsR}} requests" },
+    { "word": "planner", "plain": "the code that decides which requests get which routes in a window", "example": "we compared five planners" },
+    { "word": "checker", "plain": "the code that re-checks every plan against the rules and stops the run if one is broken", "example": "one checker for all five planners" },
+    { "word": "split share", "plain": "the part of served requests that used more than one route", "example": "ten served, three split: a split share of thirty percent" },
+    { "word": "swap", "plain": "a middle station measures its two qubits together so that its two neighbours become linked", "example": "B swaps, and A and C end up linked" },
+    { "word": "sharing limit", "plain": "the quick planner's rule that one request may take only half of a route's weakest link, rounded down", "example": "weakest link three, half rounded down is one" }
+  ],
+  "recap": [
+    "A request needs pairs between two stations. Links make short pairs; a route joins one from every link into an endpoint pair.",
+    "Time comes in slots, grouped into windows. Each window, every link gets fresh tries, each working with chance q.",
+    "Leftover short pairs expire when a window ends. Unserved requests wait for their next window, and their priority climbs.",
+    "One run is one full simulation. A seed fixes its dice. Every setting ran many times, with the same seeds for every method.",
+    "Five planners faced the same requests: splitting turned fewer requests away, for the quick planner and the best-possible one.",
+    "In the simulator, a middle station swaps: it measures its two qubits and its neighbours end up linked.",
+    "Splitting helped when tries were scarce, but on the grid it did worse when messages were lost.",
+    "Our change lifts the sharing limit on a request's last chance. It helped; lifting the limit everywhere helped more.",
+    "Checks: cases solved by hand, a brute-force search, planted bugs, and one checker for every plan.",
+    "AI drafted and reviewed to our instructions; our log records what we kept, changed or rejected."
+  ],
+  "scenes": [
+    {
+      "id": "s0",
+      "title": "Why we did this",
+      "remember": "We checked a published idea by rebuilding it and testing one change.",
+      "budget_s": 25,
+      "steps": [
+        {
+          "id": "s0.1",
+          "screen": "We rebuilt a published quantum network study and tested one change.",
+          "say": "A quantum network shares linked qubits between faraway places. A team in Dresden published a way to share them better. We rebuilt their model on a computer, checked it, tried it in a quantum simulator, and changed one rule. This talk shows exactly how.",
+          "word": "qubit",
+          "if_asked": [
+            { "q": "Which paper?", "a": "Halder, Matus and Fettweis, published at the IEEE GLOBECOM conference: sharing quantum links over several routes at once." },
+            { "q": "Is this the same project as the other talk?", "a": "Same project, same numbers. The other talk tells it as a story; this one shows how we did it." }
+          ],
+          "shot": "door: a slow push from the studio entrance to the bench; settles on the paper and the three empty trays before any text.",
+          "notes": "Say both names. Point at the three trays: our model, the simulator, our change. That is the whole talk."
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "title": "One request, two pairs",
+      "remember": "A request asks for pairs between two ends; links supply the short pairs that make them.",
+      "budget_s": 55,
+      "steps": [
+        {
+          "id": "s1.1",
+          "screen": "Request {{heroId}}: station {{heroFrom}} needs {{heroPairs}} pairs with station {{heroTo}}.",
+          "say": "Our model is a small map of {{gridCities}} stations. Neighbours are joined by links. A request is an order: here, station {{heroFrom}} needs {{heroPairs}} pairs with station {{heroTo}} before a deadline. It is a real request from our own simulation, and we will follow it.",
+          "word": ["station", "link", "request"],
+          "if_asked": [
+            { "q": "Is this request from the paper?", "a": "No. It is one of {{heroRunRequests}} requests in one of our own simulations, picked by a fixed rule in our code." },
+            { "q": "Why a grid?", "a": "The paper's small test uses a three by three grid, so we used the same map." }
+          ],
+          "shot": "modelTop: push from the Our model tray down to overhead; stations rise, links light between neighbours, the request card appears at its start station.",
+          "notes": "Point at the start station, then the end station."
+        },
+        {
+          "id": "s1.2",
+          "screen": "Each link makes short pairs. Joining one per link makes one endpoint pair.",
+          "say": "A link can only make short pairs: two linked qubits, one at each neighbour. To connect the two ends, the request uses a route, a chain of links. Route {{heroRouteA}} has {{heroRouteLinks}} links, so one endpoint pair uses one short pair on each link.",
+          "word": ["short pair", "route", "endpoint pair"],
+          "if_asked": [
+            { "q": "How does a middle station get two qubits?", "a": "Each pair of neighbours makes its own short pairs. A middle station keeps one qubit from each side, so it holds two." },
+            { "q": "Can a short pair be used twice?", "a": "No. Joining uses it up. Every endpoint pair needs fresh short pairs." }
+          ],
+          "shot": "modelTop: the route lights; one short-pair bead appears on each of its links; the beads join into one gold arc between the ends.",
+          "notes": "Count on the screen: two links, one short pair each, gives one endpoint pair."
+        },
+        {
+          "id": "s1.3",
+          "screen": "One route not enough? Split the pairs across routes that share no link.",
+          "say": "Say a request needs three endpoint pairs. The top route can make two, the bottom route only one. Together, three. Each endpoint pair uses one short pair on every link, so that is two links times two, plus two links times one: six short pairs in all. The paper's claim is that splitting like this turns fewer requests away.",
+          "if_asked": [
+            { "q": "Why can't the two routes share a link?", "a": "Then we would count that link's short pairs twice. Different requests may share a link; one request's routes may not." },
+            { "q": "What did the paper find?", "a": "With its best-possible planners and q of {{pct:qHigh}}, one route turned away {{pct:paperBRSPILPqNine}} of requests and splitting {{pct:paperBRMPILPqNine}}." }
+          ],
+          "shot": "modelTop: a small two-route example replaces the grid on the tray; six beads count up; then a plate shows the paper's claim with its conditions.",
+          "notes": "The paper's numbers are for its best planner at a high chance per try. Never compare them with our quick-planner numbers later."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "What we installed",
+      "remember": "We connected existing tools with our own model and checking code.",
+      "budget_s": 45,
+      "steps": [
+        {
+          "id": "s2.1",
+          "screen": "We got the paper, set up Python {{pythonVersion}}, and shared our code on GitHub.",
+          "say": "We downloaded the paper from IEEE Xplore through the UTPB library. Our code is in a public GitHub repository, so anyone can get it; the paper itself stays off GitHub for copyright. We used Python {{pythonVersion}}, because the quantum simulator breaks on newer versions, and we pinned every library to an exact version.",
+          "if_asked": [
+            { "q": "Why not the newest Python?", "a": "QuNetSim {{qunetsimVersion}} breaks on Python versions newer than {{pythonVersion}}. It is a known issue in that project." },
+            { "q": "Is the paper in the repository?", "a": "No. It is copyrighted, so it stays on our own computers." }
+          ],
+          "shot": "bench: pull back to the whole bench; the paper on its stand, a repository card, and a flat terminal plate with the real setup commands.",
+          "notes": "Read the first two commands on the plate: make the Python environment, install the pinned libraries."
+        },
+        {
+          "id": "s2.2",
+          "screen": "Each tool has one job; our code connects them and checks them.",
+          "say": "NetworkX draws the map of stations and links. NumPy rolls the dice. PuLP writes the planning question as equations, and a solver called HiGHS finds the best answer. QuNetSim simulates the real quantum steps. Our own code holds the model, the planners and every check.",
+          "if_asked": [
+            { "q": "Did you change QuNetSim?", "a": "No. We installed it as it is and worked around its limits in our own code, for example by serving requests one after another." },
+            { "q": "How would I run it?", "a": "Install the pinned libraries, run the tests, then the quick rerun with {{quickSeeds}} seeds. The commands are in the README." }
+          ],
+          "shot": "bench: branches grow from an 'our code' block to five tool blocks, each with a plain job label; the terminal plate stays flat to the camera.",
+          "notes": "One job per tool. Do not explain the solver."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Time, tries and waiting",
+      "remember": "Requests can wait for another window; short pairs cannot.",
+      "budget_s": 70,
+      "steps": [
+        {
+          "id": "s3.1",
+          "screen": "Time moves in slots. Every {{windowSlots}} slots make one window.",
+          "say": "A slot is one tick of the model's clock; it has no length in seconds. A window is a block of {{windowSlots}} slots. Our simulation lasts {{slotsT}} slots, so it has {{windowCount}} windows.",
+          "word": ["slot", "window"],
+          "if_asked": [
+            { "q": "How long is a slot in real life?", "a": "The model does not say. It is a counting unit, like turns in a board game." },
+            { "q": "Why use windows at all?", "a": "Quantum memory fades. The paper keeps it simple: a short pair lasts one window, then it is thrown away." }
+          ],
+          "shot": "strip: a locked front view of the time strip; slots light left to right, then settle into groups.",
+          "notes": "Point at the gaps between windows."
+        },
+        {
+          "id": "s3.2",
+          "screen": "Each window, every link gets {{attemptsM}} tries. Each try works with chance q.",
+          "say": "At the start of each window, every link gets {{attemptsM}} tries to make short pairs. We choose q, the chance that one try works. With q at {{pct:qLow}}, about half the tries work, but the dice decide which ones. Unused short pairs are thrown away when the window ends.",
+          "word": ["try", "q"],
+          "if_asked": [
+            { "q": "Do we pick which tries work?", "a": "No. We set the odds, q. The dice decide each try. With q at {{pct:qLow}}, a link might get two short pairs in one window and four in the next." },
+            { "q": "Why are leftovers thrown away?", "a": "Real memory fades. The model uses a sharp cut-off at the end of each window." }
+          ],
+          "shot": "strip: close on one link of the model under the first window; its tries flip to worked or failed; worked ones become beads; at the window's edge the unused beads fade.",
+          "notes": "Say it plainly: we set the odds, the dice decide."
+        },
+        {
+          "id": "s3.3",
+          "screen": "Requests wait for the next window. Short pairs never do.",
+          "say": "Request {{heroId}} can be served in any of its first {{heroWindows}} windows, before its deadline at slot {{heroDeadline}}. Each time it is not served, it waits for the next window and its priority climbs. When the quick splitting planner finally serves it, it is window {{heroSplitRound}}, its last chance.",
+          "word": "priority",
+          "if_asked": [
+            { "q": "What carries over to the next window?", "a": "Requests do, if their deadline allows. Short pairs never do, and half an order never counts." },
+            { "q": "How does priority climb?", "a": "By an equal step each window, reaching its top value on the request's last chance." }
+          ],
+          "shot": "strip: the request card slides along the strip window by window; its priority badge fills step by step and turns gold on its last window.",
+          "notes": "This answers the most common question: requests carry over, short pairs do not."
+        },
+        {
+          "id": "s3.4",
+          "screen": "One run is the whole simulation. Each model setting gets {{seedsA}} runs.",
+          "say": "A run is one full simulation, first slot to last, with its own requests and its own dice. A seed is the number that fixes those dice, so every planner faces exactly the same requests and tries. A setting is one combination of choices, like a planner and a value of q. We ran every model setting {{seedsA}} times, and every simulator setting {{pbSeeds}} times, and took the average.",
+          "word": ["run", "seed", "setting"],
+          "if_asked": [
+            { "q": "What did we change between settings?", "a": "The planner, q from {{pct:qLow}} to {{pct:qHigh}}, and the number of requests from {{loadLo}} to {{loadHi}}." },
+            { "q": "Why the same seeds for everyone?", "a": "So a difference comes from the planner, not from easier dice. The seeds are fixed numbers in our settings, not picked after looking." }
+          ],
+          "shot": "strip: the strip folds into one run card; the card fans out into a stack; each card carries its seed number.",
+          "notes": "Seed, run, setting: in that order."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "One window, in our code",
+      "remember": "Every plan passes the same checker.",
+      "budget_s": 65,
+      "steps": [
+        {
+          "id": "s4.1",
+          "screen": "Step one: every link rolls its tries and counts what worked.",
+          "say": "This is our real code. For every link, the computer rolls {{attemptsM}} tries at chance q and counts how many worked. That count is the link's supply of short pairs for this window.",
+          "code": "capacity",
+          "if_asked": [
+            { "q": "What does binomial mean in the code?", "a": "A ready-made way to count successes among a fixed number of tries, each with the same chance." }
+          ],
+          "shot": "code: the camera holds still; the code plate sits at screen left; the matching links on the model pulse as the highlighted line is read.",
+          "notes": "Read only the highlighted line."
+        },
+        {
+          "id": "s4.2",
+          "screen": "Step two: who may go now, and who goes first.",
+          "say": "A request may use a window only if its whole job fits inside that window and before its deadline. Its priority is how far it is through its chances, so requests on their last chance go first.",
+          "code": "priority",
+          "if_asked": [
+            { "q": "What is the Greek letter in the paper?", "a": "Rho. It is the paper's symbol for priority." }
+          ],
+          "shot": "code: same pose; waiting request cards line up beside the model in priority order.",
+          "notes": "Keep it short; the idea was shown on the strip."
+        },
+        {
+          "id": "s4.3",
+          "screen": "Step three: the planner proposes; the checker rejects anything illegal.",
+          "say": "The planner picks routes and pair counts for the waiting requests. Then one checker re-checks every plan with the same rules: real links only, no link used twice by one request, never more pairs than a link has, and all of an order or none. If a plan breaks a rule, the whole run stops.",
+          "word": ["planner", "checker"],
+          "code": "window",
+          "if_asked": [
+            { "q": "Does the checker trust the planner?", "a": "No. It re-checks every plan from scratch, for all five planners." },
+            { "q": "Has it ever stopped a run?", "a": "In our tests we plant broken planners on purpose, and it stops them. All our planned runs finished, so no real plan broke a rule." }
+          ],
+          "shot": "code: a deliberately illegal plan, one link overbooked, flashes red and is rejected; the legal plan locks in gold.",
+          "notes": "This is why we trust the numbers that follow."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Five planners, one fair test",
+      "remember": "Every planner faced the same requests and the same dice.",
+      "budget_s": 70,
+      "steps": [
+        {
+          "id": "s5.1",
+          "screen": "Five planners, the same requests, the same dice.",
+          "say": "We compared five planners: a shortest-route baseline; the paper's quick planner, which may split, and our one-route version of it; and a best-possible planner, on one route and split, which finds the plan that serves the most urgent requests in each window. All five get exactly the same requests and tries.",
+          "if_asked": [
+            { "q": "Is the best-possible planner perfect?", "a": "It finds the best plan for the current window, by a score that favours urgent requests. It cannot see future windows, so it is not perfect over a whole run." },
+            { "q": "What makes the quick planner quick?", "a": "It serves requests one by one in priority order and never goes back. The best-possible planner weighs all the choices together." }
+          ],
+          "shot": "results: five planner cards in a row; one input tray duplicates into five identical copies, one per card.",
+          "notes": "Code names under each card: SP-SPF, SP-Heu, MP-Heu, SP-ILP, MP-ILP."
+        },
+        {
+          "id": "s5.2",
+          "screen": "Splitting turned fewer requests away, for both kinds of planner.",
+          "say": "With q at {{pct:qLow}}, the quick planner on one route turned away {{pct:brSPHeuqFive}} of requests; allowed to split, {{pct:brMPHeuqFive}}. The best-possible planner: {{pct:brSPILPqFive}} on one route, {{pct:brMPILPqFive}} split. Each bar is the average of {{seedsA}} runs. Splitting was never worse, and it helped most when tries were scarce or requests were many.",
+          "if_asked": [
+            { "q": "Why is the best-possible planner so much lower?", "a": "Partly better choices, and partly because the quick planner keeps a sharing limit. We test that limit in our change." },
+            { "q": "Do these match the paper?", "a": "The direction matches. The paper's levels do not: with our guessed request size, our best-possible planners turn away far fewer requests than theirs." }
+          ],
+          "shot": "results: a fixed frontal view; four bars rise in pairs, one route beside split, value labels on plates.",
+          "notes": "Never put these next to the paper's numbers: a different planner and a different q."
+        },
+        {
+          "id": "s5.3",
+          "screen": "We picked {{pairsPer}} pairs per request by matching the paper's split share.",
+          "say": "The split share is the part of served requests that used more than one route: ten served and three split is thirty percent. The paper never said how many pairs a request needs, so we tried several choices and kept the one whose split share best matched theirs: {{pairsPer}} pairs. We did not tune it on the turned-away numbers.",
+          "word": "split share",
+          "if_asked": [
+            { "q": "Why does that matter?", "a": "Tuning on the result we report would be unfair. The split share is a different measure, so the comparison stays honest." },
+            { "q": "What were the split shares?", "a": "Ours fell from {{pct:gammaMPHeuqFive}} to {{pct:gammaMPHeuqNine}} as q rose; the paper's from {{pct:paperGammaMPHeuqFive}} to {{pct:paperGammaMPHeuqNine}}." }
+          ],
+          "shot": "results: ten request tokens, three marked as split; then a small dial settles on the chosen number of pairs.",
+          "notes": "The paper calls the split share Gamma."
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "How a swap works",
+      "remember": "The middle station uses up its two qubits to link the outer two.",
+      "budget_s": 55,
+      "steps": [
+        {
+          "id": "s6.1",
+          "screen": "A new example: three stations in a row. The middle holds two qubits.",
+          "say": "Now we leave our model and go into the quantum simulator. This is a separate test with its own requests. Station A shares a short pair with station B, and B shares another with C. So B holds two qubits, one from each pair.",
+          "if_asked": [
+            { "q": "How did B get two qubits?", "a": "Each short pair is made between neighbours. B made one with A and one with C, and keeps one qubit of each." },
+            { "q": "Does request {{heroId}} continue here?", "a": "No. The simulator tests are separate experiments with their own requests." }
+          ],
+          "shot": "sim, then simOrbit: enter the simulator tray; one slow orbit reveals B's two qubits; then hold still.",
+          "notes": "Say the word separate."
+        },
+        {
+          "id": "s6.2",
+          "screen": "B measures its two qubits together; A and C end up linked.",
+          "say": "This is a swap. B measures its two qubits together. Both short pairs are used up, and A and C are now linked. B sends its two result bits to C in an ordinary message, and C makes a small correction. Our code does exactly these steps with QuNetSim's real operations.",
+          "word": "swap",
+          "code": "swap",
+          "if_asked": [
+            { "q": "Is anything sent faster than light?", "a": "No. C needs B's ordinary message before the link can be used." },
+            { "q": "Do the old short pairs survive?", "a": "No. Both are used up to make the one longer link." }
+          ],
+          "shot": "simOrbit: B's qubits flash and dim; the two short arcs dissolve; a pulse travels from B to C; C glows; a long arc from A to C appears.",
+          "notes": "Swapping builds the link. Using the link later, for example teleporting, is a different step we did not do."
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "What the simulator tested",
+      "remember": "Splitting helped when tries were scarce, but not when messages got lost.",
+      "budget_s": 50,
+      "steps": [
+        {
+          "id": "s7.1",
+          "screen": "We set the knobs; the dice decide; we count served requests.",
+          "say": "In the simulator we chose the map, the tries per link, q, the request size, and one route or split. Here: two separate routes, {{pbTwoM}} tries per link, q at {{pct:pbTwoQ}}, a request for {{pbTwoN}} pairs, {{pbSeeds}} runs. One route served {{pct:pbTwoBranchSPnFourqNine}} of requests; splitting served {{pct:pbTwoBranchMPnFourqNine}}.",
+          "code": "try",
+          "if_asked": [
+            { "q": "Why is one route so bad here?", "a": "On one route every single try must work. Worked out with a formula, that is about {{pct:pbanTwoSPnFourqNine}}; the simulator measured {{pct:pbTwoBranchSPnFourqNine}}." },
+            { "q": "Did both get the same dice?", "a": "Yes: the same {{pbSeeds}} seeds and the same dice for one route and for split." }
+          ],
+          "shot": "sim: the two-route map with a try counter on each link; counters tick down; the one-route side stalls while the split side completes.",
+          "notes": "The formula and the measured value differ a little because runs are random."
+        },
+        {
+          "id": "s7.2",
+          "screen": "When messages got lost, splitting did worse.",
+          "say": "In a separate test the simulator drops messages at random, while tries always work and are plentiful. With {{pct:pbDrop}} of messages lost on the grid, one route served {{pct:pbFourGridSPnVardOne}} of requests and splitting only {{pct:pbFourGridMPnVardOne}}. Our best guess: the second route is often longer, so more of its messages can be lost.",
+          "if_asked": [
+            { "q": "So does splitting help or not?", "a": "It helped when tries were scarce. It hurt when messages were lost. The kind of failure matters." },
+            { "q": "How often was splitting worse?", "a": "Across every loss level we tried on the grid, worse in {{pbWorseFourGrid}} of {{pbRunsFourGrid}} runs and better in none; the rest were ties." }
+          ],
+          "shot": "sim: the settings plate swaps to 'tries plenty, messages lost'; message pulses vanish part way along the longer route.",
+          "notes": "Our best guess is not proven: we did not test it separately."
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "title": "Our one-rule change",
+      "remember": "Lifting the limit on a request's last chance helped; lifting it everywhere helped more.",
+      "budget_s": 60,
+      "steps": [
+        {
+          "id": "s8.1",
+          "screen": "The sharing limit: a request may take half a route's weakest link.",
+          "say": "The paper's quick planner has a sharing limit: one request may take only half of a route's weakest link, rounded down. Say the weakest link has three short pairs and our request needs two. Half of three, rounded down, is one. Not enough for this route alone, so the planner must find another route or turn the request away, even though the short pairs are there.",
+          "word": "sharing limit",
+          "code": "share",
+          "if_asked": [
+            { "q": "Why have a limit at all?", "a": "It saves room for other requests. The cost is turning some requests away." },
+            { "q": "Is the limit in the paper?", "a": "Yes. The paper sets it for its quick planner; it calls it delta." }
+          ],
+          "shot": "change: close on the change tray; the weakest link shows three beads; a translucent limit gauge stops at one; the demand marker sits at two.",
+          "notes": "Point at the gauge, then the demand marker."
+        },
+        {
+          "id": "s8.2",
+          "screen": "Our change: on a request's last chance, lift the limit.",
+          "say": "Our change is one rule in the code: when a request is on its last chance, the limit is lifted, so it may take the two it needs from the three. We wrote our prediction down on {{hypothesisWhen}}, before our first result on {{firstResultWhen}}: it would cut the share turned away by at least {{pct:extThreshold}} of all requests, with a gain clearly above zero.",
+          "code": "delta",
+          "if_asked": [
+            { "q": "Why write the prediction first?", "a": "So we could not adjust it after seeing the results. The dates are in our project history." }
+          ],
+          "shot": "change: the code plate with its highlighted line; then two date cards slide in, the prediction before the result.",
+          "notes": "Read the date cards aloud."
+        },
+        {
+          "id": "s8.3",
+          "screen": "It worked. Lifting the limit everywhere worked even better.",
+          "say": "With q at {{pct:qLow}}, the quick split planner turned away {{pct:brMPHeuqFive}} of requests. With our change, {{pct:brMPHeuDeadqFive}}. With no limit at all, {{pct:brMPHeuDoneqFive}}, close to the best-possible planner's {{pct:brMPILPqFive}}. So the limit itself was the main cost, and we report both findings.",
+          "if_asked": [
+            { "q": "So is your change the best fix?", "a": "No. Lifting the limit everywhere did better in our tests. Our change is a tested idea, not the best method." },
+            { "q": "How sure are you?", "a": "Over {{seedsA}} matched runs, the share turned away fell by between {{pct:extCIloqFive}} and {{pct:extCIhiqFive}} of all requests." }
+          ],
+          "shot": "results: a fixed frontal view; four bars: the old rule, our change, no limit, best possible.",
+          "notes": "Say it proudly: an honest finding beats a flattering one."
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "title": "How we checked ourselves",
+      "remember": "We tested that our tests catch mistakes.",
+      "budget_s": 40,
+      "steps": [
+        {
+          "id": "s9.1",
+          "screen": "We checked answers by hand, by brute force, and with planted bugs.",
+          "say": "Before writing the solver, we solved two tiny networks by hand. A second program tries every possible answer on small cases and must agree. We plant bugs on purpose to prove our tests catch them. And in every one of {{auditWindows}} windows we checked, the quick planner scored no higher than the best-possible planner: {{auditViolations}} violations.",
+          "if_asked": [
+            { "q": "Does this prove the model is right?", "a": "No. It shows the code follows our rules. Whether the rules match real hardware is a separate question." }
+          ],
+          "shot": "checks: the change card slides past four stops: a hand-solved sheet, a brute-force grid, a planted bug caught, the audit counter.",
+          "notes": "The planted bugs are the strongest point: tests that never fail prove nothing."
+        },
+        {
+          "id": "s9.2",
+          "screen": "Our checklist: {{checklistPass}} of {{checklistTotal}} items pass. {{checklistOpen}} are still open.",
+          "say": "We turned the lab handout into a checklist that a program checks automatically. {{checklistPass}} of {{checklistTotal}} items pass. The open ones are named on screen; they need people, not code.",
+          "if_asked": [
+            { "q": "Can someone else rerun it?", "a": "Yes. Install the libraries, then one command runs a quick check with {{quickSeeds}} seeds. The README has the steps." }
+          ],
+          "shot": "checks: a checklist board with green ticks and the open items named in plain words.",
+          "notes": "Read the open items aloud. Do not claim a classmate has rerun it."
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "title": "How AI helped",
+      "remember": "AI helped make and review the work; evidence decided what we kept.",
+      "budget_s": 35,
+      "steps": [
+        {
+          "id": "s10.1",
+          "screen": "AI helped build and review; we logged and checked every decision.",
+          "say": "We used Claude in Claude Code, with three helper roles set up as prompts: a builder, a hostile reviewer, and a showrunner for the talks. We also asked Codex, from OpenAI, for outside critiques. Our AI log records what we asked for, and what we kept, changed or rejected. The lab's rule: we must be able to explain every line.",
+          "if_asked": [
+            { "q": "Did AI write the code?", "a": "AI drafted much of the code, tests and text to our instructions. We checked the results, read the code, and logged what we changed or rejected." },
+            { "q": "Give an example of a rejection.", "a": "Our first extension idea was rejected after a critical review showed it was true by construction." },
+            { "q": "Are the reviewers real people?", "a": "No. They are AI roles. The real checks are the tests, the checker and our own reading." }
+          ],
+          "shot": "log: the bench turns toward the log stand; one real log row moves through asked, made, checked, kept or rejected.",
+          "notes": "Say 'we'. Do not invent who did what."
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "title": "What held up",
+      "remember": "The direction held, the paper's levels did not, and our change helped.",
+      "budget_s": 30,
+      "steps": [
+        {
+          "id": "s11.1",
+          "screen": "What held up, what did not, and how to rerun it.",
+          "say": "Three things to remember. Splitting helped in our model, and in the simulator when tries were scarce; on the grid it did worse when messages were lost. Our numbers did not match the paper's levels. And our one-rule change helped, but lifting the limit everywhere helped more. Everything is on GitHub, with one command to rerun. Thank you.",
+          "if_asked": [
+            { "q": "What would you do next?", "a": "Run the paper's large network, add swaps that can fail, and have a classmate rerun everything from the README." }
+          ],
+          "shot": "final: a gentle pullback to the whole bench; three finding plates; the repository address and the rerun command; a still final frame.",
+          "notes": "Stop talking on the final frame and take questions."
+        }
+      ]
+    }
+  ]
+}

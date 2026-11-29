@@ -71,6 +71,14 @@ export function createHud(story, script, opts) {
       splits.forEach((s) => s.revert());
       splits = [];
       const d = o.delay ?? 0.15;
+      // v3 steps carry one "screen" line: it takes the place of the kid line, and the student and expert lines stay empty.
+      if (step.screen !== undefined) {
+        reveal(el.kid, fillHtml(step.screen, story.num), d);
+        el.student.innerHTML = '';
+        el.expertText.innerHTML = '';
+        el.expertSource.textContent = '';
+        return;
+      }
       reveal(el.kid, fillHtml(step.kid, story.num), d);
       reveal(el.student, fillHtml(step.student, story.num), d + 0.4);
       el.expertText.innerHTML = fillHtml(step.expert, story.num);

@@ -202,8 +202,12 @@ items:
     check: {cmd: "python presentation/tools/export_story.py --check"}
   - id: P-script
     week: 4
-    req: "(ours) Talk script complete: v2 (default) has 11 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; v2 runs 10 minutes and v1 15, both with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces"
+    req: "(ours) Talk script complete: v2 (default) has 10 scenes, each chapter states its question and every step names its shot; v1 (fallback) has 13; v2 runs 10 minutes and v1 15, both with kid/student/expert lines, cues and notes; every placeholder resolves, every milestone is sourced, and the hero request matches the traces. The v3 talk is checked separately (P3-script)"
     check: {cmd: "python -m pytest -q tests/test_presentation.py"}
+  - id: P3-script
+    week: 4
+    req: "(ours) The second talk, \"How we checked it\", has a complete script: 12 scenes, 10 minutes, every number from data, every new word introduced once and before it is used, and every code excerpt equal to the source file"
+    check: {cmd: "python -m pytest -q tests/test_presentation_v3.py"}
   - id: P-sources
     week: 4
     req: "(ours) Every history milestone in the thread of time has a checked citation"
@@ -228,6 +232,14 @@ items:
     week: 4
     req: "(ours) Smoke run: every step of the talk renders on WebGPU and on the WebGL fallback with no console errors"
     check: {contains: {file: presentation/tools/smoke_report.json, all: ["\"failures\": 0", "\"WebGPU\"", "\"WebGL2\""]}}
+  - id: P3-audit
+    week: 4
+    req: "(ours) Closed-loop scene audit of the second talk: nothing floating or buried, the camera never clips, labels never overlap or leave the screen, text fits"
+    check: {contains: {file: presentation/tools/audit_report_v3.json, all: ["\"failures\": 0", "\"objects_checked\""]}}
+  - id: P3-smoke
+    week: 4
+    req: "(ours) Smoke run of the second talk: every step renders on WebGPU and on the WebGL fallback with no console errors"
+    check: {contains: {file: presentation/tools/smoke_report_v3.json, all: ["\"failures\": 0", "\"WebGPU\"", "\"WebGL2\""]}}
   - id: P-backup
     week: 4
     req: "(ours) A recorded MP4 of the full talk exists as a backup for a weak classroom machine"

@@ -93,8 +93,8 @@ export function createDirector({ script, modules, ctx, hud, audio }) {
     const n = steps[idx + 1];
     channel.postMessage({
       type: 'state', idx, total: steps.length, startedAt: startedAt.t,
-      scene: { id: s.scene.id, title: s.scene.title, part: s.scene.part || '', question: s.scene.question || '', budget_s: s.scene.budget_s, no: s.sceneNo },
-      step: s.step, next: n ? { id: n.step.id, kid: n.step.kid, scene: n.scene.title } : null,
+      scene: { id: s.scene.id, title: s.scene.title, part: s.scene.part || '', question: s.scene.question || '', budget_s: s.scene.budget_s, no: s.sceneNo, remember: s.scene.remember || '' },
+      step: s.step, next: n ? { id: n.step.id, kid: n.step.kid, screen: n.step.screen, scene: n.scene.title } : null,
       budgets: script.scenes.map((sc) => ({ id: sc.id, title: sc.title, budget_s: sc.budget_s })),
     });
   }

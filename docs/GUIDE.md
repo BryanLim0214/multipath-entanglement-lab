@@ -115,7 +115,7 @@ So the hop limit is I = 4 middle towns, and the same formula gives exactly 10 fo
 - **deadline (MP-Heu-deadline):** our Part C rule, δ = 1 only when ρ = 1.
 - **ILP-δ (MP-ILP-delta):** our diagnostic, the ILP with at most floor(C_ij/δ) pairs per request per link, so every heuristic plan is also legal for it (A21).
 
-**The math.** Toy 1 with n = 4 and δ = 2: one route would need a bottleneck of 8 (no), and a split needs floor(2/2) + floor(2/2) + floor(1/2) = 2 ≥ 4 (no). The request is blocked, although the ILP serves it.
+**The math.** Toy 1 with n = 4 and δ = 2: one route would need a bottleneck of 8 (no), and a split needs floor(2/2) + floor(2/2) + floor(1/2) = 2, which is less than 4 (no). The request is blocked, although the ILP serves it.
 
 ### 2.11 Measures and method names
 

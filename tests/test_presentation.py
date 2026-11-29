@@ -3,7 +3,9 @@ and fit the run time (10 minutes for v2), every milestone has a source, the hero
 is current, every 3D asset is credited, and the vendored files are unchanged.
 
 v2 ("One request's night", story/script_v2.json, js/scenes2/) is the default talk; v1
-(story/script.json, js/scenes/) stays as the fallback behind ?v1.
+(story/script.json, js/scenes/) stays as the fallback behind ?v1. v3 ("How we checked it",
+story/script_v3.json, js/scenes3/) has its own checks in tests/test_presentation_v3.py; here it only
+gets the shared checks (placeholders, scene count and run time, scene modules).
 """
 import hashlib
 import importlib.util
@@ -21,7 +23,16 @@ PLACEHOLDER = re.compile(r"\{\{(?:pct:)?([A-Za-z0-9]+)\}\}")
 SCRIPTS = {
     "v1": ("story/script.json", "js/scenes/index.js", 13, "s1", 900),
     "v2": ("story/script_v2.json", "js/scenes2/index.js", 10, "s2", 600),
+    "v3": ("story/script_v3.json", "js/scenes3/index.js", 12, None, 600),
 }
+THREE_LEVEL = [name for name in SCRIPTS if name != "v3"]  # v3 steps have screen/say, not kid/student/expert
+
+
+def need_files(name, *rels):
+    """Skip a v3 check while its script or scene registry has not been built yet."""
+    for rel in rels:
+        if name == "v3" and not (PRES / rel).exists():
+            pytest.skip(f"{rel} does not exist yet")
 
 
 def load(rel):
@@ -46,6 +57,7 @@ def test_story_json_matches_a_fresh_export():
 
 @pytest.mark.parametrize("name", SCRIPTS)
 def test_every_placeholder_resolves(name):
+    need_files(name, SCRIPTS[name][0])
     num = load("data/story.json")["num"]
     missing = []
     for scene, step in all_steps(load(SCRIPTS[name][0])):
@@ -58,23 +70,25 @@ def test_every_placeholder_resolves(name):
 
 @pytest.mark.parametrize("name", SCRIPTS)
 def test_percent_placeholders_are_fractions(name):
+    need_files(name, SCRIPTS[name][0])
     num = load("data/story.json")["num"]
     for _, step in all_steps(load(SCRIPTS[name][0])):
         for field in ("kid", "student", "expert"):
-            for key in re.findall(r"\{\{pct:([A-Za-z0-9]+)\}\}", step[field]):
+            for key in re.findall(r"\{\{pct:([A-Za-z0-9]+)\}\}", step.get(field, "")):
                 assert 0 <= float(num[key]) <= 1.5, f"{step['id']}: {key}"
 
 
 @pytest.mark.parametrize("name", SCRIPTS)
 def test_scene_count_and_run_time(name):
-    """v1 is the 15-minute cut; v2, the live talk, runs 10 minutes."""
+    """v1 is the 15-minute cut; v2 and v3 run 10 minutes."""
+    need_files(name, SCRIPTS[name][0])
     path, _, count, _, seconds = SCRIPTS[name]
     script = load(path)
     assert [s["id"] for s in script["scenes"]] == [f"s{i}" for i in range(count)]
     assert sum(s["budget_s"] for s in script["scenes"]) == seconds
 
 
-@pytest.mark.parametrize("name", SCRIPTS)
+@pytest.mark.parametrize("name", THREE_LEVEL)
 def test_every_step_has_three_levels_a_cue_and_notes(name):
     for scene, step in all_steps(load(SCRIPTS[name][0])):
         assert step["id"].startswith(scene["id"] + ".")
@@ -82,7 +96,7 @@ def test_every_step_has_three_levels_a_cue_and_notes(name):
             assert step.get(field, "").strip(), f"{step['id']} has no {field}"
 
 
-@pytest.mark.parametrize("name", SCRIPTS)
+@pytest.mark.parametrize("name", THREE_LEVEL)
 def test_kid_lines_have_no_typed_numbers(name):
     path, _, _, years_scene, _ = SCRIPTS[name]
     for scene, step in all_steps(load(path)):
@@ -94,6 +108,7 @@ def test_kid_lines_have_no_typed_numbers(name):
 
 @pytest.mark.parametrize("name", SCRIPTS)
 def test_every_scene_has_a_module(name):
+    need_files(name, SCRIPTS[name][0], SCRIPTS[name][1])
     path, registry, _, _, _ = SCRIPTS[name]
     index = (PRES / registry).read_text(encoding="utf-8")
     exported = re.search(r"export const SCENES = \{([^}]*)\}", index).group(1)

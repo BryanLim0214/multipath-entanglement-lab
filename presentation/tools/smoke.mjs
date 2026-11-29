@@ -2,7 +2,7 @@
  * Smoke run for the live talk: serves the repository, opens the talk in Chrome, steps through
  * every step and records console errors, the backend and frame rate. Runs twice: WebGPU at the
  * normal tier, then the WebGL2 fallback at the low tier with the CPU slowed 4x (a stand-in for a
- * classroom PC, at a 4:3 1024 by 768 size like an old projector). Writes presentation/tools/smoke_report.json and screenshots to tools/out/.
+ * classroom PC, at a 4:3 1024 by 768 size like an old projector). Writes presentation/tools/smoke_report.json (smoke_report_v3.json with TALK=v3) and screenshots to tools/out/.
  *
  * Needs Playwright (not a project dependency). Run, for example:
  *   PLAYWRIGHT_MODULE=/path/to/node_modules/playwright/index.mjs node presentation/tools/smoke.mjs
@@ -19,9 +19,11 @@ fs.mkdirSync(outDir, { recursive: true });
 const modPath = process.env.PLAYWRIGHT_MODULE;
 const { chromium } = await import(modPath ? pathToFileURL(modPath).href : 'playwright');
 const DWELL = Number(process.env.SMOKE_DWELL_MS || 2600);
-// v2 is the default talk; SMOKE_V1=1 walks the v1 fallback (index.html?v1).
-const V1 = !!process.env.SMOKE_V1;
-const SCRIPT = path.join(root, V1 ? 'presentation/story/script.json' : 'presentation/story/script_v2.json');
+// v2 is the default talk; SMOKE_V1=1 walks the v1 fallback (index.html?v1); TALK=v3 walks the
+// "How we checked it" talk (index.html?v3) and writes smoke_report_v3.json, so v2's report is untouched.
+const V3 = process.env.TALK === 'v3';
+const V1 = !!process.env.SMOKE_V1 && !V3;
+const SCRIPT = path.join(root, V3 ? 'presentation/story/script_v3.json' : V1 ? 'presentation/story/script.json' : 'presentation/story/script_v2.json');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
 
@@ -92,13 +94,14 @@ const { server, port } = await serve();
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome', headless: true, args: ['--enable-unsafe-webgpu', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const base = `http://127.0.0.1:${port}/presentation/index.html`;
 const runs = {};
-const q = V1 ? '?v1&' : '?';
-runs.WebGPU = await walk(browser, V1 ? `${base}?v1` : base, { name: V1 ? 'v1_webgpu' : 'webgpu' });
-runs.WebGL2 = await walk(browser, `${base}${q}webgl&tier=low`, { name: V1 ? 'v1_webgl_low' : 'webgl_low_cpu4x_4by3', throttle: 4, viewport: { width: 1024, height: 768 } });
+const flag = V3 ? 'v3' : V1 ? 'v1' : '';
+const q = flag ? `?${flag}&` : '?';
+runs.WebGPU = await walk(browser, flag ? `${base}?${flag}` : base, { name: flag ? `${flag}_webgpu` : 'webgpu' });
+runs.WebGL2 = await walk(browser, `${base}${q}webgl&tier=low`, { name: flag ? `${flag}_webgl_low` : 'webgl_low_cpu4x_4by3', throttle: 4, viewport: { width: 1024, height: 768 } });
 await browser.close();
 server.close();
 const failures = Object.values(runs).reduce((n, r) => n + r.errors.length + r.missing_steps.length, 0);
-const report = { date: new Date().toISOString().slice(0, 10), script: V1 ? 'v1' : 'v2', dwell_ms: DWELL, failures, runs };
-fs.writeFileSync(path.join(here, 'smoke_report.json'), `${JSON.stringify(report, null, 1)}\n`);
+const report = { date: new Date().toISOString().slice(0, 10), script: flag || 'v2', dwell_ms: DWELL, failures, runs };
+fs.writeFileSync(path.join(here, V3 ? 'smoke_report_v3.json' : 'smoke_report.json'), `${JSON.stringify(report, null, 1)}\n`);
 console.log(JSON.stringify(report, null, 1));
 process.exit(failures ? 1 : 0);
