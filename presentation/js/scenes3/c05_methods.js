@@ -57,7 +57,7 @@ export default {
         card(bag, v(AT[0], AT[1] + 2.2, AT[2] - 0.5), 'Same requests, same dice', F(ctx, 'every planner, the same {{seedsA}} seeds'), { anchor: 'center' });
         return;
       }
-      tag(bag, v(AT[0], AT[1] + 3.55, AT[2] - 0.5), F(ctx, 'share turned away, q = {{pct:qLow}}, average of {{seedsA}} runs'), 'gold');
+      tag(bag, v(AT[0], AT[1] + 3.55, AT[2] - 0.5), F(ctx, 'share turned away (lower is better), q = {{pct:qLow}}, {{seedsA}} runs'), 'gold');
       return;
     }
 

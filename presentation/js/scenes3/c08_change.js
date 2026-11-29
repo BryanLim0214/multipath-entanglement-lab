@@ -31,9 +31,9 @@ export default {
     if (step < 2) {
       show3(ctx, ['change']);
       showCode(ctx, step === 0 ? 'share' : 'delta', step === 0
-        ? 'The limit in the code: each route gives at most its weakest link divided by delta, rounded down'
+        ? 'The limit in the code: delta is 2, so a route gives at most half its weakest link, rounded down'
         : 'Our one rule: on the last chance, delta is 1, so nothing is halved');
-      await fly(ctx, leftPose(ctx, [t.x, 1.35, t.z + 0.2], 2.6, 1.15, 0, 42, 0.54), instant, { duration: 2.8 });
+      await fly(ctx, leftPose(ctx, [t.x, 1.35, t.z + 0.2], 2.6, 1.15, 0, 42, 0.5), instant, { duration: 2.8 });
       if (!ok()) return;
       change.labels(true);
       change.setPairs(0, OTHER, { instant });
@@ -70,7 +70,7 @@ export default {
     ];
     const bars = bag.el(createBars(ctx, { position: AT, items, height: 3.0, spacing: GAP }));
     bars.show(instant ? 0 : 1.4);
-    tag(bag, new THREE.Vector3(AT[0], AT[1] + 3.55, AT[2] - 0.5), F(ctx, 'share turned away, quick splitting planner, q = {{pct:qLow}}, {{seedsA}} matched runs'), 'gold');
+    tag(bag, new THREE.Vector3(AT[0], AT[1] + 3.55, AT[2] - 0.5), F(ctx, 'share turned away (lower is better), quick splitting planner, q = {{pct:qLow}}'), 'gold');
   },
 
   unmount(ctx) { clearPanel(ctx); W3(ctx).resetAll(); bag.dispose(); },

@@ -115,6 +115,6 @@ export function card(bag, at, name, job, o = {}) {
  */
 export function begin(ctx, instant) {
   clearPanel(ctx);
-  ctx.look.set({}, { instant });
+  ctx.look.set({ exposure: 1.12 }, { instant });
   W3(ctx).hideLabels();
 }

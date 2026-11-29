@@ -31,7 +31,7 @@ export default {
       sim.parts({ map: true });
       showCode(ctx, 'try', 'Each try uses up one try on that link and works with chance q');
       const c = map.pos(1).lerp(map.pos(6), 0.5);
-      await fly(ctx, leftPose(ctx, [c.x, c.y + 0.1, c.z + 0.2], 3.4, 1.3, 0, 52, 0.5), instant, { duration: 2.8 });
+      await fly(ctx, leftPose(ctx, [c.x, c.y + 0.1, c.z + 0.2], 3.4, 1.3, 0, 52, 0.47), instant, { duration: 2.8 });
       if (!ok()) return;
       map.labels(true);
       const M = V(ctx, 'pbTwoM');

@@ -60,7 +60,7 @@ export default {
     model.lightRoute(low, PALETTE.mp);
     model.showPairs(4, 1, 2, { instant }); model.showPairs(1, 2, 2, { instant });
     model.showPairs(4, 5, 1, { instant }); model.showPairs(5, 2, 3, { instant });
-    tag(bag, up(model.station(4)), 'needs 3 pairs', 'gold');
+    tag(bag, up(model.station(4)), 'a teaching example: 4 to 2 needs 3 pairs', 'gold');
     if (!instant && !(await bag.wait(1.4))) return;
     model.arc(top, PALETTE.gold, { instant, lift: 0.55, glow: 0.55, radius: 0.035 });
     model.arc(top, PALETTE.gold, { instant, lift: 1.05, glow: 0.55, radius: 0.035 });

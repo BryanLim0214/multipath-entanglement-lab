@@ -56,7 +56,7 @@ export default {
     const open = new Set(cl.open.map((o) => o.id));
     const rows = SHOWN.map(([id, text]) => ({ text, mark: open.has(id) ? 'open' : 'ok', cls: open.has(id) ? 'open' : '' }));
     rows.push(...cl.open.map((o) => ({ text: PLAIN[o.id] || o.req.replace(/^\(ours\)\s*/, ''), mark: 'open', cls: 'open' })));
-    showList(ctx, `Checklist: ${cl.pass} of ${cl.total} pass`, rows.slice(0, 9));
+    showList(ctx, `Project checklist: ${cl.pass} of ${cl.total} done`, rows.slice(0, 9));
   },
 
   unmount(ctx) { clearPanel(ctx); W3(ctx).resetAll(); bag.dispose(); },

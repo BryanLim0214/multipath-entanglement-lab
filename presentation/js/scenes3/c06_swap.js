@@ -45,7 +45,7 @@ export default {
     }
 
     showCode(ctx, 'swap', 'Our swap step, with QuNetSim\'s real operations');
-    await fly(ctx, leftPose(ctx, [centre.x, centre.y + 0.2, centre.z], 2.9, 1.3, 24, 26, 0.55), instant, { duration: 2.2 });
+    await fly(ctx, leftPose(ctx, [centre.x, centre.y + 0.2, centre.z], 2.9, 1.3, 24, 26, 0.48), instant, { duration: 2.2 });
     if (!ok()) return;
     await rig.showPairs({ instant: true });
     const note = tag(bag, up(B, 0.75), 'B measures its two qubits together', 'gold');

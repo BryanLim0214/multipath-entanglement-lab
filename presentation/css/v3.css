@@ -37,10 +37,12 @@ body.v3 .tag3d { background: rgba(10, 11, 22, 0.86); }
 
 /* Side panel (right): real code, terminal lines or a short list. The code font shrinks only as far as
    the longest real line needs, so a line is never cut; at most ~44% of the width. */
-body.v3 #panel { max-width: 60vw; }
+body.v3 #panel { max-width: 48vw; }
+@media (max-aspect-ratio: 3/2) { body.v3 #panel { max-width: 58vw; } }
 body.v3 #panel > .v3-side::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(9, 10, 20, 0.92); }
 body.v3 .v3-codeblock { font-family: var(--mono); line-height: 1.45;
-  font-size: clamp(12px, min(2.3vw, calc(50vw / (var(--chars) * 0.61))), 46px); }
+  font-size: clamp(12px, min(2.1vw, calc(43vw / (var(--chars) * 0.61))), 44px); }
+@media (max-aspect-ratio: 3/2) { body.v3 .v3-codeblock { font-size: clamp(12px, min(2.3vw, calc(51vw / (var(--chars) * 0.61))), 44px); } }
 body.v3 .v3-codeblock .cap { display: block; margin-bottom: 0.7em; font-family: var(--sans); font-weight: 700; font-size: clamp(18px, 1.5vw, 30px); color: #e6dccd; white-space: normal; max-width: 42vw; }
 body.v3 .v3-codeblock .ln { display: block; padding: 0 0.6em; margin: 0 -0.6em; white-space: pre; color: #d9d0c2; }
 body.v3 .v3-codeblock .ln.hl { background: #3b2f1a; box-shadow: inset 0.16em 0 0 var(--gold); color: #fff6e6; }
@@ -66,4 +68,5 @@ body.v3 .v3-tag.ok { color: var(--ext); border-left: 3px solid var(--ext); }
 body.v3 .v3-tool { font-family: var(--sans); padding: 0.35em 0.7em 0.45em; max-width: 22vw; border-left: 3px solid var(--gold); background: rgba(10, 11, 22, 0.9); }
 body.v3 .v3-tool .nm { display: block; font-family: var(--serif); font-size: clamp(20px, 1.7vw, 34px); line-height: 1.1; color: #fff6e6; white-space: nowrap; }
 body.v3 .v3-tool .jb { display: block; margin-top: 0.25em; font-weight: 700; font-size: clamp(14px, 1.15vw, 23px); line-height: 1.25; color: #d6ccbd; }
+body.v3 .v3-tool.wide { max-width: 44vw; }
 body.v3 .v3-tool.mp { border-left-color: var(--mp); } body.v3 .v3-tool.ext { border-left-color: var(--ext); } body.v3 .v3-tool.sp { border-left-color: var(--sp); }

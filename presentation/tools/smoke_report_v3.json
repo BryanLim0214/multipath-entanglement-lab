@@ -7,14 +7,14 @@
   "WebGPU": {
    "backend": "WebGPU",
    "steps": 27,
-   "min_fps": 225,
-   "median_fps": 240,
+   "min_fps": 151,
+   "median_fps": 200,
    "slowest_steps": [
-    "s9.1:225",
-    "s2.2:232",
-    "s5.1:232",
-    "s6.1:235",
-    "s8.3:235"
+    "s6.1:151",
+    "s9.2:167",
+    "s2.2:176",
+    "s11.1:176",
+    "s1.3:179"
    ],
    "final_tier": "ultra",
    "missing_steps": [],
@@ -23,14 +23,14 @@
   "WebGL2": {
    "backend": "WebGL2",
    "steps": 27,
-   "min_fps": 33,
-   "median_fps": 72,
+   "min_fps": 30,
+   "median_fps": 76,
    "slowest_steps": [
-    "s0.1:33",
-    "s9.2:38",
-    "s9.1:40",
-    "s11.1:51",
-    "s2.2:56"
+    "s0.1:30",
+    "s9.2:39",
+    "s2.2:42",
+    "s2.1:45",
+    "s9.1:47"
    ],
    "final_tier": "low",
    "missing_steps": [],

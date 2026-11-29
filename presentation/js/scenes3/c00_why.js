@@ -30,7 +30,7 @@ export default {
     S.titles(['model', 'sim', 'change']);
     card(bag, [PAPER.x, 3.3, PAPER.z], 'The paper', 'Halder, Matus and Fettweis, IEEE GLOBECOM');
     const who = ctx.script.authors.join(' and ');
-    card(bag, [1.5, 3.9, -2.6], who, ctx.script.school, { anchor: 'center' });
+    card(bag, [1.5, 3.9, -2.6], who, ctx.script.school, { cls: 'wide', anchor: 'center' });
   },
 
   unmount(ctx) { clearPanel(ctx); W3(ctx).resetAll(); bag.dispose(); },

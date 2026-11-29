@@ -452,9 +452,9 @@ Notes: The planted bugs are the strongest point: tests that never fail prove not
 
 **s9.2**
 
-**On screen**: Our checklist: 52 of 54 items pass. 2 are still open.
+**On screen**: Our checklist: 52 of 54 items are done. 2 are still open.
 
-**Say**: We turned the lab handout into a checklist that a program checks automatically. 52 of 54 items pass. The open ones are named on screen; they need people, not code.
+**Say**: We turned the lab handout into a checklist that a program checks automatically. 52 of 54 items are done. The open ones are named on screen; they need people, not code.
 
 **If asked**:
 - Q: Can someone else rerun it? A: Yes. Install the libraries, then one command runs a quick check with 3 seeds. The README has the steps.
@@ -471,7 +471,7 @@ Scene s10, 35 s.
 
 **s10.1**
 
-**On screen**: AI helped build and review; we logged and checked every decision.
+**On screen**: AI helped build and review; we logged its use and checked what we kept.
 
 **Say**: We used Claude in Claude Code, with three helper roles set up as prompts: a builder, a hostile reviewer, and a showrunner for the talks. We also asked Codex, from OpenAI, for outside critiques. Our AI log records what we asked for, and what we kept, changed or rejected. The lab's rule: we must be able to explain every line.
 
