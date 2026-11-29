@@ -64,7 +64,8 @@ export function createLook(stage, opts) {
       if (head) {
         const o = want.letterbox > 0 ? 0 : 1;
         if (d <= 0 || opts.reduced) head.style.opacity = String(o);
-        else tweens.push(gsap.to(head, { opacity: o, duration: d * 0.5 }));
+        // It hides before the bars come down and returns only once they are up again.
+        else tweens.push(gsap.to(head, { opacity: o, duration: d * 0.5, delay: o === 1 && Number(head.style.opacity || 1) < 1 ? d * 0.8 : 0 }));
       }
       Object.assign(state, want);
     },

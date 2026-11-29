@@ -306,11 +306,13 @@ export function createProps(ctx, basin, assets) {
   const museum = (src, name, size, standUp = false) => {
     const o = (name ? src.getObjectByName(name) : src).clone(true);
     o.position.set(0, 0, 0);
-    // Flat things (a sheet of paper, a medal) are stood up like museum pieces so they face the lens.
+    // Things modelled lying flat (a sheet of paper) are stood up like museum pieces.
     if (standUp) o.rotation.set(-Math.PI / 2, 0, 0);
     nightMaterials(o);
     const holder = new THREE.Group();
     holder.add(o);
+    // A stood-up page shows its printed side along -z, so it turns half round to face the lens.
+    holder.userData.faceBack = standUp;
     fitSize(holder, size);
     const box = new THREE.Box3().setFromObject(holder);
     o.position.sub(box.getCenter(new THREE.Vector3()).divideScalar(holder.scale.x));
@@ -321,7 +323,7 @@ export function createProps(ctx, basin, assets) {
   const objects = {
     H1: museum(desk, 'paper', 1.7, true),
     H7: museum(gltf.optical_table.scene, null, 2.0),
-    H11: museum(desk, 'medal', 1.5, true),
+    H11: museum(desk, 'medal', 1.5), // the medal is modelled standing; only the papers lie flat
     H12: museum(desk, 'paper', 1.7, true),
   };
   // The two papers get real title pages, so the audience can read what each one is.
@@ -334,6 +336,7 @@ export function createProps(ctx, basin, assets) {
     const tex = pageTexture(pg);
     objects[id].traverse((o) => { if (o.isMesh) { o.material.map = tex; o.material.color.set(0xffffff); o.material.needsUpdate = true; } });
   }
+  const faceAt = new THREE.Vector3();
   const museumLight = new THREE.PointLight(0xfff0dc, 0, 9, 1.2);
   ctx.scene.add(museumLight);
 
@@ -352,7 +355,13 @@ export function createProps(ctx, basin, assets) {
       if (j.beam) j.beam.rotation.z = beamA;
       if (j.rod) j.rod.position.y = 1.04 + 1.05 * Math.sin(beamA);
     }
-    for (const o of Object.values(objects)) if (o.visible) o.rotation.y = Math.sin(t * 0.4) * 0.6;
+    for (const o of Object.values(objects)) {
+      if (!o.visible) continue;
+      // Face the lens (level, so it stays upright), with a gentle sway.
+      faceAt.set(ctx.camera.position.x, o.position.y, ctx.camera.position.z);
+      o.lookAt(faceAt);
+      o.rotateY(Math.sin(t * 0.4) * 0.35 + (o.userData.faceBack ? Math.PI : 0));
+    }
   });
 
   return {

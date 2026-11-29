@@ -253,6 +253,13 @@ export function installAudit(ctx) {
     const labels = [...document.querySelectorAll('#labels > *')]
       .filter((el) => getComputedStyle(el).visibility !== 'hidden' && Number(getComputedStyle(el).opacity) > 0.2)
       .map((el) => ({ el, r: el.getBoundingClientRect(), text: el.textContent.trim().slice(0, 40) })).filter(({ r }) => r.width > 2);
+    // Every label carries its own dark plate, so it reads over a bright sky as well as dark ground.
+    const alpha = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return 0; const p = m[1].split(',').map(Number); return p.length > 3 ? p[3] : 1; };
+    labels.forEach((a) => {
+      const hasPlate = (el) => alpha(getComputedStyle(el).backgroundColor) >= 0.5 || getComputedStyle(el).backgroundImage !== 'none';
+      const plate = hasPlate(a.el) || [...a.el.querySelectorAll('.pin')].some(hasPlate);
+      if (!plate) problems.push({ check: 'legibility', what: `"${a.text}" has no backing plate` });
+    });
     labels.forEach((a, i) => {
       if (a.r.left < vw * 0.01 || a.r.right > vw * 0.99 || a.r.top < vh * 0.01 || a.r.bottom > vh * 0.99) problems.push({ check: 'label', what: `"${a.text}" is cut off at the screen edge` });
       for (let j = i + 1; j < labels.length; j++) {

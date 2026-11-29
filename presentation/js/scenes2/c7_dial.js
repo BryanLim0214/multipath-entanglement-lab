@@ -31,7 +31,7 @@ export default {
     hud.querySelectorAll('.dial').forEach((e) => e.remove());
     const dial = document.createElement('div');
     dial.className = 'dial';
-    dial.innerHTML = `<label for="luck"><span>luck: the chance a plane lands</span><span id="qv">q = 0.5</span></label>
+    dial.innerHTML = `<label for="luck"><span>the chance a plane lands</span><span id="qv">luck 0.5</span></label>
       <input id="luck" type="range" min="0.5" max="0.9" step="0.1" value="0.5" aria-label="Link luck q">
       <div class="ticks"><span>storm 0.5</span><span>0.6</span><span>0.7</span><span>0.8</span><span>clear 0.9</span></div>
       ${step === 1 ? '<button class="switch" type="button" aria-pressed="false" id="spare">spare seat rule: on (S)</button>' : ''}`;
@@ -49,17 +49,17 @@ export default {
     };
     const render = () => {
       const s = SUFFIX[state.q];
-      dial.querySelector('#qv').textContent = `q = ${state.q}`;
+      dial.querySelector('#qv').textContent = `luck ${state.q}`;
       if (state.step === 0) {
         ctx.hud.panel(readout([
           { label: 'one route, quick planner', value: pct(N(ctx, `brSPHeuq${s}`)), cls: 'sp' },
           { label: 'split, quick planner', value: pct(N(ctx, `brMPHeuq${s}`)), cls: 'mp' },
-        ], `share turned away at q = ${state.q}, ${ctx.story.num.seedsPartA} runs`));
+        ], `turned away at luck ${state.q}, over ${ctx.story.num.seedsPartA} nights`));
       } else {
         ctx.hud.panel(readout([
           { label: state.spare ? 'quick split, spare seat on' : 'quick split, spare seat off', value: pct(N(ctx, state.spare ? `brMPHeuq${s}` : `brMPHeuDoneq${s}`)), cls: state.spare ? 'mp' : 'ext' },
           { label: 'best-possible, split', value: pct(N(ctx, `brMPILPq${s}`)), cls: 'mp' },
-        ], `share turned away at q = ${state.q}, ${ctx.story.num.seedsPartA} runs`));
+        ], `turned away at luck ${state.q}, over ${ctx.story.num.seedsPartA} nights`));
         const btn = dial.querySelector('#spare');
         btn.setAttribute('aria-pressed', String(!state.spare));
         btn.textContent = `spare seat rule: ${state.spare ? 'on' : 'off'} (S)`;

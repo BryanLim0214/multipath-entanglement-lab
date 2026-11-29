@@ -27,8 +27,9 @@ function nameTags(ctx, L) {
     bag.label(L.group.localToWorld(r.pts[0].clone().add(new THREE.Vector3(-0.7, 0, 0))), r.style.name, { cls: `tag3d ${cls}`, anchor: 'right', dy: nudge[m] });
   }
   ctx.story.landscape.q.forEach((q) => bag.label(L.world([qx(q), -0.9, 9]), `luck ${q}`, { cls: 'tag3d small gold' }));
-  bag.label(L.world([qx(0.9) + 0.8, 0.25 * HEIGHT, -7]), '25%', { cls: 'tag3d small', anchor: 'left' });
-  bag.label(L.world([qx(0.9) + 0.8, 0.5 * HEIGHT, -7]), '50%', { cls: 'tag3d small', anchor: 'left' });
+  // Percent guides sit at the bad-luck end, away from the paper's rings at the good-luck end.
+  bag.label(L.world([qx(0.5) - 0.8, 0.25 * HEIGHT, -7]), '25%', { cls: 'tag3d small', anchor: 'right' });
+  bag.label(L.world([qx(0.5) - 0.8, 0.5 * HEIGHT, -7]), '50%', { cls: 'tag3d small', anchor: 'right' });
 }
 
 /**
@@ -92,7 +93,7 @@ export default {
         { label: 'paper, best-possible, one route', value: `${Math.round(N(ctx, 'paperBRSPILPqNine') * 100)}%`, cls: 'gold' },
         { label: 'ours, best-possible, split', value: `${Math.round(N(ctx, 'brMPILPqNine') * 100)}%`, cls: 'mp' },
         { label: 'ours, best-possible, one route', value: `${Math.round(N(ctx, 'brSPILPqNine') * 100)}%`, cls: 'sp' },
-      ], 'best luck, q = 0.9'));
+      ], 'at the best luck (0.9)'));
       return;
     }
     L.showRings(0);
@@ -109,7 +110,7 @@ export default {
       ctx.hud.panel(readout([
         { label: 'quick planner, split', value: `${Math.round(N(ctx, 'brMPHeuqFive') * 100)}%`, cls: 'mp' },
         { label: 'best-possible planner, split', value: `${Math.round(N(ctx, 'brMPILPqFive') * 100)}%`, cls: 'mp' },
-      ], 'bad luck, q = 0.5'));
+      ], 'at bad luck (0.5)'));
       return;
     }
     // Step 3: pillars for "pairs needed at every moment" rising toward the paper's rings.
@@ -128,7 +129,7 @@ export default {
       { label: 'paper', value: `<span class="sp">${Math.round(N(ctx, 'paperBRSPILPqNine') * 100)}%</span> / <span class="mp">${Math.round(N(ctx, 'paperBRMPILPqNine') * 100)}%</span>` },
       { label: 'pairs every moment', value: `<span class="sp">${Math.round(N(ctx, 'sensBRPerSlotSPILPqNine') * 100)}%</span> / <span class="mp">${Math.round(N(ctx, 'sensBRPerSlotMPILPqNine') * 100)}%</span>` },
       { label: 'our main reading', value: `<span class="sp">${Math.round(N(ctx, 'brSPILPqNine') * 100)}%</span> / <span class="mp">${Math.round(N(ctx, 'brMPILPqNine') * 100)}%</span>` },
-    ], 'best-possible planner, one route / split, q = 0.9'));
+    ], 'best-possible planner, one route / split, best luck'));
   },
 
   unmount(ctx) {

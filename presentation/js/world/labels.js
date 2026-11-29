@@ -38,6 +38,13 @@ export function createLabels(stage, layer) {
   const v = new THREE.Vector3();
   let frame = 0;
   let hud = [];
+  // The fixed text boxes are measured again the moment they change (a panel appears, a caption
+  // is replaced), and every 12 frames while they move, so a label never sits under a new panel.
+  let hudDirty = true;
+  const hudRoot = document.getElementById('hud');
+  if (hudRoot && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => { hudDirty = true; }).observe(hudRoot, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+  }
 
   /** Measure a label (its size changes only when its text does). */
   const measure = (it) => { it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; };
@@ -47,7 +54,8 @@ export function createLabels(stage, layer) {
     frame++;
     const W = layer.clientWidth;
     const Hh = layer.clientHeight;
-    if (frame % 12 === 1) {
+    if (hudDirty || frame % 12 === 1) {
+      hudDirty = false;
       // The side panel's card is drawn past its element (see show.css), so it gets a wider margin.
       hud = HUD.flatMap((sel) => [...document.querySelectorAll(sel)].map((el) => ({ el, card: sel === '#panel > *' })))
         .filter(({ el }) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden' && el.textContent.trim())

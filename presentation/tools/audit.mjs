@@ -2,7 +2,8 @@
  * The closed-loop scene audit. Serves the repository, opens the talk with ?audit, checks the world
  * as built once (collisions, ground contact), then plays every step forward and checks the scene
  * at four moments in each step (camera clearance, planes and cars against the ground and the
- * buildings, label overlaps and cut-offs, text fitting its box, frame time). Writes
+ * buildings, label overlaps, cut-offs and backing plates, text fitting its box, frame time), and
+ * a step with per-click stops at every stop. Writes
  * presentation/tools/audit_report.json and exits 1 if anything is wrong, so a fix can be checked
  * by running it again.
  *
@@ -47,11 +48,16 @@ for (let i = 0; i < steps.length; i++) {
   if (only && !only.includes(steps[i])) continue;
   await page.evaluate((k) => { const d = window.__talk.director; if (k === 0) d.goto(0); else { d.goto(k - 1); setTimeout(() => d.next(), 700); } }, i);
   await page.waitForTimeout(700);
-  let last = 0;
-  for (const t of SAMPLES) {
-    await page.waitForTimeout(t - last); last = t;
-    const r = await page.evaluate(() => window.__audit.frame());
-    frames.push({ ...r, step: steps[i], at_ms: t });
+  // A step with per-click stops (the history walk) is checked at each stop, as a presenter clicks.
+  for (let sub = 0; ; sub++) {
+    let last = 0;
+    for (const t of SAMPLES) {
+      await page.waitForTimeout(t - last); last = t;
+      const r = await page.evaluate(() => window.__audit.frame());
+      frames.push({ ...r, step: sub ? `${steps[i]}#${sub + 1}` : steps[i], at_ms: t });
+    }
+    const more = await page.evaluate(() => { const c = window.__talk.ctx; return !!(c.subNext && c.subNext()); });
+    if (!more) break;
   }
 }
 await browser.close();

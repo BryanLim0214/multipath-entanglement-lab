@@ -86,6 +86,8 @@ export default {
       // Both of the hero's towns and the full column of light stay in frame.
       const mid = from.clone().lerp(to, 0.5);
       const wide = ctx.rails.frame([mid.x, 4.5, mid.z], 15.5, 125, 24);
+      // Focus on the two towns themselves, so the wide shot is sharp where the story is.
+      const wideFocus = new THREE.Vector3(...wide.pos).distanceTo(new THREE.Vector3(mid.x, 4.5, mid.z));
       const props = W(ctx).props;
       if (props && !instant) {
         // A close shot of the person who sent the request, then a pull back to both towns.
@@ -98,11 +100,11 @@ export default {
           if (!ok) return;
           props.sender.wave(false);
           ctx.rails.fly(wide.pos, wide.look, { duration: 4.2, lift: 1, ease: 'power2.inOut' });
-          ctx.look.set({ dof: true, focus: 24, bokeh: 1.1 }, { duration: 3 });
+          ctx.look.set({ dof: true, focus: wideFocus, bokeh: 0.8 }, { duration: 3 });
         });
       } else {
         ctx.rails.fly(wide.pos, wide.look, { duration: 3.6 * d, lift: 2 });
-        ctx.look.set({ dof: true, focus: 24, bokeh: 1.1 }, { instant });
+        ctx.look.set({ dof: true, focus: wideFocus, bokeh: 0.8 }, { instant });
       }
       hero.group.visible = true;
       hero.raise(instant ? 0 : 1.8);
@@ -124,7 +126,7 @@ export default {
       ctx.rails.fly([a.x + 1.5, a.y + 2.6, a.z + 6.5], [b.x, b.y + 0.8, b.z], { duration: 3.2 * d, lift: 3 });
       const q = Number(h.run.split('/')[0]);
       const panel = ctx.hud.panel(readout([
-        { label: 'chance a plane lands, q', value: String(q), cls: 'gold' },
+        { label: 'chance a plane lands', value: String(q), cls: 'gold' },
         { label: 'seats this round', value: '0', cls: 'gold', key: 'seats' },
       ], `planes per road per round: ${ctx.story.num.attemptsM}`));
       const seatsEl = panel.querySelector('[data-key="seats"]');

@@ -100,8 +100,8 @@ export default {
       heroTag(ctx, mp, `request ${h.id}: served in round ${h.fate['MP-Heu'].served_round}`, 'gold');
       if (step === 2) {
         board.remove();
-        const a = pinNumber(bag, sp.group.localToWorld(new THREE.Vector3(0, 3.6, 0)), { who: 'one route', value: '0%', unit: `turned away, quick planner, q = ${h.run.split('/')[0]}, ${ctx.story.num.seedsPartA} nights<br>this night: ${h.turned_away_in_run['SP-Heu']} of ${h.requests_in_run}`, cls: 'sp' });
-        const b = pinNumber(bag, mp.group.localToWorld(new THREE.Vector3(0, 3.6, 0)), { who: 'split', value: '0%', unit: `turned away, quick planner, q = ${h.run.split('/')[0]}, ${ctx.story.num.seedsPartA} nights<br>this night: ${h.turned_away_in_run['MP-Heu']} of ${h.requests_in_run}`, cls: 'mp' });
+        const a = pinNumber(bag, sp.group.localToWorld(new THREE.Vector3(0, 7, 0)), { who: 'one route', value: '0%', unit: `turned away over ${ctx.story.num.seedsPartA} nights<br>tonight: ${h.turned_away_in_run['SP-Heu']} of ${h.requests_in_run}`, cls: 'sp' });
+        const b = pinNumber(bag, mp.group.localToWorld(new THREE.Vector3(0, 7, 0)), { who: 'split', value: '0%', unit: `turned away over ${ctx.story.num.seedsPartA} nights<br>tonight: ${h.turned_away_in_run['MP-Heu']} of ${h.requests_in_run}`, cls: 'mp' });
         countTo(bag, a.el.querySelector('.bignum'), 0, Math.round(N(ctx, 'brSPHeuqFive') * 100), { duration: instant ? 0.01 : 1.8, fmt: (v) => `${Math.round(v)}%` });
         countTo(bag, b.el.querySelector('.bignum'), 0, Math.round(N(ctx, 'brMPHeuqFive') * 100), { duration: instant ? 0.01 : 1.8, fmt: (v) => `${Math.round(v)}%` });
         ctx.audio.chord('s5');

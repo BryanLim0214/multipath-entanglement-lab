@@ -84,7 +84,7 @@ export default {
         { label: 'split: served', value: `${Math.round(N(ctx, 'pbTwoBranchMPnFourqNine') * 100)}%`, cls: 'mp' },
         { label: 'runs where splitting did better', value: `${ctx.story.num.pbBetterTwo} of ${ctx.story.num.pbRunsTwo}`, cls: 'mp' },
         { label: 'runs where it did worse', value: ctx.story.num.pbWorseTwo, cls: 'mp' },
-      ], 'map with two routes, big requests, good luck (q = 0.9); here we count requests served'));
+      ], 'two-route map, good luck; counting requests served'));
       const top = g.arc([1, 2, 3, 6], PALETTE.mp, { lift: 1.1, duration: 1.4 * d + 0.01, instant });
       g.arc([1, 4, 5, 6], PALETTE.mp, { lift: 1.1, duration: 1.4 * d + 0.01, instant });
       ctx.audio.sfx('served', g.worldPos(3), { voice: 'mp', deg: 2 });
