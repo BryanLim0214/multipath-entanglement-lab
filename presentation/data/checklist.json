@@ -1,6 +1,6 @@
 {
  "note": "Written by presentation/tools/snapshot_checklist.py from the tracker's last run and git history.",
- "tracker_run": "2026-11-28",
+ "tracker_run": "2026-11-29",
  "tracker_sha256": "f6a58e0f699b9b7bc1fa74d4fc92abe1a33137ee9aeed3d78bd91cd036aac865",
  "status": {
   "W1-notes": "PASS",
@@ -170,8 +170,8 @@
    "kind": "last commit"
   },
   "J10": {
-   "date": "2026-11-28",
-   "label": "Nov 28",
+   "date": "2026-11-29",
+   "label": "Nov 29",
    "hash": null,
    "kind": "tracker run"
   }

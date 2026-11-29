@@ -1,6 +1,6 @@
 # Beginner guide: many roads or one?
 
-For Panhapiseth Lim and Victor Akinmade (UTPB). Each idea starts with a kid picture, then the real version, then the math in plain words. A number marked "(source: ...)" is a result, and that file backs it.
+For Panhapiseth Lim and Victor Akinmade (UTPB). Each idea starts with a kid picture, then the real version, then the math in plain words. A number marked "(source: ...)" is a result, and that file backs it. Sections 7 to 10 explain the tools we used, our code file by file, how the files connect, and how we used AI.
 
 ## 1. The whole project in five sentences
 
@@ -75,7 +75,7 @@ So the hop limit is I = 4 middle towns, and the same formula gives exactly 10 fo
 
 **What it is.** Single path (SP) sends all n pairs over one route. Multipath (MP) splits them over edge-disjoint routes, which share no link but may share towns. A route's bottleneck is its smallest seat count, the most pairs it can carry.
 
-**The math.** If route k carries π_k pairs, then `π_1 + π_2 + ... = n`, and all requests together use at most C_ij seats on each link. In our hand-solved Toy 1, the routes from town 1 to town 5 have bottlenecks 2, 2 and 1, so 4 pairs fit on no single route but do fit as 2 + 2.
+**The math.** If route k carries π_k pairs, then `π_1 + π_2 + ... = n`, and all requests together use at most C_ij seats on each link. In our Toy 1 (a tiny test network), the routes from town 1 to town 5 have bottlenecks 2, 2 and 1, so 4 pairs fit on no single route but do fit as 2 + 2.
 
 ### 2.8 The best-possible planner (ILP)
 
@@ -200,7 +200,7 @@ Four weeks: reproduce the paper's core comparison, extend it once, and test the 
 **Choosing n.** Of 16 ranges tried, n = 2 always gave the MP-Heu Γ closest to the paper's Table I, with an RMSE (root-mean-square error, the typical miss) of 0.077. The first grid fit badly (best 0.163), so we widened it once, before computing any blocking ratio. BR was never used for tuning, so it stays a fair test (source: results/partA_summary.md).
 
 **How we tested it.**
-- Two toy networks were solved by hand and committed before any solver code; the ILP matches both. The heuristic repeats the paper's Fig. 1 step by step and ends with the seats of Fig. 1c.
+- Two toy networks were worked out step by step, with the AI giving hints, and committed before any solver code; an independent brute-force search confirmed the answers, and the ILP matches both (AI_LOG.md, 17 November). The heuristic repeats the paper's Fig. 1 step by step and ends with the seats of Fig. 1c.
 - The path and arc ILPs agree on 200 random windows, and brute force agrees on 150 cases.
 - In 1,372 audited windows the heuristic never beat the ILP on the paper's goal, and bugs planted on purpose ("canaries") are caught.
 - The ILP proved its answer best in all 750 runs, with 0 windows hitting the time limit (source: report/numbers.tex).
@@ -287,6 +287,18 @@ The live talk ("One request's night", in `presentation/`) follows request 9 of t
 
 ## 6. Our contribution
 
+**Whose work is what**
+
+| Part | From the paper | Ours |
+|---|---|---|
+| Model | the network, windows, requests, priority and hop limit, described in words | rebuilt in code from the text alone; 27 gaps written down as A1 to A27 |
+| Planners | the best-possible planner (MP-ILP) and the quick one (MP-Heu, its Algorithms 1 to 3) | both rebuilt; the one-route versions (SP-ILP, SP-Heu) and SP-SPF defined by us, because the paper leaves them out (A4) |
+| Settings | the small and large setups | the small setup run with 30 paired seeds (the paper used 10) |
+| Quantum steps | not simulated | Part B in QuNetSim: real swaps, our attempt budget, lost messages |
+| Extension | none | Part C: the last-chance rule, with the prediction written first |
+| Checks | none published | the referee, brute force, planted bugs, the audit, 864 test cases, the checklist |
+| Tools | | NetworkX, NumPy, PuLP, HiGHS and QuNetSim are existing tools; we connected them (section 7) |
+
 What is ours:
 - An independent rebuild from the text alone, with all 27 gaps written down and cited in the code, checked only against numbers the paper prints.
 - Seven slips in the paper, including the α_3 error, found by re-tracing Fig. 1.
@@ -294,7 +306,8 @@ What is ours:
 - A sensitivity study, run after Part A was frozen, pointing to a reading (pairs needed in every slot) close to the paper's blocking levels.
 - A Part B with real swap steps, an exact-math check of the wiring, and a result the paper does not cover: splitting did not help against message loss.
 - A pre-registered extension whose honest answer is "the rule is the cost", not "our rule wins".
-- A machine-checked tracker, a 5-page report with generated numbers, and a talk and slide deck (`slides/many_roads_or_one.pptx`) fed by the same numbers.
+- A machine-checked tracker, a 5-page report with generated numbers, two 3D talks, and two PowerPoint decks (`slides/many_roads_or_one.pptx` and `slides/what_we_built.pptx`), all fed by the same numbers.
+- An AI agent team with written roles and hard rules (section 10), and checks that do not depend on the AI's word.
 
 Limits:
 - Only the small setup was run.
@@ -303,11 +316,144 @@ Limits:
 - Part B is a qualitative check: ideal pairs, no measured fidelity, failures from our own budget, no real hardware.
 - Two explanations (unused saved seats, longer second routes) are untested, and the heuristic's gap under the per-slot reading is unexplained.
 
-## 7. The checklist
+## 7. The tools we used, and what each one does
+
+We wrote our own model, planners, checks and experiments. Everything else is an existing, free tool that we installed and connected. The versions are pinned (fixed) in `requirements.lock.txt` for Python and in `presentation/vendor/SOURCES.md` for the talks, so a rerun uses exactly the same versions.
+
+**For the experiments, the report and the checks**
+
+| Tool and version | What it is, in plain words | What we use it for | Where in our code |
+|---|---|---|---|
+| Python 3.11 | The programming language. | All experiments, tests and tools. We use 3.11 because QuNetSim breaks on 3.12 and later. | Everything in `src/`, `experiments/`, `partB_qunetsim/`, `tools/`, `tests/` |
+| NetworkX 3.3 | A library for networks of points joined by lines (graphs). | The 3×3 grid and the paper's Fig. 1 network; shortest routes; routes that share no link. The lab handout asks for it. | `src/qmp/model.py` (`grid`, `fig1_graph`), `core.py`, `ilp.py`; `partB_qunetsim/topologies.py`, `routing.py` (`k_disjoint_paths`) |
+| NumPy 1.26.4 | Fast number crunching and random numbers. | The dice: which tries work on a link (a binomial draw), when requests arrive (a Poisson draw), tie-breaks. Every draw starts from a seed, so every run can be repeated exactly. | `model.py` (`sample_capacity`, `make_requests`), `heuristic.py`, `sim.py`, `stats.py`; `partB_qunetsim/budget.py` |
+| PuLP 2.9.0 | A library that writes an optimization problem as equations. | Builds the best-possible planner (the ILP), in two equivalent forms. | `src/qmp/ilp.py` only (`solve_arc`, `solve_path`, `solve_single_path`) |
+| HiGHS 1.7.2 (`highspy`) | A free solver: it finds the provably best answer to those equations. | Solves every ILP, with one thread and zero gap so answers repeat exactly. CBC, the solver that ships with PuLP, cross-checks it on the toy networks. The paper used CPLEX, a commercial solver. | Called by PuLP inside `ilp.py` (`_make_solver`); `tests/test_toys.py` runs both solvers |
+| QuNetSim 0.1.3.post1 (with EQSN 0.0.8) | A simulator of a quantum network: hosts that send qubits and ordinary messages to each other. | Part B: makes pairs on links (`send_epr`), swaps (a real Bell measurement: `cnot`, `H`, `measure`), sends the two correction bits, applies the X or Z fix; its own router for one route and its routing hook for our split; its `packet_drop_rate` for lost messages. Installed as it is, never changed. EQSN is the qubit engine underneath; it starts one process per qubit, which is why Part B needs so much memory. | `partB_qunetsim/topologies.py`, `delivery.py`, `routing.py`, `run_partB.py` |
+| SciPy 1.13.1 | A science and statistics library. | The t-distribution behind every 95% confidence interval. | `src/qmp/stats.py` (`mean_ci`, `paired_diff_ci`) |
+| pandas 2.2.2 | Tables of data in code, like a spreadsheet. | Reads the results files and summarizes them. | `experiments/analysis.py`, `make_figures.py`, `outputs.py`; `partB_qunetsim/report_partB.py` |
+| matplotlib 3.8.4 | A library that draws charts. | Figures F0 to F4 and S0, all in one shared style. | `experiments/make_figures.py`, `make_story_figure.py`, `partB_qunetsim/report_partB.py`; style in `figures/qmp.mplstyle` |
+| PyYAML 6.0.1 | Reads plain-text settings files (YAML). | Experiment settings, the paper's printed numbers, the checklist. | `experiments/common.py`, `outputs.py`, `tools/check_tracker.py` |
+| pytest 8.2.2 | Runs our automatic tests and reports pass or fail. | 864 test cases when we counted on 29 November 2026. | `tests/`; run `.venv\Scripts\python.exe -m pytest -q` |
+| LaTeX (MiKTeX) | Turns `.tex` text files into PDFs. | The 5-page report, the Beamer slides and the printed talk script. | `report/main.tex`, `slides/main.tex` |
+| GitHub and GitHub Actions | Stores the code and its full history; reruns checks on every upload. | The shared repository. `.github/workflows/ci.yml` runs the slop linter, the tests and the checklist on Python 3.11 after every push. | `.github/workflows/ci.yml` |
+
+**For the 3D talks and the decks**
+
+| Tool | What it is | What we use it for | Where |
+|---|---|---|---|
+| three.js 0.187 | Draws 3D scenes in a web browser, with WebGPU or the older WebGL2. | The whole 3D stage of both talks. | `presentation/js/world/stage.js` and about 20 more files |
+| GSAP 3.15.1 | Smooth animation. | Camera moves and captions. | `presentation/js/main.js`, `ui/hud.js`, `world/rails.js` |
+| Tone.js 15.1.22 | Makes music and sound in the browser. | The live score of the first talk, played from our real traces. | `presentation/js/audio/engine.js` |
+| Playwright (not pinned) | Lets a script drive a real Chrome browser. | The scene audit, the smoke run, the backup video, and clean frames for the decks. | `presentation/tools/audit.mjs`, `smoke.mjs`, `record_backup.mjs` |
+| pptxgenjs (not pinned) | Writes PowerPoint files from code. | Both PowerPoint decks. It also needs a theme helper named by the `APPLY_THEME` setting, which is not in the repository. | `slides/deck/build_pptx.js`, `slides/deck/build_v3_pptx.js` |
+| Claude Code and Codex | AI assistants. | See section 10. | `.claude/agents/`, `AI_LOG.md` |
+
+## 8. Our code, file by file
+
+**The engine for Parts A and C** (`src/qmp/`)
+- `model.py` builds the networks (`grid`, `fig1_graph`), cuts time into windows, rolls each link's tries (`sample_capacity`: Binomial(M, q)), makes the requests (`make_requests`), and works out each request's eligible windows and its priority ρ (`rho_for`).
+- `fidelity.py` holds the Werner formula and gives the hop limit (4 middle towns for f = 0.78).
+- `core.py` holds the shared data types (a request, one window's input, one plan) and the referee, `validate()`. The referee lists every broken rule of a plan in plain words: a request that is not waiting, a request placed twice, a route with a missing link, two routes sharing a link, a link asked for more pairs than it made, too many middle towns, pairs that do not add up to n. It does not check the spare-seat rule δ; a test records that on purpose.
+- `heuristic.py` is the paper's quick planner (its Algorithms 2 and 3): `alpha_scores` scores the next town, `greedy_walk` and `find_paths` find routes, `choose_split` applies the spare-seat limit (at most floor(bottleneck/δ) pairs per route), and `delta_for` is our Part C rule. It also has the fewest-hops baseline SP-SPF.
+- `ilp.py` is the best-possible planner through PuLP: `solve_arc` (the paper's form), `solve_path` (an equivalent, faster form we use for the headline results), `solve_single_path` (one route only). A hidden "canary" switch removes one rule so the tests can prove they notice.
+- `sim.py` is the window loop (the paper's Algorithm 1). For each window it rolls the links, collects the waiting requests, asks the planner for a plan, sends the plan to the referee through `check_legal` (one illegal plan stops the whole run), and records who was served. `summarize` gives the blocking ratio and Γ.
+- `stats.py` gives averages with 95% confidence intervals, and the paired difference between two methods.
+
+**Running the experiments** (`experiments/`)
+- `methods.py` names the 8 methods: SP-SPF, SP-Heu, MP-Heu, SP-ILP, MP-ILP, and the Part C variants MP-Heu-d1, MP-Heu-deadline and MP-ILP-delta. Each ILP window has a 60-second limit.
+- `configs/*.yaml` hold the settings: small (3×3, 60 requests, M = 6, T = 100, t_c = 10, 30 seeds), load (20 to 100 requests at q = 0.7), partC, calibration, and large (5×5, set up but not run).
+- `calibrate_n.py` chooses n = 2 using Γ only. `run_partA.py` runs Part A. `audit_invariants.py` checks every window (the 1,372-window audit). `run_partC.py` runs the extension. `sensitivity.py` tests the other readings of the paper, after Part A was frozen. `analysis.py` computes the pre-registered verdict. `make_figures.py`, `outputs.py` and `make_story_figure.py` write the figures and the report's number files.
+
+**Part B** (`partB_qunetsim/`)
+- `topologies.py` builds the chain, the two-branch network and the 3×3 grid, and the QuNetSim hosts.
+- `budget.py` is our attempt budget (A22): M tries per link per window, each landing with chance q, seeded so one route and several routes see the same dice.
+- `delivery.py` delivers one end-to-end pair hop by hop: `make_hop_pair`, `bell_measure`, `swap_and_correct`, `check_correlation`. `serve_request` is all or nothing.
+- `routing.py`: `sp_route` uses QuNetSim's own router; `k_disjoint_paths` (ours) finds routes that share no link; `split_pairs` spreads the pairs evenly.
+- `analytic.py` works out the exact success chance on the two-branch network, to check the simulator.
+- `run_partB.py` runs experiments E1 to E4 with seeds 1 to 20; `report_partB.py` writes the summary, figure F3 and `report/partB.tex`.
+- `probes/` are the Week 1 tests (P1 to P8) of what QuNetSim really does, before we relied on it.
+
+**Running everything**: `run_all.py --quick` (3 seeds, q = 0.5 and 0.9, results in `results/quick/`) or `run_all.py --full`. The full run does not include `sensitivity.py`, the QuantumLab exporter, the checklist snapshot, LaTeX or the decks; those are run separately.
+
+**Tools** (`tools/`): `check_tracker.py` runs every checklist item; `check_runs.py` checks there are enough seeds; `check_report.py` checks the page count; `lint_slop.py` rejects em dashes, emoji and hype words; `run_safe.ps1` runs one step at a time and refuses to start with less than 8 GB of free memory.
+
+**Tests** (`tests/`): 20 files, 864 test cases when counted on 29 November 2026 (`.venv\Scripts\python.exe -m pytest --collect-only -q`).
+- Small worked networks and the paper's Fig. 1: `test_toys.py`, `test_heuristic_toys.py`, `test_fig1_example.py`, `test_fidelity.py`.
+- The ILP is right: its two forms agree on 200 random windows (`test_ilp_equivalence.py`), and an independent program that tries every possible answer agrees on 150 cases (`test_bruteforce.py`).
+- The quick planner never beats the best-possible one: `test_invariants.py`, `test_heuristic_invariants.py`.
+- The referee: `test_core_validate.py`.
+- Planted bugs: `test_canaries.py`, `test_canaries_engine.py`. Each one breaks the code on purpose, and the tests must fail.
+- The model and the loop: `test_model.py`, `test_sim.py`, `test_methods_smoke.py`. Part B: `test_partB.py`, `test_partB_paths.py`.
+- The talks: `test_presentation.py`, `test_presentation_v3.py` (the data file equals a fresh export, no number is typed into a script, the code shown on screen matches the source).
+- QuantumLab: `test_quantumlab_data.py`, `test_codelab.py`.
+
+**The talks, decks and report**
+- `presentation/`: two live 3D talks in the browser. `index.html` opens "Many roads or one?" (one request's journey); `index.html?v3` opens "How we checked it" (what we did, step by step), with its printed script in `presentation/story/SCRIPT_V3.md`. Its tools: `export_story.py` (the data file), `export_script_md.py` (the printed script), `audit.mjs` (a program that walks every step and checks the layout), `smoke.mjs` (plays every step on two kinds of graphics).
+- `slides/`: the Beamer slides (`main.pdf`) and two PowerPoints: `many_roads_or_one.pptx` (9 slides, the hand-in deck) and `what_we_built.pptx` (10 slides: our work, our agent team, our findings and checks), each built by a script in `slides/deck/`.
+- `report/`: the 5-page IEEE-style report. Every number in it comes from generated files (`numbers.tex`, `partB.tex`, `sensitivity.tex`, `story.tex`).
+- `quantumlab/`: an interactive teaching site (not graded).
+
+## 9. How the files connect: from a run to the talk
+
+1. Run `run_all.py --full` (on a smaller machine, `tools/run_safe.ps1`, one step at a time).
+2. `calibrate_n.py` picks n = 2 and writes `results/calibration_choice.yaml`.
+3. `run_partA.py` writes `results/partA_small.csv`, `partA_load.csv` and `results/traces/*.json` (a window-by-window trace of 45 runs, which the talks replay).
+4. `audit_invariants.py` writes `results/partA_invariants.csv`.
+5. `run_partC.py` writes `results/partC.csv` and `results/partC_verdict.md`.
+6. `run_partB.py` writes `results/partB.csv`; `report_partB.py` turns it into figure F3 and `report/partB.tex`.
+7. `make_figures.py` draws figures F1, F2 and F4 and writes `report/numbers.tex`: every number the report prints, as a named LaTeX macro.
+8. `export_story.py` reads those files and writes `presentation/data/story.json`, the one data file that both talks and both decks read.
+9. LaTeX turns `report/main.tex` into the PDF; the talks fill every `{{key}}` from `story.json`; the deck scripts read it too.
+
+No result is typed anywhere: change a result, rerun the chain, and the report, the talks and the decks change together. Tests fail if `story.json` differs from a fresh export, if the printed script is out of date, or if code shown on screen no longer matches its source file.
+
+## 10. How we used AI: our agent team
+
+**Who did what**
+- **We, the two students,** set the goals, approved each plan, made the key choices (which reading of the paper, which extension), and decided what to keep.
+- **Claude Code** (Claude, by Anthropic) was the lead agent. It read the handout, the paper and QuNetSim's source, wrote plans, split the work into small tasks, drafted code, tests and documents, ran the experiments and the checks, and reported back.
+- **Three helper roles,** each a short written prompt in `.claude/agents/`. The lead agent hands them tasks. They are prompts, not people.
+  - **Builder** (`builder.md`): implements exactly one task, tests first; touches only the files the task names; cites an assumption number for every modelling choice; checks every QuNetSim, PuLP or NetworkX function in the installed source code instead of guessing. It may read, write and run code.
+  - **Hostile reviewer** (`hostile-reviewer.md`): "Reviewer #2 plus strictest advisor". It can only read. It runs the tests and the checklist, then hunts for lost marks, overclaims and errors with a fixed rubric (lab rules, order of work, correctness, honesty). Every finding cites a file and line. It ends with PASS, PASS-WITH-ISSUES or FAIL.
+  - **Showrunner** (`showrunner.md`): it can only read. It checks each talk scene against the script, the 10-minute budget, the source of every number, honesty and live robustness.
+- **Codex** (OpenAI) gave four outside critiques, in a read-only sandbox: of the first talk's frames and code, of a later version's frames, of the plan for the second talk, and of the slides of `what_we_built.pptx` (`AI_LOG.md`, 27 to 29 November).
+- **ChatGPT** made the 49-page study PDF; Claude then checked it against the repository (`AI_LOG.md`, 28 November).
+
+**How a task flowed**
+1. **Plan.** A written plan, approved by us. Big plans were also critiqued; that is how our first extension idea was rejected.
+2. **Build.** Builder agents, side by side only when their files do not overlap.
+3. **Review.** The hostile reviewer for code and claims, the showrunner for talk scenes, Codex for outside eyes.
+4. **Machine checks.** The tests, the referee, the audit, the checklist, the slop linter, and for the talks the layout audit and the smoke run.
+5. **Log.** One row in `AI_LOG.md`: what we asked for, what came back, and what we kept, changed or rejected.
+
+**How we prompted**
+1. **One role, one job, least access.** The reviewers cannot edit anything; a builder works on one task at a time. ("Touch only the files your task names.")
+2. **Evidence, not trust.** Every finding cites a file and line, and every library call is checked in the installed code. ("Never guess a function name.")
+3. **Stop instead of guessing.** A modelling choice that is not in our assumption list stops the work until we decide. ("If you need a choice that has no A-number, stop and report it.")
+4. **Numbers only from data.** No number is typed into a talk or the report; tests fail if one is. ("Numbers come from code in `results/`.")
+5. **Plan, critique, then build,** and write the prediction before the result.
+
+**What the AI did not decide.** Whether a result is true. That comes from the tests, the referee, the audit and the checklist. The Part C prediction was committed on Nov 17 at 19:51, before the first Part C result on Nov 18 at 13:56, and the checklist checks that order from the git history (source: presentation/data/story.json).
+
+**The AI log** (`AI_LOG.md`): 35 rows (7 on 17 November, 11 on 18 November, 9 on 27 November, 7 on 28 November, 1 on 29 November); 9 of them record a rejection. Examples:
+- **Kept:** the hand-built hop-by-hop swap, with a real Bell measurement, classical bits and a Pauli correction (17 November).
+- **Changed:** a review found that the one-route ILP hit its 60-second limit in 193 windows while the report said "solved to optimality"; an equivalent model now proves every window optimal (18 November).
+- **Changed:** a claim that blamed the quick planner's gap on greedy search alone was corrected (18 November).
+- **Rejected:** our first extension idea (fidelity-aware paths), after a critical review showed it was true by construction (17 November).
+- **Rejected:** Codex's suggestion to turn the 3D landscape into a flat chart (27 November).
+- **Rejected:** hiding layout problems in the talk instead of fixing them (28 November).
+
+**Know these before you are asked**
+- The log is a summary of each piece of work, not a record of every single request.
+- The report's AI-use statement names Claude only. Codex was used only to critique the talks and the deck; add one line to the report if the rules ask you to name every tool.
+- The reviewers' verdicts were not saved: `.agent/REVIEW_LOG.md` holds only a header.
+
+## 11. The checklist
 
 `tracker.yaml` pairs every requirement in the lab handout, plus some of our own, with a machine check, and `tools/check_tracker.py` runs them all (`.venv\Scripts\python.exe tools\check_tracker.py`). A check asks whether a file exists or contains given text, whether a command such as the tests succeeds, whether one file was committed before another, whether code came before the approval date, or whether a manual item has recorded evidence. Each item gets PASS, FAIL, TODO (not due yet) or MANUAL (needs a person). PASS means the evidence exists now; the results are saved with the git commit to `.agent/TRACKER_STATUS.md`.
 
-**Status: 50 of 51 items pass** (source: presentation/data/checklist.json).
+**Status: 52 of 54 items pass** (source: presentation/data/checklist.json).
 
 | Group | Items | What is checked |
 |---|---|---|
@@ -319,25 +465,30 @@ Limits:
 | Quality | 1 | `tools/lint_slop.py` finds no em dashes, emoji or hype words |
 | Deliverables | 7 | 3 to 5 plots, 4 to 6 page report with outline and limitations, slides, quick rerun, human rerun |
 | Live talk | 9 | numbers from results, script tests, citations, storyboard, asset credits, hand-in deck, scene audit, smoke test, backup video |
+| Second talk | 3 | its script tests, its layout audit, its smoke run |
 
-**The one manual item** is D-rerun-human: a real person rerunning the code from the README. The automatic version (`run_all.py --quick`) passes, but a classmate still has to do it. Also know that the advisor-approval item passes on a record the team wrote (`docs/approvals/scope_approval.md`); the advisor's own reply is not stored in the repository.
+**The two manual items** are D-rerun-human, a real person rerunning the code from the README (the automatic version, `run_all.py --quick`, passes, but a classmate still has to do it), and P-backup, a new recording of the first talk's backup video (the talk changed after the last recording). Also know that the advisor-approval item passes on a record the team wrote (`docs/approvals/scope_approval.md`); the advisor's own reply is not stored in the repository.
 
-## 8. Questions you may be asked
+## 12. Questions you may be asked
 
 1. **Did the paper's main claim hold?** Yes, in direction: splitting blocked fewer requests at every q and load in Part A, and served more in Part B when links were short of capacity. Under QuNetSim's message loss it did not help.
 2. **Why are your blocking ratios so much lower?** The paper omits what sets the load (n, K, the arrival model), so our network is much less busy. Reading n as needed in every slot gives 0.19 and 0.35 at q = 0.9, near the paper's 0.27 and 0.42, but only the authors' code could confirm it.
 3. **Why is your quick planner so far behind the ILP?** The ILP with the spare seat blocks 0.18 and the heuristic without it 0.09, against 0.48 with both. The greedy walk and the spare seat together cost far more than either alone.
 4. **Did you tune n to get the answer you wanted?** No. It was chosen only on MP-Heu's Γ, and no blocking ratio was computed while choosing.
-5. **How do you know your ILP is correct?** It matches two toy networks solved by hand before any solver code existed. Two ILP forms and a brute-force search agree, and planted bugs are caught.
+5. **How do you know your ILP is correct?** It matches two toy networks whose answers were fixed before any solver code existed and confirmed by a brute-force search. Its two forms agree on 200 random windows, an every-answer search agrees on 150 more cases, and planted bugs are caught.
 6. **Where does the limit of 4 middle towns come from?** The Werner model gives 0.781 for 5 links and 0.746 for 6, against the needed 0.78. The paper prints the limits but no formula; ours reproduces both (4 and 10), so we call it inferred.
 7. **Can the quick planner ever beat the ILP?** Never inside one window on the paper's goal (1,372 checked). Over a whole run it can tie, because the ILP is only best per window: δ = 1 closes 1.01 of the gap at q = 0.6.
 8. **Why not use QuNetSim's own loss setting and swap?** Its link loss never touches pairs in swap mode, its drop rate also loses ordinary messages, and faults injected into its swap crash it. We still ran the drop rate (E4) and checked our swap against the built-in one.
 9. **Why does multipath lose under packet loss on the grid?** Probably because for half the node pairs the second route is two links longer, so more packets can be lost; we did not test this separately. Where both routes have 3 links, the methods tie exactly.
 10. **Why can't Part A and Part B numbers be compared?** Part A plans with the seats known; Part B fixes routes first, then attempts succeed or fail. Part B also has no ILP, priority or fidelity, and smaller workloads.
 11. **Your hypothesis was supported. Is the extension a win?** Not really: dropping the spare seat for everyone cut blocking by 0.39 at q = 0.5, against 0.23 for our last-chance rule. So the rule itself is the cost.
-12. **How did you use AI?** Claude, through Claude Code, surveyed QuNetSim's source, drafted code, tests and documents, ran experiments and reviewed our work. Every result was checked against tests or hand-worked answers, and `AI_LOG.md` lists what we kept, changed or rejected.
+12. **How did you use AI?** Claude, through Claude Code, was our lead agent, with three helper roles written as prompts (builder, hostile reviewer, showrunner); Codex gave outside critiques of the talks and the deck. It surveyed QuNetSim's source, drafted code, tests and documents, ran experiments and reviewed our work. Every result was checked by the tests, the referee, a brute-force search and the audit, and `AI_LOG.md` lists what we kept, changed or rejected (section 10).
+13. **Did AI write your code?** It drafted much of the code, tests and text to our written instructions. We set the goals and the rules, read the code, checked every result with programs that do not trust the AI, and logged what we kept, changed or rejected. We must be able to explain every line.
+14. **How do you know the AI did not make up a number?** No number is typed. Every number comes from `results/` through generated files, and tests fail if the talk or the decks differ from a fresh export.
+15. **What did each agent do?** The builder built one task at a time with tests; the hostile reviewer only read, and hunted for mistakes and overclaims; the showrunner checked the talks; Codex gave outside critiques. The lead agent, Claude Code, planned and ran the checks; we approved the plans and decided.
+16. **What do NetworkX, NumPy, PuLP, HiGHS and QuNetSim do?** NetworkX holds the map, NumPy rolls the dice from a seed, PuLP writes the best-possible plan as equations and HiGHS solves them, QuNetSim simulates the quantum steps. Section 7 has the full list.
 
-## 9. Glossary
+## 13. Glossary
 
 - **A-number (A1 to A27):** a recorded choice where the paper is silent.
 - **α (alpha):** the heuristic's score for the next town.
@@ -375,7 +526,32 @@ Limits:
 - **SP-SPF:** the fewest-hops single-route baseline.
 - **Swapping:** joining two short pairs into one longer pair.
 - **t_c, T, window:** cut-off in slots, total slots, one round of t_c slots.
-- **Toy network:** a tiny network solved by hand to test code.
+- **Toy network:** a tiny network whose best answer was fixed before any solver code, used to test the code.
 - **Tracker:** `tracker.yaml`, requirements with machine checks.
+- **Agent, lead agent:** an AI given a role, rules and tools; Claude Code led, and handed tasks to the builder, the hostile reviewer and the showrunner.
+- **Brute force:** trying every possible answer on a small case, to check a smarter program.
+- **CI:** two meanings here: confidence interval, and continuous integration (GitHub rerunning our checks after every upload).
+- **Claude Code, Codex:** Anthropic's AI coding assistant (our lead agent); OpenAI's (our outside critic).
+- **Exporter, story.json:** `presentation/tools/export_story.py`, which writes `story.json`, the one data file the talks and decks read.
+- **Percentage point:** the difference between two percentages: 48% to 25% is a drop of 23 percentage points.
+- **Pinned version, lock file:** a fixed version of a library, listed in `requirements.lock.txt`, so a rerun installs the same thing.
+- **Prompt, role file:** the written instructions an agent follows; ours are in `.claude/agents/`.
+- **Referee (checker):** `core.validate`, which rejects any plan that breaks a rule.
+- **Test case:** one automatic check that passes or fails; pytest runs them all.
+- **Virtual environment** (`.venv`): a private copy of Python 3.11 and our libraries for this project only.
+- **WebGPU, WebGL2:** the newer and the older way a browser draws 3D graphics.
+
+**Two names for the same thing.** The first talk and parts of this guide use friendly words; the second talk and the code use the real terms.
+
+| Friendly word | Real term | Meaning |
+|---|---|---|
+| town | station (node) | a repeater or router |
+| road | link | a quantum channel between neighbours |
+| round | window | t_c = 10 slots; unused pairs expire at its end |
+| paper plane | try | one attempt to make a pair on a link (M = 6 per window) |
+| luck | q | the chance one try works; we set it |
+| seat | short pair | a pair made across one link, used once |
+| night | run | one full simulation of T = 100 slots |
+| same dice | seed | the starting number that fixes a run's random draws |
 - **Werner model:** our inferred fidelity formula.
 - **Wilson interval:** a CI for a yes-or-no rate, valid near 0 and 1.

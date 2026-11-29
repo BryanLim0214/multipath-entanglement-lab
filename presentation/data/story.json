@@ -14,8 +14,8 @@
    "src/qmp/model.py": "f370a8480800e5192ec88e0714237083f8a4a2d8bdaadd071fc20cf3a01d3f85",
    "src/qmp/sim.py": "62d627869071ffb66f132f0ee5043d919396beb4fb480b9f5981bfbbd45beee1",
    "requirements.lock.txt": "50d5c538350a9bc42855a55022c52759a4277eda31461daeae78e2a159d05fdb",
-   "README.md": "48718781219546bb351ee81de2ba571096a2835659468318b9c171c3d0116772",
-   "AI_LOG.md": "2f23ee2852476a4c08ce83ec959397a7b2278dab55f04be0895577fe5130e80a",
+   "README.md": "86ed4220e19a6e4ca66a7c2bfd03c12da0d4357c7b52c1ddfd5218f079c540d6",
+   "AI_LOG.md": "447ec6a17fe7205dd28c8a13ace2f493b4a722c0e6e4ddc35af5f282888b5a15",
    "experiments/configs/small.yaml": "6e8f747dc65c5e5b70661343ab5aa776abbadfaad1d5d7d06029ff700ca81786",
    "experiments/configs/load.yaml": "d3d085690aed299f338c2099db7903f2df330d82c1ab51aebd80286d3516bd10",
    "results/calibration_choice.yaml": "5a0f953cbecf9227ee35982cb1f80caadfd3046efaa005f85edfeb6b18d7b02f",
@@ -28,7 +28,7 @@
    "ASSUMPTIONS.md": "5d840260858ee3ae481be4a9bb4319e9d41394eae2a8d7e2f4ba327e1a33c85e",
    "presentation/story/sources.md": "3c5333043114a195190d89da97f65f1e9d884773f488586ee4394ecb1abb5997",
    "presentation/story/journey.json": "6381f80b866432a1ce14d825675dcfc4420f23107836170bb111133f504095af",
-   "presentation/data/checklist.json": "2bea6b380e155c772d72d530ec974be3e5697d9d144544355b3fd645c073d38f"
+   "presentation/data/checklist.json": "0c86f488912e5052e21c3ff121f911f263d584f0bb63523d5a49f95be98315a9"
   }
  },
  "num": {
@@ -1851,8 +1851,8 @@
   {
    "kind": "work",
    "id": "J10",
-   "label": "Nov 28",
-   "date": "2026-11-28",
+   "label": "Nov 29",
+   "date": "2026-11-29",
    "hash": null,
    "dated_by": "tracker run",
    "title": "The checklist",
@@ -2553,6 +2553,14 @@
     "kept": "After reading every screenshot at 16:9 and 4:3.",
     "changed": "Codex's plan critique (never show the paper's numbers beside ours as if they compare; the simulator tests are separate experiments, so our example request does...",
     "rejected": "A separate \"glossary\" scene; each word is defined where its object first appears."
+   },
+   {
+    "date": "2026-11-29",
+    "task": "Make a 10-slide PowerPoint about our own work and our AI agent team, with at most one background slide, 3D stills and smooth transitions, and nothing about...",
+    "outcome": "`slides/what_we_built.pptx` (10 slides, Morph transitions, frames from both talks, native charts, real code, speaker notes), built from `story.json` by...",
+    "kept": "After rendering every slide in PowerPoint and an outside critique of the slides by Codex.",
+    "changed": "After Codex, \"a cut of 23%\" became \"23 percentage points\", the swap definition now says the two short pairs are used up (not the station), claims are bounded...",
+    "rejected": "Codex's suggestion to move the findings before the agent-team slides, because the agent team is what this deck is about."
    }
   ],
   "agents": [

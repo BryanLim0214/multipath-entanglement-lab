@@ -63,6 +63,8 @@ A PowerPoint version to hand in is [`slides/many_roads_or_one.pptx`](slides/many
 
 A second, shorter-to-follow 3D talk shows what we did rather than telling a story: the setup (paper, GitHub, Python 3.11, the libraries and what each one does), one window of our model in real code snippets, the five planners, a swap in the simulator, our one-rule change, how we checked ourselves, and how we used AI. It uses one vocabulary of real terms (slot, window, try, q, run, seed, setting), each defined in plain words when it first appears. Open it with `?v3`: `http://localhost:8765/presentation/index.html?v3`. The presenter script, with what to say and short answers to likely questions, is [`presentation/story/SCRIPT_V3.md`](presentation/story/SCRIPT_V3.md) (generated from `presentation/story/script_v3.json`).
 
+A second PowerPoint, [`slides/what_we_built.pptx`](slides/what_we_built.pptx), has 10 slides about our own work: what we built, our AI agent team and how we prompted it, what we found, our extension, how we checked it, and the 3D talks, with one background slide. It uses Morph transitions, frames from both talks, native charts, real code lines and speaker notes. `slides/deck/build_v3_pptx.js` rebuilds it from `story.json` (it needs pptxgenjs and the theme helper named by `APPLY_THEME`).
+
 ## Setup (Windows, Python 3.11)
 ```powershell
 py -3.11 -m venv .venv
@@ -101,6 +103,6 @@ QuNetSim starts one process per qubit, so never run Part A and Part B at the sam
 | `.claude/agents/` | The AI agent roles used: `builder`, `hostile-reviewer` and `showrunner` (see `AI_LOG.md`) |
 
 ## AI use
-AI assistants were used under the lab's rules. Every request and every accept/change/reject decision is logged in [`AI_LOG.md`](AI_LOG.md).
+AI assistants were used under the lab's rules. Each piece of AI-assisted work, and what we kept, changed or rejected, is summarized in [`AI_LOG.md`](AI_LOG.md). How the agent team worked (the lead agent, the three roles, the outside critic, the rules in their prompts) is explained in [`docs/GUIDE.md`](docs/GUIDE.md), section 10.
 
 The source PDFs are not committed, for copyright reasons.

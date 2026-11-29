@@ -1,5 +1,5 @@
 /**
- * Scene s9, "How we checked ourselves". Four checks appear over the bench one after another, then
+ * Scene s9, "How we checked ourselves". Three automatic checks appear over the bench one after another, then
  * the project checklist (the lab handout turned into items a program checks), with the open items
  * named in plain words. Counts come from story.json (checklist snapshot and the invariant audit).
  */
@@ -16,7 +16,7 @@ const PLAIN = {
   'P-script': "The first talk's script check",
 };
 const SHOWN = [
-  ['A-toy-match', 'Cases solved by hand match the solver'],
+  ['A-canaries', 'Planted bugs are caught by the tests'],
   ['C-hypothesis-first', 'Prediction written before any result'],
   ['C-same-baselines', 'Same seeds for every method'],
   ['D-rerun', 'The quick rerun works from the README'],
@@ -37,10 +37,9 @@ export default {
       await fly(ctx, SHOTS3.bench(ctx), instant, { duration: 2.6 });
       if (!ok()) return;
       const checks = [
-        [[-8.6, 3.4, -1.2], 'Solved by hand', 'two tiny networks, before any solver code'],
-        [[-3.0, 3.4, -1.2], 'Brute force', 'a second program tries every answer on small cases'],
-        [[2.6, 3.4, -1.2], 'Planted bugs', 'broken versions on purpose: the tests catch them'],
-        [[8.2, 3.4, -1.2], 'Audit', F(ctx, '{{auditWindows}} windows checked, {{auditViolations}} violations')],
+        [[-5.8, 3.4, -1.2], 'Brute force', 'a second program tries every answer on small cases'],
+        [[-0.2, 3.4, -1.2], 'Planted bugs', 'broken versions on purpose: the tests catch them'],
+        [[5.4, 3.4, -1.2], 'Audit', F(ctx, '{{auditWindows}} windows checked, {{auditViolations}} violations')],
       ];
       for (const [at, name, job] of checks) {
         card(bag, at, name, job, { cls: 'ext', anchor: 'center' });

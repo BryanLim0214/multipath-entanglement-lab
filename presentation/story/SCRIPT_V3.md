@@ -439,14 +439,14 @@ Scene s9, 40 s.
 
 **s9.1**
 
-**On screen**: We checked answers by hand, by brute force, and with planted bugs.
+**On screen**: We checked answers by brute force, with planted bugs, and with an audit.
 
-**Say**: Before writing the solver, we solved two tiny networks by hand. A second program tries every possible answer on small cases and must agree. We plant bugs on purpose to prove our tests catch them. And in every one of 1372 windows we checked, the quick planner scored no higher than the best-possible planner: 0 violations.
+**Say**: A second program tries every possible answer on small cases, and the solver must agree with it. We plant bugs on purpose to prove our tests catch them. And in every one of 1372 windows we checked, the quick planner scored no higher than the best-possible planner: 0 violations.
 
 **If asked**:
 - Q: Does this prove the model is right? A: No. It shows the code follows our rules. Whether the rules match real hardware is a separate question.
 
-Shot: checks: the change card slides past four stops: a hand-solved sheet, a brute-force grid, a planted bug caught, the audit counter.
+Shot: checks: three cards appear over the bench: a brute-force search, a planted bug caught, the audit counter.
 
 Notes: The planted bugs are the strongest point: tests that never fail prove nothing.
 
@@ -513,7 +513,7 @@ Notes: Stop talking on the final frame and take questions.
 - In the simulator, a middle station swaps: it measures its two qubits and its neighbours end up linked.
 - Splitting helped when tries were scarce, but on the grid it did worse when messages were lost.
 - Our change lifts the sharing limit on a request's last chance. It helped; lifting the limit everywhere helped more.
-- Checks: cases solved by hand, a brute-force search, planted bugs, and one checker for every plan.
+- Checks: a brute-force search, planted bugs, an audit, and one checker for every plan.
 - AI drafted and reviewed to our instructions; our log records what we kept, changed or rejected.
 
 ## Vocabulary
