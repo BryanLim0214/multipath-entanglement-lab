@@ -51,7 +51,7 @@ export default {
       [[m.x + 1.8, 3.35, m.z - 1.6], `NumPy ${ver.numpy}`, 'rolls the dice for every try', 'mp'],
       [[m.x + 0.1, 4.55, m.z - 1.8], `PuLP ${ver.pulp} + HiGHS ${ver.highspy}`, 'write and solve the best-possible plan', 'mp'],
       [[s.x + 0.4, 3.35, s.z - 1.6], `QuNetSim ${ver.qunetsim}`, 'simulates the real quantum steps', 'ext'],
-      [[TRAYS.change.x, 3.35, TRAYS.change.z - 1.6], 'Our own code', 'the model, the planners and every check', ''],
+      [[TRAYS.change.x, 3.35, TRAYS.change.z - 1.6], 'Code our AI agents wrote', 'the model, the planners and every check, to our instructions', ''],
     ];
     for (const [at, name, job, cls] of cards) {
       card(bag, at, name, job, { cls, anchor: 'center' });

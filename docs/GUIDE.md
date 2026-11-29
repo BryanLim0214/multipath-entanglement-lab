@@ -1,11 +1,13 @@
 # Beginner guide: many roads or one?
 
-For Panhapiseth Lim and Victor Akinmade (UTPB). Each idea starts with a kid picture, then the real version, then the math in plain words. A number marked "(source: ...)" is a result, and that file backs it. Sections 7 to 10 explain the tools we used, our code file by file, how the files connect, and how we used AI.
+For Panhapiseth Lim and Victor Akinmade (UTPB). Each idea starts with a kid picture, then the real version, then the math in plain words. A number marked "(source: ...)" is a result, and that file backs it. Sections 7 to 10 explain the tools, the code file by file, how the files connect, and how we used AI.
+
+**Who did the work, in one line.** We, the two students, directed the project and made the decisions; AI agents (Claude Code and its helper roles) wrote all the code, the tests and most first drafts; programs (the tests, the referee, the audit, the checklist) decided whether a result stands. When this guide says "we built" or "we ran", read it as "we had our agents build or run it, and we checked it". Section 10 explains exactly who did what.
 
 ## 1. The whole project in five sentences
 
 1. A 2024 paper by Halder, Matus and Fettweis says a quantum network turns away fewer requests for entangled pairs if each request may split its pairs over several routes at once.
-2. In Part A we rebuilt the paper's model in Python, wrote down 27 details it leaves out, and compared a best-possible planner (an ILP) with the paper's quick planner (a heuristic), each allowed one route or several.
+2. In Part A our AI agents, directed by us, rebuilt the paper's model in Python, wrote down 27 details it leaves out, and compared a best-possible planner (an ILP) with the paper's quick planner (a heuristic), each allowed one route or several.
 3. Splitting helped at every link quality and load, but the paper's blocking levels did not repeat, and our quick planner was much worse than the best-possible one, not "comparable".
 4. In Part B, in the QuNetSim simulator with real swap steps, splitting served more requests when links were short of capacity, but not when the simulator lost messages.
 5. In Part C we let the quick planner drop its "spare seat" rule on a request's last chance; our pre-registered prediction came true, but dropping the rule for everyone did better still, so the rule itself holds the planner back.
@@ -186,7 +188,7 @@ Four weeks: reproduce the paper's core comparison, extend it once, and test the 
 
 ### 5.1 Part A: our own engine
 
-**What we built.** A Python engine in `src/qmp/` (model, fidelity, heuristic, two ILPs, simulator, statistics). It runs the paper's small setup at q = 0.5 to 0.9, plus 20 to 100 requests at q = 0.7, with 30 paired seeds per setting (the paper used 10). Every gap is an A-number in `ASSUMPTIONS.md`, cited in the code. The ones that matter most:
+**What was built** (by our AI agents, to our instructions). A Python engine in `src/qmp/` (model, fidelity, heuristic, two ILPs, simulator, statistics). It runs the paper's small setup at q = 0.5 to 0.9, plus 20 to 100 requests at q = 0.7, with 30 paired seeds per setting (the paper used 10). Every gap is an A-number in `ASSUMPTIONS.md`, cited in the code. The ones that matter most:
 
 | ID | Gap | Our choice |
 |---|---|---|
@@ -239,7 +241,7 @@ We did not run the paper's large 5×5 setup.
 
 ### 5.2 Part B: the QuNetSim simulator
 
-**What we built.** QuNetSim 0.1.3.post1 on Python 3.11 (it breaks on 3.12 and later), in `partB_qunetsim/`.
+**What was built** (by our AI agents, to our instructions). QuNetSim 0.1.3.post1 on Python 3.11 (it breaks on 3.12 and later), in `partB_qunetsim/`.
 - **Real swaps, hop by hop.** `send_epr` makes a pair on each link; each middle node makes a real Bell-state measurement and sends 2 classical bits; the end node applies the Pauli correction. Both ends then measure to check correlation.
 - **Our own failure model.** Week 1 probes showed that QuNetSim's per-link `Fibre` loss never touches pairs in swap mode, its `packet_drop_rate` also drops ordinary messages, and faults injected into its built-in swap crash it. So each link gets an attempt budget (A22): M attempts per window, each landing with chance q, retried while attempts remain, shared by all requests. Routes are chosen before anyone knows which attempts land, the big difference from Part A.
 - **Routing.** SP uses QuNetSim's own router (shortest path). MP plugs our function into its routing hook: up to k = 2 routes sharing no link, at most 4 middle nodes each, pairs split evenly.
@@ -291,7 +293,8 @@ The live talk ("One request's night", in `presentation/`) follows request 9 of t
 
 | Part | From the paper | Ours |
 |---|---|---|
-| Model | the network, windows, requests, priority and hop limit, described in words | rebuilt in code from the text alone; 27 gaps written down as A1 to A27 |
+| Who did the work | the three authors | we directed and decided; AI agents wrote the code, tests and drafts; programs checked the results (section 10) |
+| Model | the network, windows, requests, priority and hop limit, described in words | rebuilt in code by our AI agents from the text alone; 27 gaps written down as A1 to A27 |
 | Planners | the best-possible planner (MP-ILP) and the quick one (MP-Heu, its Algorithms 1 to 3) | both rebuilt; the one-route versions (SP-ILP, SP-Heu) and SP-SPF defined by us, because the paper leaves them out (A4) |
 | Settings | the small and large setups | the small setup run with 30 paired seeds (the paper used 10) |
 | Quantum steps | not simulated | Part B in QuNetSim: real swaps, our attempt budget, lost messages |
@@ -318,7 +321,7 @@ Limits:
 
 ## 7. The tools we used, and what each one does
 
-We wrote our own model, planners, checks and experiments. Everything else is an existing, free tool that we installed and connected. The versions are pinned (fixed) in `requirements.lock.txt` for Python and in `presentation/vendor/SOURCES.md` for the talks, so a rerun uses exactly the same versions.
+Our AI agents wrote the model, the planners, the checks and the experiments, to our instructions. Everything else is an existing, free tool that the agents installed and connected. The versions are pinned (fixed) in `requirements.lock.txt` for Python and in `presentation/vendor/SOURCES.md` for the talks, so a rerun uses exactly the same versions.
 
 **For the experiments, the report and the checks**
 
@@ -349,7 +352,9 @@ We wrote our own model, planners, checks and experiments. Everything else is an 
 | pptxgenjs (not pinned) | Writes PowerPoint files from code. | Both PowerPoint decks. It also needs a theme helper named by the `APPLY_THEME` setting, which is not in the repository. | `slides/deck/build_pptx.js`, `slides/deck/build_v3_pptx.js` |
 | Claude Code and Codex | AI assistants. | See section 10. | `.claude/agents/`, `AI_LOG.md` |
 
-## 8. Our code, file by file
+## 8. The code, file by file (written by our AI agents)
+
+We did not type this code ourselves; our AI agents wrote it to our instructions, and the tests, the referee and the audit check it. You still need to know what each part does, so here it is.
 
 **The engine for Parts A and C** (`src/qmp/`)
 - `model.py` builds the networks (`grid`, `fig1_graph`), cuts time into windows, rolls each link's tries (`sample_capacity`: Binomial(M, q)), makes the requests (`make_requests`), and works out each request's eligible windows and its priority ρ (`rho_for`).
@@ -411,7 +416,7 @@ No result is typed anywhere: change a result, rerun the chain, and the report, t
 ## 10. How we used AI: our agent team
 
 **Who did what**
-- **We, the two students,** set the goals, approved each plan, made the key choices (which reading of the paper, which extension), and decided what to keep.
+- **We, the two students,** did not write the code ourselves. We directed the work: we set the goal and the quality bar, gave the instructions and the rules, approved each plan, made the key choices (which reading of the paper, which extension, what counts as a result), checked every result, review and screenshot, and decided what to keep, change or reject.
 - **Claude Code** (Claude, by Anthropic) was the lead agent. It read the handout, the paper and QuNetSim's source, wrote plans, split the work into small tasks, drafted code, tests and documents, ran the experiments and the checks, and reported back.
 - **Three helper roles,** each a short written prompt in `.claude/agents/`. The lead agent hands them tasks. They are prompts, not people.
   - **Builder** (`builder.md`): implements exactly one task, tests first; touches only the files the task names; cites an assumption number for every modelling choice; checks every QuNetSim, PuLP or NetworkX function in the installed source code instead of guessing. It may read, write and run code.
@@ -433,6 +438,31 @@ No result is typed anywhere: change a result, rerun the chain, and the report, t
 3. **Stop instead of guessing.** A modelling choice that is not in our assumption list stops the work until we decide. ("If you need a choice that has no A-number, stop and report it.")
 4. **Numbers only from data.** No number is typed into a talk or the report; tests fail if one is. ("Numbers come from code in `results/`.")
 5. **Plan, critique, then build,** and write the prediction before the result.
+
+**What we did ourselves, in detail**
+- **Set the goal and the bar.** Rebuild the paper from its text alone, test it in QuNetSim, extend it once, and make every number traceable to a result file.
+- **Set the rules.** The agents work under written rules that we asked for and approved: the three role files in `.claude/agents/`, the design rules in `docs/DESIGN_RULES.md`, and the lab checklist in `tracker.yaml`.
+- **Approved plans before work.** Big plans were written first and approved by us; some were also critiqued (see the first extension idea below).
+- **Made the calls.** Which reading of the paper to keep as the main one (and which to test only afterwards), which extension to try, the bar it had to pass, and that the prediction is committed before any result.
+- **Checked and decided.** We read the results, the review findings and every screenshot of the talks, and recorded each decision (kept, changed or rejected) in `AI_LOG.md`.
+- **Present and answer for it.** Including what did not work.
+
+**One idea from start to finish: the extension**
+1. **Agents:** researched extension ideas. A critical review rejected the first one (fidelity-aware paths): it was true by construction (17 November).
+2. **Us:** from the agents' proposals we chose the last-chance rule and the bar: at least 3 percentage points fewer turned away. The prediction was committed on Nov 17 at 19:51.
+3. **Agents:** wrote `delta_for` and its tests, including a planted bug where the planner ignores the limit, which the tests must catch.
+4. **Programs:** ran 30 paired runs per setting; the first result came on Nov 18 at 13:56.
+5. **Programs:** 0.48 down to 0.25 turned away, so the prediction was supported. The surprise: no limit at all gave 0.09.
+6. **Us:** we corrected a draft claim that blamed the planner's gap on greedy search alone, and report the surprise plainly (18 November).
+
+The pattern every time: agents propose and build; we choose, set the bar and correct; programs judge.
+
+**Mistakes we caught** (all from `AI_LOG.md`)
+- The report said "solved to optimality", but the one-route planner hit its 60-second limit in 193 windows. An equivalent model now proves every window optimal, and Part A was rerun (18 November).
+- Part B ran all 740 runs but saved nothing: the process pool waited forever for QuNetSim workers that never exit. Fixed, and everything rerun (18 November).
+- An early "go" for QuNetSim was untested; a critical review rejected it, and two more probes ran first (17 November).
+- Two teaching analogies taught something physically false; they were rewritten (17 November).
+- A chart on a log axis made steady growth look like it was speeding up; it was redrawn on a plain axis (17 November).
 
 **What the AI did not decide.** Whether a result is true. That comes from the tests, the referee, the audit and the checklist. The Part C prediction was committed on Nov 17 at 19:51, before the first Part C result on Nov 18 at 13:56, and the checklist checks that order from the git history (source: presentation/data/story.json).
 
@@ -483,7 +513,7 @@ No result is typed anywhere: change a result, rerun the chain, and the report, t
 10. **Why can't Part A and Part B numbers be compared?** Part A plans with the seats known; Part B fixes routes first, then attempts succeed or fail. Part B also has no ILP, priority or fidelity, and smaller workloads.
 11. **Your hypothesis was supported. Is the extension a win?** Not really: dropping the spare seat for everyone cut blocking by 0.39 at q = 0.5, against 0.23 for our last-chance rule. So the rule itself is the cost.
 12. **How did you use AI?** Claude, through Claude Code, was our lead agent, with three helper roles written as prompts (builder, hostile reviewer, showrunner); Codex gave outside critiques of the talks and the deck. It surveyed QuNetSim's source, drafted code, tests and documents, ran experiments and reviewed our work. Every result was checked by the tests, the referee, a brute-force search and the audit, and `AI_LOG.md` lists what we kept, changed or rejected (section 10).
-13. **Did AI write your code?** It drafted much of the code, tests and text to our written instructions. We set the goals and the rules, read the code, checked every result with programs that do not trust the AI, and logged what we kept, changed or rejected. We must be able to explain every line.
+13. **Did AI write your code?** Yes. Our AI agents wrote the code, the tests and most first drafts; we did not type the code ourselves. Our part was to direct and decide: we set the goal, the rules and the bar, approved the plans, made the key choices, checked every result with programs that do not trust the AI, and recorded each decision in `AI_LOG.md`. We can explain what each part does (section 8), and we caught real mistakes (section 10).
 14. **How do you know the AI did not make up a number?** No number is typed. Every number comes from `results/` through generated files, and tests fail if the talk or the decks differ from a fresh export.
 15. **What did each agent do?** The builder built one task at a time with tests; the hostile reviewer only read, and hunted for mistakes and overclaims; the showrunner checked the talks; Codex gave outside critiques. The lead agent, Claude Code, planned and ran the checks; we approved the plans and decided.
 16. **What do NetworkX, NumPy, PuLP, HiGHS and QuNetSim do?** NetworkX holds the map, NumPy rolls the dice from a seed, PuLP writes the best-possible plan as equations and HiGHS solves them, QuNetSim simulates the quantum steps. Section 7 has the full list.

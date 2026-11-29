@@ -1,5 +1,5 @@
 /**
- * Scene s4, "One window, in our code". Real lines from our repository in the side panel, each acted
+ * Scene s4, "One window, in the code". Real lines from our repository in the side panel, each acted
  * out in the studio: every link rolls its tries; who may go and in what order (priority on the
  * time strip); the planner proposes and the checker rejects an illegal plan, then accepts a legal one.
  */

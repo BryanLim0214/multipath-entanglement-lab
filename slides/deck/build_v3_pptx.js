@@ -1,4 +1,4 @@
-// Builds the deck "What we built, and how we checked it": our work, our AI agent team and how we prompted
+// Builds the deck "What we made with AI agents, and how we checked it": our work, our AI agent team and how we prompted
 // it, what we found, our extension and our checks, with still frames from the 3D talks. Every number is
 // read from presentation/data/story.json (and the talk scripts and audit reports) at build time.
 // Usage: NODE_PATH=<pptxgenjs install> APPLY_THEME=<pptx skill>/scripts/apply_theme.js
@@ -52,15 +52,15 @@ const MONO = 'Consolas';
 
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_WIDE'; // 13.333 x 7.5 in
-pres.title = 'What we built, and how we checked it';
+pres.title = 'What we made with AI agents, and how we checked it';
 const AUTHORS = [].concat(talks[1].authors).join(' and ');
 pres.author = AUTHORS;
 pres.company = 'University of Texas of the Permian Basin';
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
-const TOTAL = 10;
+const TOTAL = 13;
 
-const FOOT = 'What we built, and how we checked it  ·  Lim and Akinmade  ·  UTPB';
+const FOOT = 'What we made with AI agents  ·  Lim and Akinmade  ·  UTPB';
 pres.defineSlideMaster({
   title: 'CONTENT',
   background: { color: HEX.dk2 },
@@ -76,9 +76,9 @@ pres.defineSlideMaster({ title: 'FULL', background: { color: HEX.dk1 }, objects:
 function text(s, t, o) { s.addText(t, { isTextBox: true, margin: 0, color: C.background1, fontSize: 15, valign: 'top', ...o }); }
 /** The small gold label above a title. */
 function kicker(s, t, x = 0.6, y = 0.3) { text(s, t.toUpperCase(), { x, y, w: 8, h: 0.3, fontSize: 11, bold: true, charSpacing: 2, color: C.accent1, objectName: '!!kicker' }); }
-/** Where we are: ten dots in the footer; the gold one slides along (Morph). */
+/** Where we are: one dot per main slide in the footer; the gold one slides along (Morph). */
 function progress(s, i) {
-  const x0 = 9.0; const step = 0.26;
+  const step = 0.26; const x0 = 12.0 - TOTAL * step;
   for (let k = 0; k < TOTAL; k++) s.addShape(pres.shapes.OVAL, { x: x0 + k * step, y: 7.1, w: 0.11, h: 0.11, fill: { color: HEX.accent5 }, line: { color: HEX.accent6, width: 0.5 }, objectName: `dot ${k + 1}` });
   s.addShape(pres.shapes.OVAL, { x: x0 + i * step - 0.025, y: 7.075, w: 0.16, h: 0.16, fill: { color: HEX.accent1 }, line: { color: HEX.accent1 }, objectName: '!!now' });
 }
@@ -114,7 +114,7 @@ function pic(s, file, x, y, w, h, alt, name = '!!frame') {
 function arrow(s, x1, y1, x2, y2, hex = HEX.accent6) {
   s.addShape(pres.shapes.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1) || 0.001, h: Math.abs(y2 - y1) || 0.001, flipH: x2 < x1, flipV: y2 < y1, line: { color: hex, width: 1.5, endArrowType: 'triangle' } });
 }
-/** Real lines of our code (read from the source by the exporter), with line numbers and one gold line. */
+/** Real lines of the project's code (read from the source by the exporter), with line numbers and one gold line. */
 function codeCard(s, key, x, y, w, caption, fontSize = 13) {
   const sn = V3.snippets[key];
   const lineH = fontSize * 1.32 / 72;
@@ -150,6 +150,14 @@ function barChart(s, items, o) {
   });
 }
 
+const AI = V3.ai;
+const aiRow = (re, field = 'task') => { const r = AI.find((x) => re.test(x[field] || '')); if (!r) throw new Error(`no AI log row for ${re}`); return r; };
+const pull = (re, s) => { const m = re.exec(s); if (!m) throw new Error(`not found: ${re}`); return m[1]; };
+const nDays = new Set(AI.map((r) => r.date)).size;
+const nRejectedAll = AI.filter((r) => String(r.rejected || '').trim()).length;
+const nCodexAll = AI.filter((r) => /codex/i.test(JSON.stringify(r))).length;
+const nTests = pull(/(\d+) passed/, fs.readFileSync(path.join(__dirname, 'terminal', 'tests.txt'), 'utf8'));
+const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const sayOf = (id) => {
   for (const sc of talks[1].scenes) for (const st of sc.steps) if (st.id === id) return F(st.say);
   throw new Error(`no step ${id}`);
@@ -160,11 +168,11 @@ pres.addSection({ title: 'Opening' });
 let s = pres.addSlide({ masterName: 'FULL', sectionTitle: 'Opening' });
 pic(s, 'title', 0, 0, 13.333, 7.5, 'The 3D workbench studio of our second talk at night: the long bench with its three trays, our model, the simulator and our change');
 kicker(s, 'Quantum networks final project', 0.7, 0.6);
-text(s, 'What we built,\nand how we checked it', { x: 0.7, y: 0.95, w: 8.5, h: 1.55, fontFace: 'Cambria', fontSize: 42, objectName: '!!headline' });
-text(s, 'Rebuilding a published quantum network study with an AI agent team', { x: 0.7, y: 2.6, w: 8.5, h: 0.45, fontSize: 20, color: C.accent1 });
+text(s, 'What we made with AI agents,\nand how we checked it', { x: 0.7, y: 0.95, w: 10.5, h: 1.55, fontFace: 'Cambria', fontSize: 42, objectName: '!!headline' });
+text(s, 'We directed an AI agent team to rebuild a published quantum network study', { x: 0.7, y: 2.6, w: 11.9, h: 0.45, fontSize: 20, color: C.accent1 });
 text(s, 'Study rebuilt: J. Halder, E. Matus and G. Fettweis, "On the concurrent multipath entanglement distribution in quantum networks", IEEE GLOBECOM 2024', { x: 0.7, y: 3.12, w: 8.8, h: 0.7, fontSize: 14, color: C.background2 });
 text(s, `${AUTHORS}  ·  ${talks[1].school}  ·  November 2026`, { x: 0.7, y: 6.75, w: 11.9, h: 0.4, fontSize: 14 });
-s.addNotes('Introduce yourselves. One sentence: we rebuilt a 2024 quantum network study from the paper alone, with an AI agent team that we set up, prompted and checked. One slide of background, then everything is our work: what we built, the agent team, what we found, our extension, how we checked it, and the 3D talks.');
+s.addNotes('Introduce yourselves. Be honest from the first sentence: we did not write the code ourselves. We set up a team of AI agents, gave it the goal and the rules, approved its plans, and checked everything it made. Together we rebuilt a 2024 quantum network study from the paper alone. One slide of background, then our project: what was made, who did what, the agent team and how we prompted it, the mistakes we caught, what we found, our extension, how we checked it, and the 3D talks.');
 
 // ---------- 2. Background (the only basics slide) ----------
 pres.addSection({ title: 'Background' });
@@ -186,13 +194,13 @@ card(s, 7.5, 3.15, 5.2, 1.8, 'paper claim card', HEX.accent1);
 text(s, "The paper's claim (its best-possible planners, q = 0.9)", { x: 7.75, y: 3.27, w: 4.8, h: 0.35, fontSize: 12.5, color: C.background2 });
 stat(s, 7.75, 3.62, 2.3, pct('paperBRMPILPqNine'), 'turned away when split', C.accent2);
 stat(s, 10.2, 3.62, 2.3, pct('paperBRSPILPqNine'), 'turned away on one route', C.accent3);
-text(s, [{ text: 'Our job: ', options: { bold: true, color: C.accent4 } }, { text: 'rebuild it from the paper alone, test it in a quantum simulator, and try to improve it. Everything after this slide is our work.' }], { x: 7.5, y: 5.2, w: 5.2, h: 1.1, fontSize: 14 });
-s.addNotes(F(`A request asks for entangled pairs between two stations; ours each need {{pairsPer}}. Links between neighbours make short pairs: every window, each link gets {{attemptsM}} tries, and each try works with chance q. A middle station joins two short pairs into a longer one: that is a swap. A window is {{windowSlots}} slots; short pairs that are not used expire, but a request can wait for a later window. The paper asks whether splitting a request over routes that share no link serves more requests. It reports {{pct:paperBRMPILPqNine}} turned away when split against {{pct:paperBRSPILPqNine}} on one route, with its best-possible planners at q = 0.9. Everything after this slide is our work.`));
+text(s, [{ text: 'Our job: ', options: { bold: true, color: C.accent4 } }, { text: 'direct an AI agent team to rebuild it from the paper alone, test it in a quantum simulator and try to improve it, and check everything it made.' }], { x: 7.5, y: 5.2, w: 5.2, h: 1.1, fontSize: 14 });
+s.addNotes(F(`A request asks for entangled pairs between two stations; ours each need {{pairsPer}}. Links between neighbours make short pairs: every window, each link gets {{attemptsM}} tries, and each try works with chance q. A middle station joins two short pairs into a longer one: that is a swap. A window is {{windowSlots}} slots; short pairs that are not used expire, but a request can wait for a later window. The paper asks whether splitting a request over routes that share no link serves more requests. It reports {{pct:paperBRMPILPqNine}} turned away when split against {{pct:paperBRSPILPqNine}} on one route, with its best-possible planners at q = 0.9. Everything after this slide is our project, done with our AI agents.`));
 
-// ---------- 3. What we built ----------
+// ---------- 3. What was made ----------
 pres.addSection({ title: 'Our work' });
-s = content(2, 'Our work', 'What we built: existing tools, joined and checked by our code', 'Our work');
-pic(s, 's2.2', 0.6, 1.55, 5.3, 2.98, 'Tool cards floating over the three trays of the studio: NetworkX, NumPy, PuLP with HiGHS, QuNetSim and our code');
+s = content(2, 'Our project', 'What was made: existing tools, joined by code our AI agents wrote', 'Our work');
+pic(s, 's2.2', 0.6, 1.55, 5.3, 2.98, 'Tool cards floating over the three trays of the studio: NetworkX, NumPy, PuLP with HiGHS, QuNetSim and the code our AI agents wrote');
 const ver = V3.versions;
 const SETUP = [`git clone ${V3.setup.repo}`, `cd ${path.basename(V3.setup.repo, '.git')}`, V3.setup.commands[0], V3.setup.commands[1], V3.setup.commands[4]];
 const tools = [
@@ -201,24 +209,24 @@ const tools = [
   ['NumPy', ver.numpy, 'the dice: which tries work'],
   ['PuLP + HiGHS', `${ver.pulp} + ${ver.highspy}`, 'best-possible plans: write, solve'],
   ['QuNetSim', ver.qunetsim, 'quantum steps: qubits, swaps'],
-  ['matplotlib, pytest', `${ver.matplotlib}, ${ver.pytest}`, 'our figures; our tests'],
+  ['matplotlib, pytest', `${ver.matplotlib}, ${ver.pytest}`, 'figures; tests'],
 ];
 tools.forEach(([n, v, job], i) => {
   const y = 4.68 + i * 0.37;
   text(s, [{ text: `${n} `, options: { bold: true } }, { text: v, options: { color: C.accent6, fontFace: MONO, fontSize: 11 } }], { x: 0.6, y, w: 2.6, h: 0.34, fontSize: 13 });
   text(s, job, { x: 3.25, y, w: 2.75, h: 0.34, fontSize: 12, color: C.background2 });
 });
-// pipeline: inputs -> our code -> outputs
+// pipeline: inputs -> code written by our agents -> outputs
 const colY = 1.55;
 text(s, 'In', { x: 6.4, y: colY, w: 1.8, h: 0.3, fontSize: 12, bold: true, color: C.accent6 });
-[['The paper', 'downloaded from IEEE Xplore through the UTPB library'], ['The lab handout', F('turned into a {{checklistTotal}}-item checklist a program checks')], ['Our assumptions', F('{{assumptionCount}} written down where the paper is silent')]].forEach(([h, b], i) => {
+[['The paper', 'downloaded from IEEE Xplore through the UTPB library'], ['The lab handout', F('turned into a {{checklistTotal}}-item checklist a program checks')], ['Assumptions', F('{{assumptionCount}} written down where the paper is silent; drafted with AI, kept by us')]].forEach(([h, b], i) => {
   const y = colY + 0.38 + i * 1.12;
   card(s, 6.4, y, 1.95, 0.98, `input ${i + 1}`);
   text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.background2, fontSize: 11 } }], { x: 6.52, y: y + 0.08, w: 1.75, h: 0.86, fontSize: 12.5 });
   arrow(s, 8.4, y + 0.49, 8.75, y + 0.49);
 });
-text(s, 'Our code', { x: 8.8, y: colY, w: 2.0, h: 0.3, fontSize: 12, bold: true, color: C.accent1 });
-card(s, 8.8, colY + 0.38, 2.1, 3.22, 'our code', HEX.accent1);
+text(s, 'Code by our agents', { x: 8.8, y: colY, w: 2.4, h: 0.3, fontSize: 12, bold: true, color: C.accent1 });
+card(s, 8.8, colY + 0.38, 2.1, 3.22, 'agent code', HEX.accent1);
 [['Model', 'src/qmp/model.py'], ['Window loop', 'sim.py'], ['Five planners', 'heuristic.py, ilp.py'], ['Checker', 'core.py'], ['Quantum runs', 'partB_qunetsim/']].forEach(([h, f], i) => {
   text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: f, options: { fontFace: MONO, fontSize: 10, color: C.accent6 } }], { x: 9.0, y: colY + 0.5 + i * 0.6, w: 1.85, h: 0.56, fontSize: 12.5 });
 });
@@ -231,10 +239,53 @@ text(s, 'Out', { x: 11.3, y: colY, w: 1.4, h: 0.3, fontSize: 12, bold: true, col
 });
 text(s, 'Everything lives in one GitHub repository. To set it up on Windows:', { x: 6.4, y: 5.27, w: 6.3, h: 0.3, fontSize: 13, color: C.background2 });
 terminal(s, SETUP.slice(0, 4), 6.4, 5.62, 6.3, 10.5);
-s.addNotes(F(`We downloaded the paper through the UTPB library and turned the lab handout into a checklist that a program checks. We use Python {{pythonVersion}}, because QuNetSim does not run on newer versions. NetworkX holds the map. NumPy rolls the dice, with a fixed seed so every run can be repeated. PuLP writes the best-possible plan as equations and HiGHS solves them. QuNetSim simulates the quantum steps. Our own code is the model, the window loop, the five planners, the checker and the quantum experiments, and it connects these tools. Where the paper is silent we wrote the choice down: {{assumptionCount}} assumptions. Everything is on GitHub, with the install commands in the README.`));
+s.addNotes(F(`We downloaded the paper through the UTPB library and turned the lab handout into a checklist that a program checks. We use Python {{pythonVersion}}, because QuNetSim does not run on newer versions. NetworkX holds the map. NumPy rolls the dice, with a fixed seed so every run can be repeated. PuLP writes the best-possible plan as equations and HiGHS solves them. QuNetSim simulates the quantum steps. The code that connects these tools, the model, the window loop, the five planners, the checker and the quantum experiments, was written by our AI agents to our instructions; we did not type it ourselves. Where the paper is silent, the choice is written down: {{assumptionCount}} assumptions, drafted with AI and kept by us. Everything is on GitHub, with the install commands in the README.`));
 
-// ---------- 4. Our agent team ----------
-s = content(3, 'Our work: the agentic system', 'Our AI agent team: one lead agent, three roles, one outside critic', 'Our work');
+// ---------- 4. Who did what ----------
+s = content(3, 'Our project: who did what', 'Who did what: we directed, AI agents built, programs judged', 'Our work');
+const cols = [
+  ['We, two students', HEX.accent4, [
+    'set the goal and the quality bar',
+    'gave the instructions: what each task must do, and the rules every agent follows',
+    'approved the plans before work started',
+    'made the calls: which idea to drop, what counts as a result, the prediction before the first result',
+    'checked every result, review and screenshot, then kept, changed or rejected it',
+    'present it and answer for it',
+  ]],
+  ['Our AI agents', HEX.accent1, [
+    "read the sources: the paper, the handout, QuNetSim's source code",
+    'wrote all the code and all the tests',
+    'ran the experiments and drew the figures',
+    'drafted the report, the guide, both 3D talks and these slides',
+    'reviewed the work: a hostile reviewer, a showrunner, and Codex as an outside critic',
+  ]],
+  ['Programs, with no opinions', HEX.accent2, [
+    `${nTests} automatic tests, all passing`,
+    'the referee: rejects any illegal plan',
+    F('the audit: {{auditWindows}} windows, {{auditViolations}} violations'),
+    F('the checklist: {{checklistPass}} of {{checklistTotal}} items pass'),
+    'they decide whether a result stands',
+  ]],
+];
+cols.forEach(([h, col, items], i) => {
+  const x = 0.6 + i * 4.1;
+  card(s, x, 1.55, 3.9, 3.05, `who ${i + 1}`, col);
+  text(s, h, { x: x + 0.25, y: 1.67, w: 3.5, h: 0.36, fontSize: 15, bold: true, color: col });
+  text(s, items.map((it, k) => ({ text: it, options: { bullet: true, breakLine: k < items.length - 1 } })), { x: x + 0.25, y: 2.08, w: 3.5, h: 2.45, fontSize: 12, paraSpaceAfter: 3, color: C.background1 });
+});
+pic(s, 's10.1', 0.6, 4.78, 3.75, 2.11, 'The AI log stand in the second talk: one real row of our log laid out as asked, made, kept and rejected');
+card(s, 4.55, 4.78, 8.15, 2.11, 'log card', HEX.accent1);
+const rEx = aiRow(/critical review of Part A/i);
+text(s, [
+  { text: `Every piece of AI work has a row in our AI log: ${AI.length} rows over ${nDays} working days, ${nRejectedAll} rejections. One row, ${day(rEx.date)}:`, options: { bold: true, color: C.accent1, breakLine: true } },
+  { text: 'We asked: ', options: { bold: true, color: C.accent4 } }, { text: `${rEx.task.charAt(0).toLowerCase() + rEx.task.slice(1)}.`, options: { breakLine: true } },
+  { text: 'The agents found: ', options: { bold: true, color: C.accent1 } }, { text: `${rEx.outcome.split(':')[0]}: the report said "solved to optimality" when it was not.`, options: { breakLine: true } },
+  { text: 'We decided: ', options: { bold: true, color: C.accent4 } }, { text: 'change it; an equivalent model now proves every window optimal, and Part A was rerun.' },
+], { x: 4.8, y: 4.92, w: 7.75, h: 1.9, fontSize: 13.5, paraSpaceAfter: 4 });
+s.addNotes(`Say this plainly, because it is the truth and it is the interesting part: we did not write the code. Our AI agents wrote all the code and the tests, ran the experiments and drafted the documents and the talks. Our job was to direct them: we set the goal and the quality bar, gave the instructions and the rules, approved the plans, made the decisions, and checked everything. And neither we nor the agents decide whether a result is true: the programs do. ${nTests} automatic tests, the referee, the audit and the checklist. Every piece of AI work has a row in our AI log with our decision: ${AI.length} rows over ${nDays} working days, ${nRejectedAll} rejections.`);
+
+// ---------- 5. Our agent team ----------
+s = content(4, 'Our project: the agentic system', 'Our AI agent team: one lead agent, three roles, one outside critic', 'Our work');
 card(s, 0.6, 1.6, 3.6, 1.15, 'us', HEX.accent4);
 text(s, [{ text: 'Us, two students', options: { bold: true, color: C.accent4, breakLine: true } }, { text: 'set the goal, approve each plan, decide what we keep', options: { color: C.background2 } }], { x: 0.85, y: 1.7, w: 3.25, h: 1.0, fontSize: 13.5 });
 arrow(s, 4.25, 2.17, 4.75, 2.17, HEX.accent4);
@@ -277,8 +328,8 @@ gates.forEach(([h, b], i) => {
 });
 s.addNotes(`We used Claude in Claude Code as the lead agent. It writes a plan first; we approve it. It then splits the work into small tasks for three roles, each set up as a written prompt file in .claude/agents: a builder that writes one task with its tests, a hostile reviewer that only reads and hunts for mistakes and overclaims, and a showrunner that checks the 3D talks. Builders can run side by side when their files do not overlap. We also asked Codex, from OpenAI, for outside critiques of our plans, our talk screenshots and these slides, in a read-only sandbox. The roles are prompts, not people. No agent decides what is true: the tests, the checker, the audit and the checklist do, and our AI log records what we asked for and what we kept, changed or rejected (${V3.ai.length} rows).`);
 
-// ---------- 5. How we prompted it ----------
-s = content(4, 'Our work: the agentic system', 'How we prompted it: written roles, hard rules, evidence', 'Our work');
+// ---------- 6. How we prompted it ----------
+s = content(5, 'Our project: the agentic system', 'How we prompted it: written roles, hard rules, evidence', 'Our work');
 // Quoted from the role files in .claude/agents/ (backticks around file names dropped).
 const quote = [
   ['.claude/agents/builder.md', [
@@ -317,11 +368,47 @@ tricks.forEach(([h, b], i) => {
   badge(s, i + 1, 7.0, y + 0.03);
   text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.background2 } }], { x: 7.6, y, w: 5.1, h: 0.95, fontSize: 13.5 });
 });
-s.addNotes(F(`Each role is a short written prompt with hard rules, quoted on the left from our repository. Five habits made it work. One role, one job, least access: the reviewers can only read. Evidence, not trust: every finding must point to a file and line, and every library call is checked in the installed source instead of guessed. Stop instead of guessing: if a builder needs a modelling choice that is not in our assumption list, it stops and asks us. Numbers only from data: no number is typed into the talks; a test fails if one is. Plan, critique, then build: plans were reviewed before any code was written (that is how our first extension idea was rejected), Codex read the plan for the second talk, and we wrote our prediction for the extension on {{hypothesisWhen}}, before the first result on {{firstResultWhen}}.`));
+s.addNotes(F(`Each role is a short written prompt with hard rules, quoted on the left from our repository. Five habits made it work. One role, one job, least access: the reviewers can only read. Evidence, not trust: every finding must point to a file and line, and every library call is checked in the installed source instead of guessed. Stop instead of guessing: if a builder needs a modelling choice that is not in our assumption list, it stops and asks us. Numbers only from data: no number is typed into the talks; a test fails if one is. Plan, critique, then build: plans were reviewed before any code was written (that is how our first extension idea was rejected), Codex read the plan for the second talk, and our prediction for the extension was committed on {{hypothesisWhen}}, before the first result on {{firstResultWhen}}.`));
 
-// ---------- 6. What we reproduced ----------
+// ---------- 7. What the agents did, and what we caught ----------
+s = content(6, 'Our project: the agentic system', 'What the agents did, and the mistakes we caught', 'Our work');
+const statsAI = [
+  [String(nDays), 'working days, logged'],
+  [String(AI.length), 'rows in our AI log'],
+  [String(nTests), 'automatic tests, all passing'],
+  [String(N.assumptionCount), 'assumptions written down'],
+  [String(nRejectedAll), 'times we rejected AI work'],
+  [String(nCodexAll), 'outside critiques by Codex'],
+];
+statsAI.forEach(([v, l], i) => {
+  const x = 0.6 + (i % 2) * 2.55; const y = 1.55 + Math.floor(i / 2) * 1.75;
+  card(s, x, y, 2.4, 1.6, `stat ${i + 1}`);
+  text(s, v, { x: x + 0.2, y: y + 0.12, w: 2.0, h: 0.8, fontFace: 'Cambria', fontSize: 40, color: C.accent1 });
+  text(s, l, { x: x + 0.2, y: y + 0.95, w: 2.05, h: 0.6, fontSize: 12.5, color: C.background2 });
+});
+const rCrit = aiRow(/critical review of Part A/i);
+const rPartB = aiRow(/never wrote its results/i);
+const rGo = aiRow(/rejected our earlier "GO"/i);
+const rPlan = aiRow(/physically false/i, 'changed');
+const rAxis = aiRow(/log axis/i, 'changed');
+const caught = [
+  [rCrit.date, `The report said "solved to optimality", but one planner hit its ${pull(/(\d+) s limit/, rCrit.outcome)} s time limit in ${pull(/limit in (\d+) windows/, rCrit.outcome)} windows.`, 'An equivalent model now proves every window optimal.'],
+  [rPartB.date, `Part B ran all ${pull(/all (\d+) runs/, rPartB.task)} runs but saved nothing.`, 'Cause found (workers that never exit), fixed, everything rerun.'],
+  [rGo.date, 'An early "go" for the quantum simulator was untested.', 'Two more probes ran before we relied on it.'],
+  [rPlan.date, 'Two teaching analogies taught something physically false.', 'Rewritten.'],
+  [rAxis.date, 'A chart on a log axis made steady growth look like it was speeding up.', 'Redrawn on a plain axis.'],
+];
+text(s, 'Mistakes we caught before they reached you', { x: 5.9, y: 1.55, w: 6.8, h: 0.38, fontSize: 15, bold: true, color: C.accent3 });
+caught.forEach(([d, what, fix], i) => {
+  const y = 2.02 + i * 0.97;
+  text(s, day(d), { x: 5.9, y: y + 0.02, w: 0.85, h: 0.3, fontSize: 11.5, color: C.accent6 });
+  text(s, [{ text: what, options: { breakLine: true } }, { text: fix, options: { color: C.accent4 } }], { x: 6.8, y, w: 5.9, h: 0.9, fontSize: 12.5 });
+});
+s.addNotes(`The agents did a great deal of work, and they made mistakes. The point of our setup is that the mistakes were caught. ${AI.length} log rows over ${nDays} working days, ${nTests} automatic tests, ${N.assumptionCount} written assumptions, ${nRejectedAll} rejections, ${nCodexAll} outside critiques. Pick two examples and tell them: the report claimed every window was solved to optimality, but a critical review found time-limited windows, so the agents built an equivalent model that proves every window optimal and reran Part A. And Part B once ran every run and saved nothing; we found the cause, fixed it and reran everything. The dates come from our AI log.`);
+
+// ---------- 8. What we reproduced ----------
 pres.addSection({ title: 'Findings' });
-s = content(5, 'Our work: what we found', 'What held up, and what did not repeat', 'Findings');
+s = content(7, 'Our project: what we found', 'What held up, and what did not repeat', 'Findings');
 barChart(s, [
   ['Fewest stops', num('brSPSPFqFive'), HEX.accent6],
   ['Quick, one route', num('brSPHeuqFive'), 'FFA07A'],
@@ -345,8 +432,8 @@ text(s, [
 ], { x: 7.95, y: 4.32, w: 4.6, h: 2.35, fontSize: 13, paraSpaceAfter: 5 });
 s.addNotes(F(`Part A, our model: five planners, the same requests and the same dice for each. Splitting turned fewer requests away for both kinds of planner: {{pct:brMPHeuqFive}} against {{pct:brSPHeuqFive}} for the quick planner, {{pct:brMPILPqFive}} against {{pct:brSPILPqFive}} for the best-possible one, at q = {{qLow}}. Part B, the quantum simulator QuNetSim, is a separate experiment: with only {{pbTwoM}} tries per link, splitting served {{pct:pbTwoBranchMPnFourqNine}} of requests against {{pct:pbTwoBranchSPnFourqNine}}. What did not repeat: the paper's levels. At its own setting it reports {{pct:paperBRSPILPqNine}} and {{pct:paperBRMPILPqNine}} turned away; our model turns away almost none. And when messages could get lost on the grid, splitting did worse. Say both plainly.`));
 
-// ---------- 7. Our extension ----------
-s = content(6, 'Our work: our extension', 'How we extended it: one rule changed, prediction written first', 'Findings');
+// ---------- 9. Our extension ----------
+s = content(8, 'Our project: our extension', 'How we extended it: one rule changed, prediction written first', 'Findings');
 text(s, [{ text: 'The sharing limit: ', options: { bold: true, color: C.accent1 } }, { text: 'a route gives a request at most its weakest link divided by delta (2), rounded down. ' }, { text: 'Our change: ', options: { bold: true, color: C.accent4 } }, { text: "on a request's last chance, delta is 1." }], { x: 0.6, y: 1.55, w: 6.0, h: 0.62, fontSize: 13.5 });
 pic(s, 's8.1', 0.6, 2.3, 6.0, 2.55, 'The change tray: a route whose weakest link holds 3 short pairs; half, rounded down, is 1, but the request needs 2');
 const yb = codeCard(s, 'delta', 0.6, 5.0, 6.0, null, 13);
@@ -361,11 +448,38 @@ card(s, 7.0, 5.25, 2.75, 1.5, 'prediction card', HEX.accent1);
 text(s, [{ text: 'Prediction first', options: { bold: true, color: C.accent1, breakLine: true } }, { text: F('written {{hypothesisWhen}}; first result {{firstResultWhen}}') }], { x: 7.2, y: 5.35, w: 2.45, h: 1.35, fontSize: 12.5 });
 card(s, 9.95, 5.25, 2.75, 1.5, 'verdict card', HEX.accent4);
 text(s, [{ text: F('From {{pct:brMPHeuqFive}} to {{pct:brMPHeuDeadqFive}}'), options: { bold: true, color: C.accent4, breakLine: true } }, { text: `a cut of ${pts('extDiffqFive')} (95% interval ${Math.round(num('extCIloqFive') * 100)} to ${Math.round(num('extCIhiqFive') * 100)}); we needed ${Math.round(num('extThreshold') * 100)}: ${N.extVerdict}` }], { x: 10.15, y: 5.35, w: 2.45, h: 1.35, fontSize: 12.5 });
-s.addNotes(F(`Our extension changes one rule in the quick splitting planner. The sharing limit lets a request take at most its weakest link divided by delta, which is 2, rounded down; the picture shows a weakest link of 3 short pairs, so half, rounded down, is 1, but the request needs 2. Our change, in the code on the left, read straight from our source: on a request's last chance, delta becomes 1, so it may use the whole link. We wrote the prediction down on {{hypothesisWhen}}, before the first result on {{firstResultWhen}}, with a threshold of at least ${pts('extThreshold')}. It cut the share turned away from {{pct:brMPHeuqFive}} to {{pct:brMPHeuDeadqFive}}: ${pts('extDiffqFive')}, 95% interval ${Math.round(num('extCIloqFive') * 100)} to ${Math.round(num('extCIhiqFive') * 100)}. Say percentage points, not percent. The surprise: removing the limit for everyone did even better, {{pct:brMPHeuDoneqFive}}, close to the best-possible planner at {{pct:brMPILPqFive}}. So the limit itself was the cost.`));
+s.addNotes(F(`Our extension changes one rule in the quick splitting planner. The sharing limit lets a request take at most its weakest link divided by delta, which is 2, rounded down; the picture shows a weakest link of 3 short pairs, so half, rounded down, is 1, but the request needs 2. Our change, in the code on the left, read straight from our source: on a request's last chance, delta becomes 1, so it may use the whole link. The prediction was committed on {{hypothesisWhen}}, before the first result on {{firstResultWhen}}, with a threshold of at least ${pts('extThreshold')}. It cut the share turned away from {{pct:brMPHeuqFive}} to {{pct:brMPHeuDeadqFive}}: ${pts('extDiffqFive')}, 95% interval ${Math.round(num('extCIloqFive') * 100)} to ${Math.round(num('extCIhiqFive') * 100)}. Say percentage points, not percent. The surprise: removing the limit for everyone did even better, {{pct:brMPHeuDoneqFive}}, close to the best-possible planner at {{pct:brMPILPqFive}}. So the limit itself was the cost.`));
 
-// ---------- 8. How we checked it ----------
+// ---------- 10. The extension, start to finish, with AI ----------
+s = content(9, 'Our project: our extension', 'How the extension was made with AI, step by step', 'Findings');
+const rExt = aiRow(/first extension idea/i, 'rejected');
+const rGreedy = aiRow(/greedy search alone/i, 'changed');
+const WHO_COL = { We: HEX.accent4, Agents: HEX.accent1, Programs: HEX.accent2, Review: HEX.accent3 };
+const steps = [
+  ['Agents', day(rExt.date), 'The agents researched extension ideas. A critical review rejected the first one (fidelity-aware paths): it was true by construction.'],
+  ['We', F('{{hypothesisWhen}}'), F("From the agents' proposals we chose the last-chance rule and the bar it had to pass: at least {{pct:extThreshold}} fewer turned away. The prediction was committed first.")],
+  ['Agents', '', 'Our agents wrote delta_for and its tests, including a planted bug where the planner ignores the limit: the tests must catch it.'],
+  ['Programs', F('{{firstResultWhen}}'), F('The experiment ran {{seedsA}} paired runs per setting, with the same requests and dice for every method.')],
+  ['Programs', '', F('Result: {{pct:brMPHeuqFive}} to {{pct:brMPHeuDeadqFive}} turned away, so the prediction was {{extVerdict}}. Surprise: no limit at all gave {{pct:brMPHeuDoneqFive}}.')],
+  ['We', day(rGreedy.date), 'We corrected a draft claim that blamed the gap on greedy search alone, and report the surprise plainly: the limit itself was the cost.'],
+];
+steps.forEach(([who, when, what], i) => {
+  const x = 0.6 + (i % 3) * 4.1; const y = 1.55 + Math.floor(i / 3) * 2.3;
+  const col = WHO_COL[who];
+  card(s, x, y, 3.85, 2.12, `step ${i + 1}`, col);
+  badge(s, i + 1, x + 0.22, y + 0.18, col, 0.4);
+  text(s, who === 'We' ? 'Us' : who, { x: x + 0.75, y: y + 0.2, w: 1.6, h: 0.35, fontSize: 13, bold: true, color: col });
+  if (when) text(s, when, { x: x + 2.0, y: y + 0.22, w: 1.7, h: 0.3, fontSize: 11, color: C.accent6, align: 'right' });
+  text(s, what, { x: x + 0.25, y: y + 0.68, w: 3.4, h: 1.38, fontSize: 12.5 });
+  if (i % 3 < 2) arrow(s, x + 3.88, y + 1.06, x + 4.07, y + 1.06, HEX.accent6);
+});
+card(s, 0.6, 6.2, 12.1, 0.62, 'pattern', HEX.accent1);
+text(s, [{ text: 'The pattern every time:  ', options: { bold: true, color: C.accent1 } }, { text: 'agents propose and build;  ', options: { color: C.accent1 } }, { text: 'we choose, set the bar and correct;  ', options: { color: C.accent4 } }, { text: 'programs judge.', options: { color: C.accent2 } }], { x: 0.85, y: 6.33, w: 11.7, h: 0.4, fontSize: 14 });
+s.addNotes(F(`One idea from start to finish shows how the team worked. The agents researched ideas, and a critical review threw out the first one. We chose the last-chance rule from their proposals and set the bar before any result: the prediction was committed on {{hypothesisWhen}}. The agents wrote the change and its tests, including a planted bug the tests must catch. The programs ran {{seedsA}} paired runs per setting; the first result came on {{firstResultWhen}}. The prediction held, {{pct:brMPHeuqFive}} down to {{pct:brMPHeuDeadqFive}}, and the surprise, no limit at all, did even better at {{pct:brMPHeuDoneqFive}}. When a draft blamed the gap on greedy search alone, we corrected it.`));
+
+// ---------- 11. How we checked it ----------
 pres.addSection({ title: 'Checks' });
-s = content(7, 'Our work: how we checked it', 'How we checked it: programs check the work, not the agents\' word', 'Checks');
+s = content(10, 'Our project: how we checked it', 'How we checked it: programs check the work, not the agents\' word', 'Checks');
 pic(s, 's9.1', 0.6, 1.55, 6.2, 3.2, 'Three check cards over the studio bench: brute force, planted bugs, and the audit counter');
 const checks = [
   ['Brute force', 'A second program tries every possible answer on small cases; the solver must agree.'],
@@ -383,13 +497,13 @@ text(s, 'What these checks cannot show: that our rules match real quantum hardwa
 card(s, 7.2, 5.15, 5.5, 1.45, 'checklist card', HEX.accent1);
 text(s, [
   { text: F('Checklist: {{checklistPass}} of {{checklistTotal}} items pass a machine check'), options: { bold: true, color: C.accent1, breakLine: true } },
-  { text: 'Still open, because they need people: a classmate reruns our code from the README; a new backup video of the first talk.', options: { color: C.background2 } },
+  { text: 'Still open, because they need people: a classmate reruns the code from the README; a new backup video of the first talk.', options: { color: C.background2 } },
 ], { x: 7.45, y: 5.27, w: 5.1, h: 1.25, fontSize: 13 });
-s.addNotes(F(`No agent decides whether a result is right; programs do. A second program tries every possible answer on small cases, and the solver must agree with it. We plant bugs on purpose to prove that our tests catch them. Every plan passes through the checker, shown in code; one illegal plan, such as using more short pairs than a link made, stops the whole run. And in every one of {{auditWindows}} windows we checked, the quick planner scored no higher than the best-possible planner: {{auditViolations}} violations. We turned the lab handout into a checklist that a program checks: {{checklistPass}} of {{checklistTotal}} items pass. The {{checklistOpen}} open ones need people: a classmate rerunning our code, and a new backup video. Do not claim a classmate has rerun it. If asked whether this proves the model is right: no. It shows the code follows our rules; whether the rules match real hardware is a separate question.`));
+s.addNotes(F(`No agent decides whether a result is right; programs do. A second program tries every possible answer on small cases, and the solver must agree with it. We plant bugs on purpose to prove that our tests catch them. Every plan passes through the checker, shown in code; one illegal plan, such as using more short pairs than a link made, stops the whole run. And in every one of {{auditWindows}} windows we checked, the quick planner scored no higher than the best-possible planner: {{auditViolations}} violations. We turned the lab handout into a checklist that a program checks: {{checklistPass}} of {{checklistTotal}} items pass. The {{checklistOpen}} open ones need people: a classmate rerunning the code, and a new backup video. Do not claim a classmate has rerun it. If asked whether this proves the model is right: no. It shows the code follows our rules; whether the rules match real hardware is a separate question.`));
 
-// ---------- 9. The 3D showcase ----------
+// ---------- 12. The 3D showcase ----------
 pres.addSection({ title: 'Showcase' });
-s = content(8, 'Our work: the 3D talks', 'We also built the talk itself in 3D, from the same data', 'Showcase');
+s = content(11, 'Our project: the 3D talks', 'Our agents also built the talks in 3D, from the same data', 'Showcase');
 const shots = [
   ['img/s1.2.jpg', `${talks[0].title}: request ${N.heroId} rises as a gold column from town ${N.heroFrom} over the basin at dusk`],
   ['s6.2', `${talks[1].title}: the swap rig, a middle station measuring its two qubits`],
@@ -413,11 +527,11 @@ facts.forEach(([h, b], i) => {
   badge(s, i + 1, 8.6, y + 0.03, C.accent2);
   text(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.background2 } }], { x: 9.2, y, w: 3.55, h: 1.12, fontSize: 12.5 });
 });
-s.addNotes(`The talks themselves are part of the work. We built two live 3D talks that run in the browser with three.js: "${talks[0].title}", which follows one real request, and "${talks[1].title}", which shows what we did step by step. Every number on screen comes from one data file that our exporter writes from the results, so the talk cannot drift from the experiments. A program walks every step and checks that labels stay on screen and nothing clips, and a smoke run plays the talk on both graphics back ends. We also read every frame ourselves and asked Codex to critique screenshots. To open the second talk, add ?v3 to the address.`);
+s.addNotes(`The talks themselves are part of the work. Our agents built two live 3D talks, to our directions, that run in the browser with three.js: "${talks[0].title}", which follows one real request, and "${talks[1].title}", which shows what we did step by step. Every number on screen comes from one data file that our exporter writes from the results, so the talk cannot drift from the experiments. A program walks every step and checks that labels stay on screen and nothing clips, and a smoke run plays the talk on both graphics back ends. We also read every frame ourselves and asked Codex to critique screenshots. To open the second talk, add ?v3 to the address.`);
 
-// ---------- 10. What held up, and rerun ----------
+// ---------- 13. What held up, and rerun ----------
 pres.addSection({ title: 'Close' });
-s = content(9, 'Close', 'What held up, and how to rerun it', 'Close');
+s = content(12, 'Close', 'What held up, and how to rerun it', 'Close');
 pic(s, 's11.1', 7.3, 1.55, 5.4, 3.04, 'The final shot of the studio: the bench and the three trays at rest');
 const finds = [
   ['The direction held', F('In our model, splitting never turned more requests away (q from {{qLow}} to {{qHigh}}); in the simulator it served more when tries were scarce.'), HEX.accent4],
@@ -454,7 +568,7 @@ s = backup(`The second talk on screen: "${talks[1].title}"`);
 pic(s, 'img_v3/ui/v3_ui_s4.3', 0.6, 1.55, 9.6, 5.4, 'The real screen of the second talk at step s4.3: the model tray, the caption at the bottom, and our window loop code in the side panel with file and line numbers', 'ui frame 1');
 notesColumn(s, [
   ['Caption', 'one plain line per click, read from the script'],
-  ['Side panel', 'real lines of our code, read from the source by the exporter, with file and line numbers'],
+  ['Side panel', 'real lines of the code our agents wrote, read from the source, with file and line numbers'],
   ['3D labels', 'every label sits on a dark plate so it reads on a projector'],
   ['Open it', 'index.html?v3; press P for the presenter window'],
 ]);
@@ -490,7 +604,7 @@ notesColumn(s, [
 ]);
 s.addNotes('Press P in the talk to open this window on the laptop screen. It follows the talk and can also drive it. This is the step about AI, with its three likely questions and answers.');
 
-// B5 to B7. The rest of our code (the talk shows the same lines; every excerpt is read from the source).
+// B5 to B7. The rest of the code our agents wrote (the talk shows the same lines; every excerpt is read from the source).
 const PLAIN = {
   capacity: F('Every link rolls its tries for the window ({{attemptsM}} tries, each working with chance q). The number that worked is how many short pairs the link has.'),
   priority: "A request's priority in each window it fits climbs step by step up to 1 on its last chance. The last chance goes first.",
@@ -513,9 +627,9 @@ function codeSlide(title, keys, note) {
   b.addNotes(note);
   return b;
 }
-codeSlide('Our code: one window of the model', ['capacity', 'priority', 'checker'], 'Three short pieces of the model, read straight from our source: the links roll their tries, each waiting request gets its priority, and the checker refuses any plan that uses more short pairs than a link made.');
-codeSlide('Our code: the two planners', ['share', 'goal'], 'The quick planner\'s sharing limit, the rule our extension changes, and the goal the best-possible planner maximizes.');
-codeSlide('Our code: the quantum simulator', ['try', 'swap', 'split'], 'Part B in QuNetSim: one try on a link, the middle station\'s measurement in a swap, and how a request\'s pairs are split over its routes.');
+codeSlide('Code our agents wrote: one window of the model', ['capacity', 'priority', 'checker'], 'Three short pieces of the model, written by our agents and read straight from the source: the links roll their tries, each waiting request gets its priority, and the checker refuses any plan that uses more short pairs than a link made.');
+codeSlide('Code our agents wrote: the two planners', ['share', 'goal'], 'The quick planner\'s sharing limit, the rule our extension changes, and the goal the best-possible planner maximizes.');
+codeSlide('Code our agents wrote: the quantum simulator', ['try', 'swap', 'split'], 'Part B in QuNetSim: one try on a link, the middle station\'s measurement in a swap, and how a request\'s pairs are split over its routes.');
 
 // B8. Real terminal output from our checks (captured text, committed in slides/deck/terminal/).
 s = backup('Real output from our checks');

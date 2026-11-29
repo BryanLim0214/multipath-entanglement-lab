@@ -47,8 +47,8 @@
       "steps": [
         {
           "id": "s0.1",
-          "screen": "We rebuilt a published quantum network study and tested one change.",
-          "say": "A quantum network shares linked qubits between faraway places. A team in Dresden published a way to share them better. We rebuilt their model on a computer, checked it, tried it in a quantum simulator, and changed one rule. This talk shows exactly how.",
+          "screen": "With AI agents, we rebuilt a published quantum network study and tested one change.",
+          "say": "A quantum network shares linked qubits between faraway places. A team in Dresden published a way to share them better. With a team of AI agents that we set up and directed, we rebuilt their model on a computer, checked it, tried it in a quantum simulator, and changed one rule. The agents wrote the code; we made the decisions and checked the results. This talk shows exactly how.",
           "word": "qubit",
           "if_asked": [
             { "q": "Which paper?", "a": "Halder, Matus and Fettweis, published at the IEEE GLOBECOM conference: sharing quantum links over several routes at once." },
@@ -121,10 +121,10 @@
         },
         {
           "id": "s2.2",
-          "screen": "Each tool has one job; our code connects them and checks them.",
-          "say": "NetworkX draws the map of stations and links. NumPy rolls the dice. PuLP writes the planning question as equations, and a solver called HiGHS finds the best answer. QuNetSim simulates the real quantum steps. Our own code holds the model, the planners and every check.",
+          "screen": "Each tool has one job; code our AI agents wrote connects and checks them.",
+          "say": "NetworkX draws the map of stations and links. NumPy rolls the dice. PuLP writes the planning question as equations, and a solver called HiGHS finds the best answer. QuNetSim simulates the real quantum steps. The code our AI agents wrote, to our instructions, holds the model, the planners and every check.",
           "if_asked": [
-            { "q": "Did you change QuNetSim?", "a": "No. We installed it as it is and worked around its limits in our own code, for example by serving requests one after another." },
+            { "q": "Did you change QuNetSim?", "a": "No. We installed it as it is and worked around its limits in the project's code, for example by serving requests one after another." },
             { "q": "How would I run it?", "a": "Install the pinned libraries, run the tests, then the quick rerun with {{quickSeeds}} seeds. The commands are in the README." }
           ],
           "shot": "bench: branches grow from an 'our code' block to five tool blocks, each with a plain job label; the terminal plate stays flat to the camera.",
@@ -190,7 +190,7 @@
     },
     {
       "id": "s4",
-      "title": "One window, in our code",
+      "title": "One window, in the code",
       "remember": "Every plan passes the same checker.",
       "budget_s": 65,
       "steps": [
@@ -293,7 +293,7 @@
         {
           "id": "s6.2",
           "screen": "B measures its two qubits together; A and C end up linked.",
-          "say": "This is a swap. B measures its two qubits together. Both short pairs are used up, and A and C are now linked. B sends its two result bits to C in an ordinary message, and C makes a small correction. Our code does exactly these steps with QuNetSim's real operations.",
+          "say": "This is a swap. B measures its two qubits together. Both short pairs are used up, and A and C are now linked. B sends its two result bits to C in an ordinary message, and C makes a small correction. The code does exactly these steps with QuNetSim's real operations.",
           "word": "swap",
           "code": "swap",
           "if_asked": [
@@ -358,7 +358,7 @@
         {
           "id": "s8.2",
           "screen": "Our change: on a request's last chance, lift the limit.",
-          "say": "Our change is one rule in the code: when a request is on its last chance, the limit is lifted, so it may take the two it needs from the three. We wrote our prediction down on {{hypothesisWhen}}, before our first result on {{firstResultWhen}}: it would cut the share turned away by at least {{pct:extThreshold}} of all requests, with a gain clearly above zero.",
+          "say": "Our change is one rule in the code: when a request is on its last chance, the limit is lifted, so it may take the two it needs from the three. Our prediction was committed on {{hypothesisWhen}}, before our first result on {{firstResultWhen}}: it would cut the share turned away by at least {{pct:extThreshold}} of all requests, with a gain clearly above zero.",
           "code": "delta",
           "if_asked": [
             { "q": "Why write the prediction first?", "a": "So we could not adjust it after seeing the results. The dates are in our project history." }

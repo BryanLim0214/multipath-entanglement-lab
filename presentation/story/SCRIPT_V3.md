@@ -12,9 +12,9 @@ Scene s0, 25 s.
 
 **s0.1**
 
-**On screen**: We rebuilt a published quantum network study and tested one change.
+**On screen**: With AI agents, we rebuilt a published quantum network study and tested one change.
 
-**Say**: A quantum network shares linked qubits between faraway places. A team in Dresden published a way to share them better. We rebuilt their model on a computer, checked it, tried it in a quantum simulator, and changed one rule. This talk shows exactly how.
+**Say**: A quantum network shares linked qubits between faraway places. A team in Dresden published a way to share them better. With a team of AI agents that we set up and directed, we rebuilt their model on a computer, checked it, tried it in a quantum simulator, and changed one rule. The agents wrote the code; we made the decisions and checked the results. This talk shows exactly how.
 
 **New word**: qubit: the smallest piece of quantum information; a station stores some (two linked qubits, one at each end, make a pair)
 
@@ -108,12 +108,12 @@ Notes: Read the first two commands on the plate: make the Python environment, in
 
 **s2.2**
 
-**On screen**: Each tool has one job; our code connects them and checks them.
+**On screen**: Each tool has one job; code our AI agents wrote connects and checks them.
 
-**Say**: NetworkX draws the map of stations and links. NumPy rolls the dice. PuLP writes the planning question as equations, and a solver called HiGHS finds the best answer. QuNetSim simulates the real quantum steps. Our own code holds the model, the planners and every check.
+**Say**: NetworkX draws the map of stations and links. NumPy rolls the dice. PuLP writes the planning question as equations, and a solver called HiGHS finds the best answer. QuNetSim simulates the real quantum steps. The code our AI agents wrote, to our instructions, holds the model, the planners and every check.
 
 **If asked**:
-- Q: Did you change QuNetSim? A: No. We installed it as it is and worked around its limits in our own code, for example by serving requests one after another.
+- Q: Did you change QuNetSim? A: No. We installed it as it is and worked around its limits in the project's code, for example by serving requests one after another.
 - Q: How would I run it? A: Install the pinned libraries, run the tests, then the quick rerun with 3 seeds. The commands are in the README.
 
 Shot: bench: branches grow from an 'our code' block to five tool blocks, each with a plain job label; the terminal plate stays flat to the camera.
@@ -198,7 +198,7 @@ Shot: strip: the strip folds into one run card; the card fans out into a stack; 
 
 Notes: Seed, run, setting: in that order.
 
-## 5. One window, in our code
+## 5. One window, in the code
 
 Scene s4, 65 s.
 
@@ -328,7 +328,7 @@ Notes: Say the word separate.
 
 **On screen**: B measures its two qubits together; A and C end up linked.
 
-**Say**: This is a swap. B measures its two qubits together. Both short pairs are used up, and A and C are now linked. B sends its two result bits to C in an ordinary message, and C makes a small correction. Our code does exactly these steps with QuNetSim's real operations.
+**Say**: This is a swap. B measures its two qubits together. Both short pairs are used up, and A and C are now linked. B sends its two result bits to C in an ordinary message, and C makes a small correction. The code does exactly these steps with QuNetSim's real operations.
 
 **Code on screen**: `partB_qunetsim/delivery.py`, lines 60 to 62
 
@@ -406,7 +406,7 @@ Notes: Point at the gauge, then the demand marker.
 
 **On screen**: Our change: on a request's last chance, lift the limit.
 
-**Say**: Our change is one rule in the code: when a request is on its last chance, the limit is lifted, so it may take the two it needs from the three. We wrote our prediction down on Nov 17 19:51, before our first result on Nov 18 13:56: it would cut the share turned away by at least 3% of all requests, with a gain clearly above zero.
+**Say**: Our change is one rule in the code: when a request is on its last chance, the limit is lifted, so it may take the two it needs from the three. Our prediction was committed on Nov 17 19:51, before our first result on Nov 18 13:56: it would cut the share turned away by at least 3% of all requests, with a gain clearly above zero.
 
 **Code on screen**: `src/qmp/heuristic.py`, lines 149 to 151
 

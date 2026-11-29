@@ -103,6 +103,6 @@ QuNetSim starts one process per qubit, so never run Part A and Part B at the sam
 | `.claude/agents/` | The AI agent roles used: `builder`, `hostile-reviewer` and `showrunner` (see `AI_LOG.md`) |
 
 ## AI use
-AI assistants were used under the lab's rules. Each piece of AI-assisted work, and what we kept, changed or rejected, is summarized in [`AI_LOG.md`](AI_LOG.md). How the agent team worked (the lead agent, the three roles, the outside critic, the rules in their prompts) is explained in [`docs/GUIDE.md`](docs/GUIDE.md), section 10.
+We did not write the code ourselves: AI agents (Claude Code with three helper roles) wrote the code, the tests and most first drafts to our instructions, and we directed the work, made the decisions and checked the results. AI assistants were used under the lab's rules. Each piece of AI-assisted work, and what we kept, changed or rejected, is summarized in [`AI_LOG.md`](AI_LOG.md). How the agent team worked (the lead agent, the three roles, the outside critic, the rules in their prompts) is explained in [`docs/GUIDE.md`](docs/GUIDE.md), section 10.
 
 The source PDFs are not committed, for copyright reasons.

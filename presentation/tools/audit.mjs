@@ -36,6 +36,12 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome', headless: true, args: ['--enable-unsafe-webgpu', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: vw, height: vh } });
+// Serve the same files straight from disk inside the browser, so a stalled local socket cannot fail the run.
+await page.route(`http://127.0.0.1:${server.address().port}/**`, (route) => {
+  const file = path.join(root, decodeURIComponent(new URL(route.request().url()).pathname));
+  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
+  return route.fulfill({ path: file, contentType: TYPES[path.extname(file)] || 'application/octet-stream' });
+});
 const consoleErrors = [];
 page.on('pageerror', (e) => consoleErrors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
