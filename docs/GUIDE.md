@@ -390,7 +390,7 @@ We wrote our own model, planners, checks and experiments. Everything else is an 
 
 **The talks, decks and report**
 - `presentation/`: two live 3D talks in the browser. `index.html` opens "Many roads or one?" (one request's journey); `index.html?v3` opens "How we checked it" (what we did, step by step), with its printed script in `presentation/story/SCRIPT_V3.md`. Its tools: `export_story.py` (the data file), `export_script_md.py` (the printed script), `audit.mjs` (a program that walks every step and checks the layout), `smoke.mjs` (plays every step on two kinds of graphics).
-- `slides/`: the Beamer slides (`main.pdf`) and two PowerPoints: `many_roads_or_one.pptx` (9 slides, the hand-in deck) and `what_we_built.pptx` (10 slides: our work, our agent team, our findings and checks), each built by a script in `slides/deck/`.
+- `slides/`: the Beamer slides (`main.pdf`) and two PowerPoints: `many_roads_or_one.pptx` (9 slides, the hand-in deck) and `what_we_built.pptx` (10 slides: our work, our agent team, our findings and checks; plus 8 backup slides with the talks' real screens, the presenter window, all our code excerpts and real test output), each built by a script in `slides/deck/`.
 - `report/`: the 5-page IEEE-style report. Every number in it comes from generated files (`numbers.tex`, `partB.tex`, `sensitivity.tex`, `story.tex`).
 - `quantumlab/`: an interactive teaching site (not graded).
 

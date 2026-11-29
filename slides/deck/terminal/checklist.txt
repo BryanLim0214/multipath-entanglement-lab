@@ -1,0 +1,12 @@
+# real output, captured 29 November 2026 (54 items in all; some shown)
+> .venv\Scripts\python.exe tools\check_tracker.py
+PASS    W1 W1-notes             ok
+PASS    W2 A-heu-le-ilp         exit 0: ..............
+PASS    W2 A-canaries           exit 0: .....
+PASS    W2 A-seeds              exit 0: results/partA_small.csv: 25 settings, seeds per setting min 30 max 30
+PASS    W3 B-runs               exit 0: results/partB.csv: 53 settings, seeds per setting min 20 max 20
+PASS    W3 C-hypothesis-first   docs/scope_note.md 2026-11-17 19:51 vs results/partC.csv 2026-11-18 13:56 (must be strictly earlier)
+MANUAL  W4 D-rerun-human        needs human evidence
+MANUAL  W4 P-backup             needs human evidence
+> .venv\Scripts\python.exe presentation\tools\snapshot_checklist.py
+wrote presentation\data\checklist.json: 52 of 54 PASS

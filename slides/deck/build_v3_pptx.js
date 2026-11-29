@@ -435,6 +435,97 @@ text(s, 'Thank you', { x: 7.3, y: 4.85, w: 5.4, h: 0.8, fontFace: 'Cambria', fon
 text(s, `${AUTHORS}  ·  ${talks[1].school}`, { x: 7.3, y: 5.7, w: 5.4, h: 0.7, fontSize: 13, color: C.background2 });
 s.addNotes(F(`Three sentences, slowly. The direction held: splitting serves more requests. The paper's levels did not repeat, and when messages got lost on the grid, splitting did worse in {{pbWorseFourGrid}} of {{pbRunsFourGrid}} runs. Our one-rule change helped, and removing the limit helped more. Anyone can rerun it: the repository is public, and one command runs a quick check with {{quickSeeds}} seeds. Then take questions.`));
 
+// ================= Backup slides (after "Thank you"; show them only if asked) =================
+pres.addSection({ title: 'Backup' });
+/** A backup slide: same frame as the talk slides, no progress dots. */
+function backup(title) {
+  const b = pres.addSlide({ masterName: 'CONTENT', sectionTitle: 'Backup' });
+  kicker(b, 'Backup');
+  b.addText(title, { placeholder: 'title' });
+  return b;
+}
+/** A numbered note in the right column of a backup slide. */
+function notesColumn(b, items, x = 10.45, w = 2.3, y0 = 1.6, gap = 1.25) {
+  items.forEach(([h, t], i) => text(b, [{ text: h, options: { bold: true, color: C.accent1, breakLine: true } }, { text: t, options: { color: C.background2 } }], { x, y: y0 + i * gap, w, h: gap - 0.08, fontSize: 12.5 }));
+}
+
+// B1. The second talk with its real interface: caption, live code panel, progress.
+s = backup(`The second talk on screen: "${talks[1].title}"`);
+pic(s, 'img_v3/ui/v3_ui_s4.3', 0.6, 1.55, 9.6, 5.4, 'The real screen of the second talk at step s4.3: the model tray, the caption at the bottom, and our window loop code in the side panel with file and line numbers', 'ui frame 1');
+notesColumn(s, [
+  ['Caption', 'one plain line per click, read from the script'],
+  ['Side panel', 'real lines of our code, read from the source by the exporter, with file and line numbers'],
+  ['3D labels', 'every label sits on a dark plate so it reads on a projector'],
+  ['Open it', 'index.html?v3; press P for the presenter window'],
+]);
+s.addNotes('This is the real screen of the second talk, not a mock-up: the caption, the code panel and the progress bar are what the audience sees. The code in the panel is read from our source files when the data file is built, and a test fails if it no longer matches.');
+
+// B2. Two more real screens: the swap, and our one-rule change.
+s = backup('More of the second talk on screen: the swap, and our change');
+pic(s, 'img_v3/ui/v3_ui_s6.2', 0.6, 1.55, 5.95, 3.35, 'The second talk at step s6.2: the swap rig and the bell_measure code in the side panel', 'ui frame 2');
+pic(s, 'img_v3/ui/v3_ui_s8.2', 6.75, 1.55, 5.95, 3.35, 'The second talk at step s8.2: the change tray with the limit lifted and the delta_for code in the side panel', 'ui frame 3');
+text(s, 'The swap: the middle station measures its two qubits; the side panel shows bell_measure from partB_qunetsim/delivery.py.', { x: 0.6, y: 5.0, w: 5.95, h: 0.8, fontSize: 12.5, color: C.background2 });
+text(s, "Our change: on a request's last chance the limit is lifted; the side panel shows delta_for from src/qmp/heuristic.py.", { x: 6.75, y: 5.0, w: 5.95, h: 0.8, fontSize: 12.5, color: C.background2 });
+s.addNotes('Two more real screens from the second talk. Left, the swap in the simulator with the measurement code. Right, our one-rule change with the code that makes it.');
+
+// B3. The first talk with its real interface.
+s = backup(`The first talk on screen: "${talks[0].title}"`);
+pic(s, 'img_v3/ui/v2_ui_s1.2', 0.6, 1.55, 9.6, 5.4, `The real screen of the first talk at step s1.2: request ${N.heroId} rising over the basin, with the caption and the chapter progress`, 'ui frame 4');
+notesColumn(s, [
+  ['The story', `follows one real request, number ${N.heroId}, from station ${N.heroFrom} to station ${N.heroTo}`],
+  ['Caption', 'a plain line; press E for the detail layer'],
+  ['Music', 'played live from our real traces'],
+  ['Open it', 'index.html; press P for the presenter window'],
+]);
+s.addNotes(`The first talk tells the story of one real request, number ${N.heroId}, picked from our results by a fixed rule. Same data file, same checks as the second talk.`);
+
+// B4. The presenter window.
+s = backup('The presenter window: what to say, and answers if asked');
+pic(s, 'img_v3/ui/v3_presenter_s10.1', 0.6, 1.55, 9.6, 5.4, 'The presenter window at step s10.1: what to say, the line on screen, short answers to likely questions, the line to remember, the next caption, a clock and the pace against the 10-minute plan', 'ui frame 5');
+notesColumn(s, [
+  ['Say', 'two to four short sentences for this click'],
+  ['If asked', 'short answers to likely questions'],
+  ['Remember', "the scene's one line to remember"],
+  ['Pace', 'a clock against each scene\'s time budget; the next caption'],
+]);
+s.addNotes('Press P in the talk to open this window on the laptop screen. It follows the talk and can also drive it. This is the step about AI, with its three likely questions and answers.');
+
+// B5 to B7. The rest of our code (the talk shows the same lines; every excerpt is read from the source).
+const PLAIN = {
+  capacity: F('Every link rolls its tries for the window ({{attemptsM}} tries, each working with chance q). The number that worked is how many short pairs the link has.'),
+  priority: "A request's priority in each window it fits climbs step by step up to 1 on its last chance. The last chance goes first.",
+  checker: 'For every link, a plan may not use more short pairs than the link made. If it does, the plan is illegal.',
+  share: 'The sharing limit: each route gives at most its weakest link divided by delta, rounded down, until the request has its pairs.',
+  goal: "The best-possible planner's goal: serve as many requests as it can, weighted by priority, plus a tiny tie-breaker.",
+  try: 'One try on a link in the simulator: if a try is left, use it up; it works with chance q.',
+  swap: "The middle station's measurement: CNOT, then Hadamard, then read both qubits. The two bits go to the far end.",
+  split: 'Spread a request\'s pairs evenly over its routes; a leftover pair goes to the first routes.',
+};
+/** One backup slide of code excerpts, each with a plain explanation beside it. */
+function codeSlide(title, keys, note) {
+  const b = backup(title);
+  let y = 1.55;
+  for (const k of keys) {
+    const end = codeCard(b, k, 0.6, y, 8.4, null, 11);
+    text(b, PLAIN[k], { x: 9.25, y: y + 0.12, w: 3.45, h: end - y - 0.1, fontSize: 12.5, color: C.background2 });
+    y = end + 0.18;
+  }
+  b.addNotes(note);
+  return b;
+}
+codeSlide('Our code: one window of the model', ['capacity', 'priority', 'checker'], 'Three short pieces of the model, read straight from our source: the links roll their tries, each waiting request gets its priority, and the checker refuses any plan that uses more short pairs than a link made.');
+codeSlide('Our code: the two planners', ['share', 'goal'], 'The quick planner\'s sharing limit, the rule our extension changes, and the goal the best-possible planner maximizes.');
+codeSlide('Our code: the quantum simulator', ['try', 'swap', 'split'], 'Part B in QuNetSim: one try on a link, the middle station\'s measurement in a swap, and how a request\'s pairs are split over its routes.');
+
+// B8. Real terminal output from our checks (captured text, committed in slides/deck/terminal/).
+s = backup('Real output from our checks');
+const term = (f) => fs.readFileSync(path.join(__dirname, 'terminal', f), 'utf8').replace(/\r/g, '').trimEnd().split('\n');
+text(s, 'The tests', { x: 0.6, y: 1.5, w: 12.1, h: 0.32, fontSize: 14, bold: true, color: C.accent4 });
+terminal(s, term('tests.txt'), 0.6, 1.85, 12.1, 10.5);
+text(s, 'The checklist', { x: 0.6, y: 3.42, w: 12.1, h: 0.32, fontSize: 14, bold: true, color: C.accent4 });
+terminal(s, term('checklist.txt'), 0.6, 3.77, 12.1, 10.5);
+s.addNotes(F('Real output, copied from the terminal, not retyped. Left: the whole test suite passes. Right: the checklist program; {{checklistPass}} of {{checklistTotal}} items pass, and the {{checklistOpen}} manual ones need people: a classmate rerun and a new backup video.'));
+
 /** Morph between slides (PowerPoint 2019 and later), with a fade where Morph is not available. */
 async function addMorph(file) {
   const zip = await JSZip.loadAsync(fs.readFileSync(file));
