@@ -101,7 +101,7 @@ QuNetSim starts one process per qubit, so never run Part A and Part B at the sam
 | `report/` | IEEE-style report (LaTeX); `numbers.tex` is generated |
 | `quantumlab/` | QuantumLab, the interactive 3D lab: open `quantumlab/index.html` through any local web server |
 | `presentation/` | The live talk: a cinematic 3D story with a score generated from our data (see "The live talk" above) |
-| `tests/toy_expected.md` | Toy networks solved by hand *before* any solver code, with progressive hints |
+| `tests/toy_expected.md` | Toy networks worked out step by step with progressive AI hints, saved *before* any solver code |
 | `.claude/agents/` | The AI agent roles used: `builder`, `hostile-reviewer` and `showrunner` (see `AI_LOG.md`) |
 
 ## AI use
