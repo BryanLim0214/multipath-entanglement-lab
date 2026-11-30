@@ -308,8 +308,9 @@ def ivory_material():
 
 def pip_material():
     m, nt, p = _mat("Pip")
-    p.inputs["Base Color"].default_value = (0.05, 0.045, 0.04, 1)
-    p.inputs["Roughness"].default_value = 0.4
+    p.inputs["Base Color"].default_value = (0.012, 0.011, 0.01, 1)
+    p.inputs["Roughness"].default_value = 0.7
+    p.inputs["Specular IOR Level"].default_value = 0.2
     return m
 
 
@@ -447,7 +448,8 @@ def die(loc, rot=(0, 0, 0), s=0.7, name="Die"):
     body.name = name
     bev = body.modifiers.new("Bevel", "BEVEL")
     bev.width = 0.12
-    bev.segments = 10
+    bev.segments = 18
+    bev.harden_normals = True
     bpy.ops.object.modifier_apply(modifier="Bevel")
     body.data.materials.append(ivory_material())
     pipm = pip_material()
@@ -467,8 +469,8 @@ def die(loc, rot=(0, 0, 0), s=0.7, name="Die"):
             bpy.ops.mesh.primitive_uv_sphere_add(radius=0.085, segments=24, ring_count=12, location=p)
             c = bpy.context.object
             cutters.append(c)
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.072, segments=24, ring_count=12,
-                                                 location=tuple(pp - nn * 0.012 for pp, nn in zip(p, n)))
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.068, segments=24, ring_count=12,
+                                                 location=tuple(pp - nn * 0.08 for pp, nn in zip(p, n)))
             dot = bpy.context.object
             dot.data.materials.append(pipm)
             dot.parent = body
@@ -481,7 +483,10 @@ def die(loc, rot=(0, 0, 0), s=0.7, name="Die"):
         bpy.ops.object.modifier_apply(modifier=b.name)
         bpy.data.objects.remove(c)
     bpy.context.view_layer.objects.active = body
-    bpy.ops.object.shade_smooth()
+    try:
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+    except Exception:
+        bpy.ops.object.shade_smooth()
     body.scale = (s, s, s)
     body.location = loc
     body.rotation_euler = rot

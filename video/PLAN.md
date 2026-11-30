@@ -43,11 +43,12 @@ Played before the class presentation, so the audience already knows the story, t
 | 3:50–5:15 | **Did the paper's claim hold up?** | Our rebuild: the real die rolls seeds 1 to 30, the same luck for every planner; the best planner vs the quick planner; checks (Toy 1 solved on the board, brute force, 1,372 windows); the F1 result built in steps (69% vs 48%); honest gap: the paper's levels did not repeat | Setup, correctness, Part A plot, comparison with the paper |
 | 5:15–6:45 | **Does it survive a real quantum simulator?** | QuNetSim: the swap done for real; tries made scarce: 98% vs 31%; the surprise: when messages get lost, splitting falls to 28% vs 39%, because a longer second chain has more places to break | Part B setup and results, Part B vs Part A |
 | 6:45–8:15 | **Can a small change close the gap?** | The sharing limit as a padlock on half of a chain; our rule: unlock it on the last chance; the prediction sealed in an envelope before testing; result 48% to 25%; the twist: no lock at all, 9% | Part C hypothesis and result |
-| 8:15–9:15 | **What can't we claim, and how was it built?** | Limits on four cards that flip; the AI agent team (agents wrote the code; we directed, decided and checked); one AI plan we rejected after checking QuNetSim's source; anyone can rerun it | Limitations, AI use, reproducibility |
-| 9:15–9:45 | Callback + thanks | Back to the board: request 9's two chains light up on its last chance; "Thank you" | Ending |
-| 9:45–10:15 | Credits | Sources, tools, AI and synthetic-voice disclosure | Honesty |
+| 8:15–8:40 | **What can't we claim?** | Limits on four cards that flip | Limitations |
+| 8:40–10:10 | **How did two students build this with AI agents?** | The agent team as real printed instruction cards dealt onto the board (Claude Code lead with the real Anthropic/Claude logos; builder, hostile reviewer, showrunner; Codex with the real OpenAI logo); the real rules from `.claude/agents/builder.md` highlighted line by line as they are spoken; the loop (we ask → builder → reviewer → programs judge → we keep, change or reject) with a live counter: 35 decisions, 9 rejections; the rejected QuNetSim link-loss plan stamped "rejected" with the same stamp as the cold open | AI use (multi-agent system, prompts), reproducibility |
+| 10:10–10:40 | Callback + thanks | Back to the board: request 9's two chains light up on its last chance; "Thank you" | Ending |
+| 10:40–11:00 | Credits | Sources, tools, AI and synthetic-voice disclosure | Honesty |
 
-Runtime cap: **10:30**. That is about 1,250 to 1,300 words of narration at 145 words per minute.
+Runtime cap: **11:00** (raised from 10:30 for the AI chapter). Narration: 1,323 words, about 9.1 minutes of speech.
 
 ## 4. Voice
 

@@ -26,5 +26,8 @@ Source keys are from `presentation/data/story.json` (`num.*`, `hero.*`, `paper.*
 | predict | prediction ≥ 3 points, saved the day before the first result | `docs/scope_note.md`; committed Nov 17 19:51, first result Nov 18 13:56 | sealed envelope, two dates |
 | resultC | 48% → 25%; no limit 9%; best planner 7% | `num.brMPHeuqFive = 0.48`, `brMPHeuDeadqFive = 0.25`, `brMPHeuDoneqFive = 0.09`, `brMPILPqFive = 0.07` | F4 bars |
 | limits | joins always work; pairs don't fade in a window; simulator is a rough check; holds only for our settings | report Limitations; slide 12 | four flip cards |
-| ai | AI agents wrote code/tests/drafts; we directed, decided, checked; QuNetSim link loss rejected after checking its code | `AI_LOG.md` (Nov 17), probe P3 | agent team diagram; code excerpt |
+| ai_team | AI agents wrote the code; lead = Claude Code (Anthropic); helpers builder / hostile reviewer / showrunner are written instruction files; Codex (OpenAI) gave outside critiques | `.claude/agents/*.md`, `AI_LOG.md` (Codex rows, Nov 27) | 3D cards shot; logos |
+| ai_rules | the five rules, quoted | `.claude/agents/builder.md` lines 11, 13, 19, 20, 21 (verbatim on screen) | code-window quote |
+| ai_loop | 35 decisions logged, 9 record a rejection | `AI_LOG.md`: 35 table rows; 9 whose last column says rejected (counted 2026-11-30) | loop diagram, counters |
+| ai_reject | QuNetSim link loss never touches entangled pairs, so we wrote our own tries | `AI_LOG.md` (Nov 17), probe P3; `partB_qunetsim/budget.py` lines 28-33 (verbatim on screen) | REJECTED stamp; code |
 | callback | request 9 served by the quick planner with splitting on its last chance (window 5): one pair on 6-5-2, one on 6-3-2 | `hero.fate.MP-Heu.served_round = 5`, `paths` | board: two routes light up |

@@ -1,0 +1,16 @@
+{
+  "lead_in": 0.8,
+  "chapter_gap": 2.4,
+  "outro": 16.0,
+  "order": [
+    ["hook", "open", 1.2], ["title", "open", 1.6],
+    ["parts", "parts", 0.6], ["tries", "parts", 0.6], ["swap", "parts", 0.6], ["rules", "parts", 1.4],
+    ["chain", "split", 0.6], ["toy", "split", 0.8], ["claim", "split", 1.4],
+    ["rebuild", "partA", 0.6], ["seed", "partA", 0.6], ["checks", "partA", 0.8], ["resultA", "partA", 0.8], ["gap", "partA", 1.4],
+    ["sim", "partB", 0.6], ["simwin", "partB", 0.8], ["simloss", "partB", 1.4],
+    ["lock", "partC", 0.6], ["predict", "partC", 0.8], ["resultC", "partC", 1.4],
+    ["limits", "honest", 1.0],
+    ["ai_team", "agents", 0.6], ["ai_rules", "agents", 0.6], ["ai_loop", "agents", 0.8], ["ai_reject", "agents", 1.4],
+    ["callback", "end", 0.8], ["thanks", "end", 0.6]
+  ]
+}

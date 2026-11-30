@@ -36,7 +36,7 @@ SCENES = [
     dict(id="rules", chapter="parts", speaker="bryan", text=(
         "Two more rules make this hard. When a window ends, every unused pair is thrown away. "
         "Requests can wait for the next window. Pairs can't. "
-        "And a request gets everything it asked for, or nothing. For request nine, that's two pairs, in the same window.")),
+        "And every request is all or nothing. For request nine, that means two pairs, in the same window.")),
 
     # ---- 2. Why would anyone split a request? ----------------------------------------------------
     dict(id="chain", chapter="split", speaker="bryan", text=(
@@ -108,13 +108,25 @@ SCENES = [
         "What can't we claim? In our planning model, joins always work, and pairs don't fade inside a window. "
         "The simulator is a rough check, not a quantum computer. "
         "And everything holds only for the networks and settings we chose.")),
-    dict(id="ai", chapter="honest", speaker="bryan", text=(
-        "And who wrote the code? A I agents wrote our code, our tests and our first drafts. "
-        "We set the goals, made the decisions, and checked every result with checks that don't take the A I's word for it: "
-        "tests with known answers, and a rule checker for every plan. "
-        "Once, the A I planned to use the simulator's built-in link loss. We read Q-Net-Sim's own code: "
-        "that setting never touches entangled pairs. So we rejected the plan and built our own coin tosses instead. "
-        "Every decision is in our log, and anyone can rerun the study.")),
+    # ---- 7. How did two students build this? (AI agents) -----------------------------------------
+    dict(id="ai_team", chapter="agents", speaker="bryan", text=(
+        "And here's the honest part: we didn't type the code. A I agents did. "
+        "The lead was Claude Code, from Anthropic. It split the work among three helpers, and each helper is just a written set of instructions. "
+        "A builder writes one task and its tests. A hostile reviewer's only job is to find our mistakes. "
+        "A showrunner checks the talks. And Codex, from Open A I, gave outside critiques.")),
+    dict(id="ai_rules", chapter="agents", speaker="bryan", text=(
+        "We gave them strict rules. Touch only the files your task names. Never weaken a test to make it pass. "
+        "Never guess a function name: check the library's real code. Never type a result by hand. "
+        "And if a choice isn't written down, stop and ask us.")),
+    dict(id="ai_loop", chapter="agents", speaker="bryan", text=(
+        "Then every task went through the same loop. We asked. A builder built. The reviewer attacked. "
+        "Programs judged, with tests that know the right answers and a rule checker for every plan. "
+        "And we decided: keep it, change it, or reject it. Our log holds thirty-five of those decisions, and nine are rejections.")),
+    dict(id="ai_reject", chapter="agents", speaker="bryan", text=(
+        "Here's one. The A I planned to make links fail with the simulator's built-in link loss. "
+        "We read Q-Net-Sim's own code: that setting never touches entangled pairs. "
+        "So we rejected the plan and built our own coin tosses instead. "
+        "And anyone can rerun the whole study from our instructions.")),
 
     # ---- Callback and thanks ---------------------------------------------------------------------
     dict(id="callback", chapter="end", speaker="bryan", text=(
