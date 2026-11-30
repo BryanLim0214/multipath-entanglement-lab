@@ -201,7 +201,7 @@ text(s, 'We directed an AI agent team to rebuild a published quantum network stu
 logoChip(s, 'ieee', 0.7, 3.17, 0.42, 'IEEE logo', 2.3);
 text(s, 'Study rebuilt: J. Halder, E. Matus and G. Fettweis, "On the concurrent multipath entanglement distribution in quantum networks", IEEE GLOBECOM 2024', { x: 1.85, y: 3.12, w: 8.6, h: 0.7, fontSize: 14, color: C.background2 });
 fitImage(s, LOGO('utpb_white'), 0.7, 6.32, 3.0, 0.62, 'The University of Texas Permian Basin logo', 'utpb logo');
-text(s, `${AUTHORS}  ·  November 2026`, { x: 3.95, y: 6.5, w: 8.6, h: 0.4, fontSize: 14 });
+text(s, `${AUTHORS}  ·  December 2026`, { x: 3.95, y: 6.5, w: 8.6, h: 0.4, fontSize: 14 });
 s.addNotes('Introduce yourselves. Be honest from the first sentence: we did not write the code ourselves. We set up a team of AI agents, gave it the goal and the rules, approved its plans, and checked everything it made. Together we rebuilt a 2024 quantum network study from the paper alone. One slide of background, then our project: what was made, who did what, the agent team and how we prompted it, the mistakes we caught, what we found, our extension, how we checked it, and the 3D talks.');
 
 // ---------- 2. Background (the only basics slide) ----------

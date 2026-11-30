@@ -194,7 +194,7 @@ const sayOf = (id) => {
 
 // ================= The talk, in the order the presentation instructions ask for =================
 // (docs: PresentationInstructions.docx, section 2: slides 1 to 12, plus a closing slide)
-const TALK_DATE = process.env.TALK_DATE || 'November 2026';
+const TALK_DATE = process.env.TALK_DATE || 'December 2026';
 const ver3 = V3.versions;
 const SETUP_F = [`git clone ${V3.setup.repo}`, `cd ${path.basename(V3.setup.repo, '.git')}`, V3.setup.commands[0], V3.setup.commands[1], V3.setup.commands[4]];
 const CL = readJson('presentation/data/checklist.json');

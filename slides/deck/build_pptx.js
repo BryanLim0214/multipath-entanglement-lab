@@ -78,7 +78,7 @@ pic(s, 's0.1', 6.2, 0, 7.133, 7.5, 'Dusk over the basin: nine lit towns, and one
 text(s, 'Many roads\nor one?', { x: 0.7, y: 1.2, w: 5.2, h: 2.0, fontFace: 'Cambria', fontSize: 50 });
 text(s, 'Rechecking a quantum network study', { x: 0.7, y: 3.3, w: 5.2, h: 0.5, fontSize: 22, color: C.accent1 });
 text(s, 'Halder, Matus and Fettweis, "On the concurrent multipath entanglement distribution in quantum networks", IEEE GLOBECOM 2024', { x: 0.7, y: 3.9, w: 5.1, h: 1.0, fontSize: 14, color: C.background2 });
-text(s, 'Panhapiseth Lim and Victor Akinmade\nUniversity of Texas of the Permian Basin\nNovember 2026', { x: 0.7, y: 5.4, w: 5.2, h: 1.2, fontSize: 15 });
+text(s, 'Panhapiseth Lim and Victor Akinmade\nUniversity of Texas of the Permian Basin\nDecember 2026', { x: 0.7, y: 5.4, w: 5.2, h: 1.2, fontSize: 15 });
 s.addNotes('Introduce yourselves. One sentence: we rebuilt a 2024 study that asks whether splitting a request for entangled pairs over several routes serves more requests, and we followed one real request through it.');
 
 // ---------- 2. The question ----------
