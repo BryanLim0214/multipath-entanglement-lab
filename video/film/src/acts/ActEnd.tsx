@@ -39,8 +39,8 @@ export const ActEnd: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
       {in3d && (
         <AbsoluteFill>
           <Shot name="callback" t={t} t0={CB.t0} frames={nCB} />
-          <Tag id="cb-r1" x={(s6.x + s5.x) / 2} y={Math.min(s6.y, s5.y) + 40} o={vis(t, cue("callback", "Allowed to split") + 0.4, cbEnd, 0.3, 0.2)} text="route 6-5-2" accent={C.orange} size={32} />
-          <Tag id="cb-r2" x={(s3.x + s2.x) / 2} y={Math.min(s3.y, s2.y) - 30} o={vis(t, cue("callback", "Allowed to split") + 0.6, cbEnd, 0.3, 0.2)} text="route 6-3-2" accent={C.orange} size={32} />
+          <Tag id="cb-r1" x={(s6.x + s5.x) / 2} y={Math.min(800, Math.max(s6.y, s5.y) + 180)} o={vis(t, cue("callback", "Allowed to split") + 0.4, cbEnd, 0.3, 0.2)} text="route 6-5-2" accent={C.orange} size={32} />
+          <Tag id="cb-r2" x={Math.min(1560, (s6.x + s3.x) / 2 + 210)} y={Math.max(230, (s6.y + s3.y) / 2 + 30)} o={vis(t, cue("callback", "Allowed to split") + 0.6, cbEnd, 0.3, 0.2)} text="route 6-3-2" accent={C.orange} size={32} />
           <Tag id="cb-last" x={Math.min(1500, tk.x)} y={tk.y - 130} o={vis(t, cue("callback", "very last"), cbEnd, 0.3, 0.2)} text="window 5 · its last chance" size={32} />
           <Tag id="cb-yes" x={420} y={250} o={vis(t, cue("callback", "yes"), cue("callback", "Allowed to split"), 0.3, 0.3)} text="yes · same run, same luck" accent={C.teal} />
         </AbsoluteFill>

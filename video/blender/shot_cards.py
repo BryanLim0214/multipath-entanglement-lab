@@ -38,7 +38,7 @@ cards = {
     "builder": ("card_builder.png", (-2.65, -0.45), math.radians(3), cue("ai_team", "three helpers") + 0.0),
     "reviewer": ("card_reviewer.png", (0.0, -0.55), math.radians(-2), cue("ai_team", "three helpers") + 0.25),
     "showrunner": ("card_showrunner.png", (2.65, -0.45), math.radians(-4), cue("ai_team", "three helpers") + 0.5),
-    "codex": ("card_codex.png", (5.9, 1.5), math.radians(-7), cue("ai_team", "And Codex")),
+    "codex": ("card_codex.png", (4.95, 1.75), math.radians(-6), cue("ai_team", "And Codex")),
 }
 lift_at = {"builder": cue("ai_team", "A builder"), "reviewer": cue("ai_team", "A hostile"), "showrunner": cue("ai_team", "A showrunner"),
            "codex": cue("ai_team", "gave outside")}
@@ -80,7 +80,7 @@ def spot(name, loc, target, energy, angle, color, size=1.2):
 
 spot("Key", (-3, -6, 11), (1.0, 1.0, 0), 11000, 58, (1, 0.9, 0.8))
 spot("Rim", (4, 8, 5), (1, 0.5, 0.3), 5000, 50, (0.75, 0.85, 1.0))
-spot("CodexKey", (9, -2, 6), (5.9, 1.5, 0), 3500, 30, (1, 0.92, 0.85))
+spot("CodexKey", (8, -2, 6), (4.95, 1.75, 0), 3500, 30, (1, 0.92, 0.85))
 
 tgt = bpy.data.objects.new("CamTarget", None)
 bpy.context.collection.objects.link(tgt)
@@ -90,7 +90,7 @@ con.target = tgt
 con.track_axis, con.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
 cam.data.dof.focus_object = tgt
 for fr, p, tg in ((1, (-0.2, -5.6, 7.4), (0.0, 1.9, 0.0)), (f(cue("ai_team", "three helpers")), (0.0, -6.6, 7.2), (0.0, 1.0, 0.0)),
-                  (f(cue("ai_team", "And Codex")) - 4, (0.6, -6.8, 7.4), (0.7, 1.0, 0.0)), (N, (1.5, -7.2, 7.6), (1.5, 1.1, 0.0))):
+                  (f(cue("ai_team", "And Codex")) - 4, (0.6, -6.8, 7.4), (0.7, 1.0, 0.0)), (N, (1.6, -7.2, 7.6), (1.6, 1.15, 0.0))):
     cam.location, tgt.location = p, tg
     cam.keyframe_insert("location", frame=fr)
     tgt.keyframe_insert("location", frame=fr)
