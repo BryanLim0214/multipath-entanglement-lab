@@ -1,0 +1,6 @@
+runtime 564.90s (9:24.90), cap 11:00: PASS
+loudness -16.1 LUFS, true peak -1.1 dBFS, rule -16 +-1 / <= -1: PASS
+static spans > 6 s: 0 at []
+black runs > 0.1 s: 0 []
+speech-recognition word error vs script: 8.1% (111/1367)
+differences: 'nine'->'9'; 'six'->'6'; 'two'->'2'; 'forty five'->'45'; 'six'->'6'; 'nine'->'9'; 'twenty twenty four'->'2024'; 'nine'->'9'; 'three by three'->'3x3'; 'neighbours'->'neighbors'; 'neighbours'->'neighbors'; 'ten'->'10'; 'six'->'6'; 'nine'->'9'; 'favour'->'favor'; 'six'->'6'; 'two'->'2'; 'neighbours'->'neighbors'; 'nine'->'9'; 'five two'->'5 2'; 'four'->'4'; 'four'->'4'; 'two two'->'2 2'; 'one'->'1'; 'two'->'2'; 'two'->'2'; 'twenty twenty four'->'2024'; 'fettweis'->'fettvice'; 'twenty seven percent'->'27'; 'forty two percent'->'42'; 'a i'->'ai'; 'thirty'->'30'; 'four'->'4'; 'one'->'1'; 'one thousand three hundred seventy two'->'1372'; 'sixty nine percent'->'69'; 'forty eight'->'48'; 'eleven percent'->'11'; 'seven'->'7'; 'forty two'->'42'
