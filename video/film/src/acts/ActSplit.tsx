@@ -47,6 +47,10 @@ export const ActSplit: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
   const two = prog(t, cue("chain", "deliver two"), 0.6);
   const stackCam = cam2d([{ t: aEnd - 0.3, x: 900, y: 560, z: 0.88 }, { t: cue("chain", "the middle link"), x: 950, y: 540, z: 0.96, d: 1.6 }], t);
   const counts = [5, 2, 4];
+  // "every long pair needs one short pair from every link": an arc 6 to 2, and one short pair taken from each link
+  const needO = vis(t, cue("chain", "Every long pair"), cue("chain", "five") - 0.1, 0.4, 0.35);
+  const needArc = prog(t, cue("chain", "Every long pair"), 0.9, E.enter);
+  const needTake = [0, 1, 2].map((i) => prog(t, cue("chain", "one short pair") + 0.25 * i, 0.45, E.enter));
   const SX = [520, 900, 1280];
 
   // ---------------- Toy 1
@@ -85,6 +89,18 @@ export const ActSplit: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
           <Stage2D cam={stackCam}>
             <svg width="1920" height="1080" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
               <Defs />
+              {needO > 0.01 && (
+                <g opacity={needO}>
+                  <path d={`M${SX[0] - 120},640 Q${SX[1]},${640 - 420} ${SX[2] + 120},640`} fill="none" stroke={C.orange} strokeWidth={10} strokeLinecap="round"
+                    strokeDasharray="1700" strokeDashoffset={1700 * (1 - needArc)} />
+                  {[0, 1, 2].map((i) => (
+                    <g key={i} transform={`translate(${SX[i]},${mixN(640, 470, needTake[i])})`} opacity={needTake[i]}>
+                      <circle r={30} fill={C.orange} stroke={C.ink} strokeWidth={6} />
+                      <path d={`M0,40 v ${60 * needTake[i]}`} stroke={C.ink} strokeWidth={5} strokeDasharray="6 8" />
+                    </g>
+                  ))}
+                </g>
+              )}
               {/* the chain: two heavy links and a thin one, looped around stations 6 and 2 */}
               {[SX[0], SX[2]].map((x, i) => (
                 <g key={i} transform={`translate(${x},700)`}>
@@ -110,6 +126,7 @@ export const ActSplit: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
             {[0, 1, 2].map((s) => (
               <Text key={s} id={`st-n${s}`} x={SX[s]} y={770} o={stackIn[s]} size={46} color={s === 1 ? C.verm : C.ink}>{`${counts[s]} made`}</Text>
             ))}
+            <Text id="st-need" x={SX[1]} y={300} o={needO} size={40} color={C.orange}>1 long pair = 1 short pair from every link</Text>
             <Chip id="st-empty" x={SX[1]} y={372} o={empty} size={36}>empty after two</Chip>
             <Text id="st-lp" x={SX[0] - 130} y={575} anchor="r" o={Math.max(used1, used2)} size={36} color={C.teal}>2 long pairs</Text>
             {two > 0.01 && (

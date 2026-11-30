@@ -20,7 +20,7 @@ export const ActOpen: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
   const tk = anchorAt(OPEN, "ticket", t), s6 = anchorAt(OPEN, "s6", t), s5 = anchorAt(OPEN, "s5", t), st = anchorAt(OPEN, "stack", t);
   const realO = vis(t, 2.2, cue("hook", "Along the way") - 0.3, 0.4, 0.3);
   const linkO = vis(t, cue("hook", "sits a link"), cue("hook", "Think of each try") - 0.2, 0.3, 0.3);
-  const triesO = vis(t, cue("hook", "six tries") + 0.2, cue("hook", "Kept to one route") - 0.1, 0.3, 0.25);
+  const triesO = vis(t, cue("hook", "six tries") + 0.2, cue("hook", "pair is made") - 0.1, 0.3, 0.25);
   const pairO = vis(t, cue("hook", "pair is made") + 0.2, cue("hook", "Kept to one route") - 0.1, 0.3, 0.25);
   const lm = { x: (s6.x + s5.x) / 2, y: (s6.y + s5.y) / 2 };
 
@@ -37,7 +37,7 @@ export const ActOpen: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
           <Tag id="open-real" x={Math.min(1500, tk.x)} y={tk.y - 170} o={realO} text="a real request from our runs" accent={C.orange} />
           <Tag id="open-link" x={lm.x} y={lm.y - 90} o={linkO} text="a link" lead={50} />
           <Tag id="open-tries" x={st.x + 10} y={st.y - 120} o={triesO} text="6 tries this window" lead={60} />
-          <Tag id="open-pair" x={(s6.x + s5.x) / 2} y={Math.min(s6.y, s5.y) - 160} o={pairO} text="heads: a pair" accent={C.orange} />
+          <Tag id="open-pair" x={(s6.x + s5.x) / 2} y={Math.max(230, Math.min(s6.y, s5.y) - 160)} o={pairO} text="heads: a pair" accent={C.orange} />
         </>
       )}
       {tIn > 0.01 && (
@@ -59,10 +59,10 @@ export const ActOpen: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
               <text x={600} y={56} fontFamily="Mona Sans" fontWeight={800} fontSize={44} fill={C.white} opacity={twoRoutes}>vs</text>
             </g>
           </svg>
-          <div style={{ position: "absolute", left: 192, top: 730, opacity: twoRoutes, display: "flex", gap: 330 }}>
-            <T id="title-one" role="label" style={{ color: "#D9D3C7", fontSize: 34 }}>one route</T>
-            <T id="title-two" role="label" style={{ color: C.orangeSoft, fontSize: 34, marginLeft: 0 }}>two weak routes</T>
-          </div>
+          <div style={{ position: "absolute", left: 192, top: 730, width: 520, textAlign: "center", opacity: twoRoutes }}>
+            <T id="title-one" role="label" style={{ color: "#D9D3C7", fontSize: 38, fontWeight: 700 }}>one route</T></div>
+          <div style={{ position: "absolute", left: 952, top: 730, width: 520, textAlign: "center", opacity: twoRoutes }}>
+            <T id="title-two" role="label" style={{ color: C.orangeSoft, fontSize: 38, fontWeight: 700 }}>two weak routes</T></div>
         </AbsoluteFill>
       )}
     </AbsoluteFill>

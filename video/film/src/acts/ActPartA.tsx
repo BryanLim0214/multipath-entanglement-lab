@@ -52,6 +52,7 @@ export const ActPartA: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
   const rbO = vis(t, sB.vo - 0.3, sB.end + 0.2, 0.4, 0.3);
   const flow = [prog(t, cue("rebuild", "Our A I agents"), 0.5), prog(t, cue("rebuild", "directed by us"), 0.5), prog(t, cue("rebuild", "rebuilt its model"), 0.5)];
   const twoP = prog(t, cue("rebuild", "Two planners"), 0.6);
+  const qUp = prog(t, cue("rebuild", "Our A I agents") - 0.75, 0.6, E.camera);   // the question rises before the flow arrives
   // both cards arrive on "Two planners"; each mechanism runs on its own line
   const best = prog(t, cue("rebuild", "Two planners") + 0.1, 0.5), quick = prog(t, cue("rebuild", "Two planners") + 0.35, 0.5);
   const scan = clamp01((t - cue("rebuild", "finds the best")) / 1.8);
@@ -112,7 +113,7 @@ export const ActPartA: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
       {rbO > 0.01 && (
         <AbsoluteFill style={{ opacity: rbO }}>
           <Kicker id="k-a" text="03 · PART A · OUR REBUILD OF THE MODEL" o={1} />
-          <Text id="rb-how" x={960} y={mixN(430, 230, flow[0])} o={1 - twoP} size={mixN(76, 52, flow[0])}>how do you check a paper?</Text>
+          <Text id="rb-how" x={960} y={mixN(430, 230, qUp)} o={1 - twoP} size={mixN(76, 52, qUp)}>how do you check a paper?</Text>
           <div style={{ position: "absolute", left: 960, top: 420, display: "flex", gap: 30, alignItems: "center", opacity: 1 - twoP,
             transform: `translateX(-50%) translateY(${-40 * twoP}px)` }}>
             {[["we direct", C.ink], ["AI agents build", C.orange], ["a Python model", C.teal]].map(([s, col], i) => (
