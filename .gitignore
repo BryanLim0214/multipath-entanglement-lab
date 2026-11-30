@@ -68,3 +68,6 @@ presentation/backup/*.wav
 presentation/backup/cards/
 presentation/backup/tmp/
 presentation/hyperframes/chapter-cards/.hyperframes/
+
+# The drag-and-drop Canvas hand-in folder (rebuilt from the repo; not committed)
+Canvas submission/
