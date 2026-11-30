@@ -75,8 +75,9 @@ async function walk(browser, url, mode) {
       const before = info.id;
       for (let k = 0; k < 8; k++) {
         await page.keyboard.press('ArrowRight');
-        // Give a slow scene up to 5 s to set up before pressing again (a second press would skip a step).
-        const changed = await page.waitForFunction((b) => location.hash.slice(2) !== b, before, { timeout: 5000 }).then(() => true).catch(() => false);
+        // Give a slow scene up to 10 s to set up before pressing again (a second press would skip a step).
+        // 5 s was too short on the 4x-slowed WebGL path when the PC was busy: one scene took longer and was skipped.
+        const changed = await page.waitForFunction((b) => location.hash.slice(2) !== b, before, { timeout: 10000 }).then(() => true).catch(() => false);
         if (changed) break;
       }
     }

@@ -45,7 +45,9 @@ await page.route(`http://127.0.0.1:${server.address().port}/**`, (route) => {
 const consoleErrors = [];
 page.on('pageerror', (e) => consoleErrors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
-await page.goto(`http://127.0.0.1:${server.address().port}/presentation/index.html?${V3 ? 'v3&' : ''}audit`);
+// Wait for the page's structure only; the talk's own preload is waited for below. On this PC a cold file read
+// can stall for seconds, which pushed the full "load" event past 30 s and failed runs before any check.
+await page.goto(`http://127.0.0.1:${server.address().port}/presentation/index.html?${V3 ? 'v3&' : ''}audit`, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await page.waitForSelector('#preload.done', { timeout: 120000 });
 await page.click('#gate-start');
 await page.waitForTimeout(1200);

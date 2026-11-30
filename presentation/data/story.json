@@ -28,7 +28,7 @@
    "ASSUMPTIONS.md": "5d840260858ee3ae481be4a9bb4319e9d41394eae2a8d7e2f4ba327e1a33c85e",
    "presentation/story/sources.md": "3c5333043114a195190d89da97f65f1e9d884773f488586ee4394ecb1abb5997",
    "presentation/story/journey.json": "6381f80b866432a1ce14d825675dcfc4420f23107836170bb111133f504095af",
-   "presentation/data/checklist.json": "0c86f488912e5052e21c3ff121f911f263d584f0bb63523d5a49f95be98315a9"
+   "presentation/data/checklist.json": "69b59e70c20cc0c36e50425caddbac13dee1c1c8699364df0449d303f93317f4"
   }
  },
  "num": {
@@ -1851,8 +1851,8 @@
   {
    "kind": "work",
    "id": "J10",
-   "label": "Nov 29",
-   "date": "2026-11-29",
+   "label": "Nov 30",
+   "date": "2026-11-30",
    "hash": null,
    "dated_by": "tracker run",
    "title": "The checklist",
