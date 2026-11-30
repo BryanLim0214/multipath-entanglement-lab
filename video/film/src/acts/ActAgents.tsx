@@ -85,7 +85,7 @@ export const ActAgents: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
     return [bx, by];
   };
   // before the last step lights, the token walks to the current step; after, it loops
-  const token: [number, number] = nodeOn[4] < 1 ? [LX(Math.max(0, lit)), LY - 92] : tokenAt((t - cue("ai_loop", "we decided") - 0.6) * 0.32);
+  const token: [number, number] = nodeOn[4] < 1 ? [LX(Math.max(0, lit)), LY - 92 + 7 * Math.sin(t * 5)] : tokenAt((t - cue("ai_loop", "we decided") - 0.6) * 0.32);
 
   // ---------------- one rejection, the replacement, rerun
   const rejO = vis(t, sX.vo - 0.3, sX.end + 0.3, 0.4, 0.35);
@@ -161,6 +161,13 @@ export const ActAgents: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
               </g>
             ))}
           </svg>
+          {/* what "programs judge" means, under step 4, until we decide */}
+          <div style={{ position: "absolute", left: LX(3), top: LY + 96, transform: "translateX(-50%)", textAlign: "center",
+            opacity: vis(t, cue("ai_loop", "tests that know"), cue("ai_loop", "And we decided"), 0.35, 0.3) }}>
+            <T id="al-tests" role="label" style={{ fontSize: 30, fontWeight: 700, color: C.slate, whiteSpace: "nowrap" }}>tests with known answers</T>
+            <T id="al-check" role="label" style={{ fontSize: 30, fontWeight: 700, color: C.slate, whiteSpace: "nowrap", marginTop: 6,
+              opacity: prog(t, cue("ai_loop", "rule checker"), 0.35) }}>+ a rule checker for every plan</T>
+          </div>
           {NODES.map(([, label], i) => (
             <div key={i} style={{ position: "absolute", left: LX(i) - 150, top: LY - 200, width: 300, textAlign: "center", opacity: nodeOn[i] }}>
               <T id={`al-${i}`} role="body" style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.1, color: i === lit ? C.ink : C.grey }}>{label}</T>

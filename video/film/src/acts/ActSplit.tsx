@@ -190,7 +190,7 @@ export const ActSplit: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
       )}
       {/* the paper's claim */}
       {claimO > 0.01 && (
-        <AbsoluteFill style={{ opacity: claimO }}>
+        <AbsoluteFill style={{ opacity: claimO, transform: `scale(${1 + 0.035 * Math.min(1, Math.max(0, (t - sK.vo) / sK.dur))})` }}>
           <Paper />
           <Kicker id="k-claim" text="02 · THE PAPER'S CLAIM · REQUESTS TURNED AWAY (LOWER IS BETTER)" o={1} />
           <div style={{ position: "absolute", left: 192, top: 200, width: 760, opacity: card, transform: `translateY(${(1 - card) * 30}px) rotate(${-1.5 * card}deg)`,
@@ -213,11 +213,14 @@ export const ActSplit: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
             <T id="cl-42" role="title" mono style={{ fontSize: 76, fontWeight: 800 }}>42%</T></div>
           <div style={{ position: "absolute", left: 1440, top: 760 - 900 * 0.27 - 96, width: 230, textAlign: "center", opacity: bar27 }}>
             <T id="cl-27" role="title" mono style={{ fontSize: 76, fontWeight: 800, color: C.orange }}>27%</T></div>
-          <div style={{ position: "absolute", left: 1085, top: 776, width: 300, textAlign: "center", opacity: bar42 }}>
+          <div style={{ position: "absolute", left: 1085, top: 776, width: 300, textAlign: "center", opacity: prog(t, cue("claim", "A planner decides"), 0.4) }}>
             <T id="cl-one" role="label" style={{ fontSize: 34, fontWeight: 700 }}>one route</T></div>
-          <div style={{ position: "absolute", left: 1405, top: 776, width: 300, textAlign: "center", opacity: bar27 }}>
+          {[[1120, bar42], [1440, bar27]].map(([x, p], i) => (
+            <Text key={i} id={`cl-q${i}`} x={(x as number) + 115} y={640} o={prog(t, cue("claim", "A planner decides"), 0.4) * (1 - (p as number))} size={84} color="#C9C0B0">?</Text>
+          ))}
+          <div style={{ position: "absolute", left: 1405, top: 776, width: 300, textAlign: "center", opacity: prog(t, cue("claim", "A planner decides"), 0.4) }}>
             <T id="cl-split" role="label" style={{ fontSize: 34, fontWeight: 700, color: C.orange }}>split</T></div>
-          <Text id="cl-axis" x={1728} y={196} anchor="r" o={Math.max(bar27, bar42) * (1 - check)} size={32} color={C.grey}>best planner · good links</Text>
+          <Text id="cl-axis" x={1728} y={196} anchor="r" o={prog(t, cue("claim", "A planner decides"), 0.4) * (1 - check)} size={32} color={C.grey}>best planner · good links</Text>
           <Text id="cl-check" x={1728} y={196} anchor="r" o={check} size={36} color={C.ink}>the paper says splitting helps. we checked.</Text>
         </AbsoluteFill>
       )}

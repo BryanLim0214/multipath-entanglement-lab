@@ -133,6 +133,14 @@ export const ActPartB: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
               {([["S", "a1"], ["a1", "a2"], ["a2", "D"], ["S", "b1"], ["b1", "b2"], ["b2", "D"]] as [string, string][]).map(([a, b], i) =>
                 <Link key={i} a={BR[a]} b={BR[b]} w={16} color={i < 3 ? C.orange : C.teal} />)}
               {Object.entries(BR).map(([k, [x, y]]) => <Station key={k} x={x} y={y} r={k === "S" || k === "D" ? 54 : 40} n={k === "S" || k === "D" ? k : undefined} />)}
+              {/* pairs travelling each route, S to D */}
+              {branches > 0.5 && [["S", "a1", "a2", "D"], ["S", "b1", "b2", "D"]].map((route, r) => [0, 1, 2].map((k) => {
+                const u = ((t - cue("simwin", "two separate routes")) * 0.42 + k / 3 + r * 0.17) % 1;
+                const seg = Math.min(2, Math.floor(u * 3)), f = u * 3 - seg;
+                const [x0, y0] = BR[route[seg]], [x1, y1] = BR[route[seg + 1]];
+                return <circle key={`${r}-${k}`} cx={x0 + (x1 - x0) * f} cy={y0 + (y1 - y0) * f - 34} r={13}
+                  fill={r === 0 ? C.orange : C.teal} stroke={C.ink} strokeWidth={4} opacity={Math.min(1, 4 * Math.min(u, 1 - u)) * branches} />;
+              }))}
             </g>
           </svg>
           <Bars x={1150} base={720} scale={420} sp={N.pbTwoBranchSPnFourqNine} mp={N.pbTwoBranchMPnFourqNine} pSp={bSP} pMp={bMP} idp="bw" />

@@ -65,7 +65,7 @@ export const ActEnd: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
       )}
       {credits > 0.01 && (
         <AbsoluteFill style={{ opacity: credits, background: C.ink }}>
-          <div style={{ position: "absolute", left: 192, top: 120, width: 1536, display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 70, rowGap: 34 }}>
+          <div style={{ position: "absolute", left: 192, top: 120, transformOrigin: "50% 40%", transform: `scale(${1 + 0.025 * Math.min(1, Math.max(0, (t - sT.end) / 16))})`, width: 1536, display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 70, rowGap: 34 }}>
             <div>
               <T id="cr-src-h" role="label" mono style={{ fontSize: 32, color: C.orange }}>SOURCES</T>
               <T id="cr-src" role="label" style={{ fontSize: 32, color: C.white, marginTop: 10, lineHeight: 1.3 }}>

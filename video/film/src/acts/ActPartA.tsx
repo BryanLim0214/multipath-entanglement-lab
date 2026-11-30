@@ -232,6 +232,7 @@ export const ActPartA: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
           </Stage2D></AbsoluteFill>
           {count > 0.01 && (
             <div style={{ position: "absolute", left: 192, top: 300, width: 1536, height: 470, background: C.ink, borderRadius: 30, opacity: count,
+              transform: `scale(${1 + 0.04 * clamp01((t - cue("checks", "in one thousand")) / 7)})`,
               boxShadow: `0 14px 0 #000`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
               <T id="ck-n" role="title" mono style={{ fontSize: 170, fontWeight: 800, color: C.white, lineHeight: 1 }}>
                 {Math.round(N.auditWindows * prog(t, cue("checks", "in one thousand"), 1.2)).toLocaleString("en-US")}</T>
@@ -269,13 +270,15 @@ export const ActPartA: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
               <div style={{ position: "absolute", left: b.x, top: BASE - SCALE * N[b.k] - 84, width: 190, textAlign: "center", opacity: b.p }}>
                 <T id={`ra-v${i}`} role="title" mono style={{ fontSize: 60, fontWeight: 800, color: b.col === C.orange ? C.orange : C.ink }}>{`${Math.round(pct(b.k) * b.p)}%`}</T>
               </div>
-              <div style={{ position: "absolute", left: b.x - 20, top: BASE + 14, width: 230, textAlign: "center", opacity: b.p }}>
+              <div style={{ position: "absolute", left: b.x - 20, top: BASE + 14, width: 230, textAlign: "center", opacity: axes }}>
                 <T id={`ra-l${i}`} role="label" style={{ fontSize: 32, fontWeight: 700 }}>{b.lab}</T>
               </div>
             </React.Fragment>
           ))}
-          <Text id="ra-quick" x={625} y={790} o={b1} size={40}>quick planner</Text>
-          <Text id="ra-best" x={1205} y={790} o={b3} size={40}>best planner</Text>
+          <Text id="ra-quick" x={625} y={790} o={axes} size={40}>quick planner</Text>
+          <Text id="ra-best" x={1205} y={790} o={axes} size={40}>best planner</Text>
+          {BARS.map((b, i) => <Text key={`q${i}`} id={`ra-q${i}`} x={b.x + 95} y={BASE - 130} o={axes * (1 - b.p)} size={84} color="#C9C0B0">?</Text>)}
+          <Text id="ra-ask" x={960} y={196} o={vis(t, sR.vo, cue("resultA", "sixty-nine"), 0.4, 0.4)} size={52}>so, does splitting help?</Text>
                     <Text id="ra-every" x={1604} y={616} o={every} size={30} color={C.grey}>every setting</Text>
           <Chip id="ra-ok" x={1190} y={226} o={every} bg={C.teal} size={40}>splitting helped at every setting we tried</Chip>
         </AbsoluteFill>
