@@ -1,8 +1,8 @@
-# Toy networks: hand-worked answers
+# Toy networks: answers worked out before any solver code
 
 The lab requires two things: "On a 4-6 node toy network, work out the optimal answer by hand and confirm your ILP returns it", and "Confirm the heuristic never beats the ILP".
 
-These answers were worked out by hand and committed **before** any solver code existed. The git history proves the order. Each toy has progressive hints, so you can re-derive the answer yourself before reading the solution.
+These answers were worked out step by step, with an AI assistant giving the progressive hints below, and committed **before** any solver code existed. The git history proves the order. A brute-force program that tries every possible plan (tests/test_bruteforce.py) confirms them. Each toy keeps its hints, so you can re-derive the answer yourself before reading the solution.
 
 **Rules for both toys:**
 - There is one window, and the capacities are already known.

@@ -1,14 +1,14 @@
 # Our project in plain English
 
-For Panhapiseth Lim and Victor Akinmade (UTPB). Everything you need to understand our project, give the talk and answer questions, in plain words. Read sections 1 to 6 to understand it, 7 to give the talk, 8 to 11 to defend it, and 12 to check yourself. Section 15 explains every Python file, with real lines of code in plain words.
+For Panhapiseth Lim and Victor Akinmade (UTPB). This guide explains the whole project in plain words, so you can understand it, present every slide and answer questions. Read sections 1 to 3 first (the project, the words, the hard ideas with pictures). Section 8 shows how to solve the two toy networks step by step. Section 9 goes through every slide: what is on it, what to say and what you may be asked. Section 13 is a quiz to test yourself.
 
 **Who did the work.** We, the two students, directed the project and made the decisions. AI agents wrote the code, the tests and most first drafts. Automatic checks decided whether a result stands.
 
 ## 1. The whole project on one page
 
-Imagine 9 stations in a 3 by 3 grid. Neighbouring stations are joined by links. A **request** asks for entangled pairs between two stations before a deadline. An **entangled pair** is two linked qubits, one at each end: the basic resource of a quantum network.
+Imagine 9 stations in a 3 by 3 grid. Neighbouring stations are joined by links. A **request** asks for some entangled pairs between two stations before a deadline. An **entangled pair** is two linked qubits, one at each end: the basic resource of a quantum network.
 
-Pairs can only be made across one link, between neighbours. To connect two far stations, the network makes a pair on every link of a **route** and then joins them at the middle stations. Making pairs often fails, and pairs do not last, so some requests get turned away.
+A pair can only be made across one link, between neighbours. To connect two far stations, the network makes a pair on every link of a **route** and joins them at the middle stations. Making pairs often fails, and pairs do not last, so some requests get turned away.
 
 **The paper's question:** if one route does not have enough pairs, does it help to **split** a request over several routes that share no link?
 
@@ -24,7 +24,7 @@ Pairs can only be made across one link, between neighbours. To connect two far s
 
 | What | Number |
 |---|---|
-| The paper's claim (its best planner, good links) | 27% turned away when splitting, 42% with one route |
+| The paper's claim (its best planner, good links, q = 0.9) | 27% turned away when splitting, 42% with one route |
 | Ours, bad links (q = 0.5), quick planner | 48% splitting, 69% one route |
 | Ours, bad links, best planner | 7% splitting, 11% one route |
 | Simulator, few tries | splitting served 98%, one route 31% |
@@ -43,47 +43,204 @@ Pairs can only be made across one link, between neighbours. To connect two far s
 - **QuNetSim:** a free program that pretends to be a quantum internet on your computer.
 - **Seed:** the starting number that fixes a run's luck. Same seed, same luck.
 - **q:** the chance that one try to make a pair works. We choose it.
-- **95% range (error bar):** where the true average very likely lies. If two ranges do not overlap, the difference is not luck.
+- **95% range (error bar, band):** where the true average very likely lies. If two ranges do not overlap, the difference is not luck.
 - **Constraint:** a rule the best-possible planner must obey.
 
 **The other words, with our numbers**
 
 | Word | Plain meaning | Our numbers |
 |---|---|---|
-| Short pair | a pair made across one link; used once | |
-| Swap | a middle station joins two short pairs into one longer pair; both short pairs are used up | |
+| Station | a place in the network that holds qubits | 9 in the grid |
+| Link | a direct connection between two neighbouring stations | 12 in the grid |
+| Route | a chain of links from the start station to the end station | at most 5 links |
+| Short pair | an entangled pair made across one link; used once | |
+| Swap (join) | a middle station joins two short pairs into one longer pair | both short pairs are used up |
 | Slot | one tick of the clock | 100 per run |
 | Window | a block of slots; fresh pairs at the start, leftovers thrown away at the end | 10 slots each, 10 per run |
-| Try | one attempt to make a pair on one link | 6 per link per window |
-| Run | one full simulation, slot 1 to 100 | 30 per setting (Part A) |
+| Try | one attempt to make a short pair on one link | 6 per link per window |
+| Run | one full simulation, slot 1 to 100 | 30 per setting (Part A), 20 (Part B) |
 | Setting | one choice of planner, q and number of requests | |
-| Priority | requests on their last chance go first | |
+| Priority | how urgent a request is; 1 means its last chance | |
 | Sharing limit | the quick planner lets a route give one request at most half its weakest link | our change lifts it |
 | Quality (fidelity) | how good a pair is; every swap lowers it a little | so a route may have at most 4 middle stations |
 
+## 3. Hard ideas, made easy
+
+These are the ideas that are easiest to get wrong. Each one has a picture, the place where people usually get stuck, and a question to check yourself.
+
+### 3.1 Links, short pairs and end-to-end pairs
+
+- A **link** is like a road between two neighbouring stations.
+- In each window, every link gets **6 tries**. Each try works with chance **q**. Every try that works gives one **short pair** across that link.
+- A request between two far stations needs **end-to-end pairs**. One end-to-end pair is built from **one short pair on every link of its route**, joined at the middle stations.
+- So a route with 2 links uses 2 short pairs for each end-to-end pair. Request 9 needs 2 pairs over 2-link routes: that uses 4 short pairs in total.
+- Another example: a request for 3 pairs, split 2 over one 2-link route and 1 over another 2-link route, uses 2 × 2 + 1 × 2 = **6 short pairs**.
+
+**Where people get stuck:** a link, a short pair and a request are three different things. The link is the road. A short pair is one usable "trip" on that road in this window. A request is an order for end-to-end pairs.
+
+**Check yourself:** a route has 3 links. How many short pairs does it use to deliver 2 end-to-end pairs? (Answer: 6, because each pair uses one short pair on each of the 3 links.)
+
+### 3.2 The swap: how a middle station joins two short pairs
+
 ![How a swap works. B holds one qubit of each short pair; measuring them together uses both up and links A with C. B then sends 2 ordinary bits so C can make a small fix.](img/plain/swap.png)
+
+- Station B sits between A and C. The short pair A-B leaves one qubit at B. The short pair B-C leaves another qubit at B. **That is how B holds two qubits.**
+- B measures its two qubits together. This uses up both short pairs, and A and C end up sharing one longer pair.
+- B sends 2 ordinary bits (a normal message) to C, and C makes a small fix depending on those bits.
+- Every swap lowers the pair's quality a little (section 3.7).
+- In Part B, QuNetSim does these steps for real, one by one.
+
+**Where people get stuck:** nothing travels from A to C. The swap links them without sending a qubit the whole way.
+
+**Check yourself:** after the swap, can B use its two qubits again? (Answer: no, the measurement used them up.)
+
+### 3.3 The weakest link: how much one route can carry
+
+![How to find a route's weakest link, and why it caps the route.](img/plain/weakest_link.png)
+
+**How to find it, in two steps:**
+1. Write down the number of short pairs on each link of the route.
+2. Take the **smallest** number. That is the weakest link, and it is the most end-to-end pairs this route can carry.
+
+**Why:** every end-to-end pair uses one short pair on **every** link of the route. In the picture, each pair takes one from 5, one from 2 and one from 4. After 2 pairs, the middle link is empty, so a third pair cannot be built, even though the other links still have pairs left.
+
+**Where people get stuck:** it is not the sum of the numbers (5 + 2 + 4) and not the average. It is the smallest one, like a chain that breaks at its weakest link.
+
+**Check yourself:** a route has links with 3, 6 and 4 pairs. How many end-to-end pairs can it carry? (Answer: 3.)
+
+### 3.4 Splitting: routes that share no link
+
+- A request that needs more pairs than any single route can carry may **split** its pairs over several routes.
+- The routes must **share no link**. Then each link's pairs are counted once, and the routes do not take pairs from each other.
+- Splitting adds the routes together: if route A carries 2 and route B carries 2, the request can get 4.
+- Several **different requests** may still use the same link. Then they share that link's pairs, and the total they use can never be more than the link has.
+
+**Where people get stuck:** "share no link" is about the routes of one request. Two different requests may share a link; they just cannot use more pairs than it has.
+
+**Check yourself:** route A carries at most 2 and route B at most 1, and they share no link. What is the most a split request can get? (Answer: 3.)
+
+### 3.5 Time: slots, windows and runs
 
 ![Time in one run: 100 slots in 10 windows. Pairs are made fresh at the start of each window and thrown away at its end. A request that was not served waits for the next window, until its deadline.](img/plain/windows.png)
 
-**What carries over between windows?** Requests do (until their deadline). Pairs do not. Half an order does not count: a request gets all its pairs in one window, or nothing.
+- **Slot:** one tick of the clock. **Window:** 10 slots. **Run:** 100 slots, so 10 windows.
+- At the start of every window, every link makes fresh short pairs (6 tries each).
+- At the end of every window, unused pairs are thrown away. **Pairs never carry over.**
+- A request that was not served **does** carry over: it waits and tries again in the next window, until its deadline.
+- **All or nothing:** a request gets all its pairs in one window, or nothing. Half an order does not count.
 
-**Who decides what?** We choose q, the tries per link, the number of requests, the planner and the seeds. The dice (fixed by the seed) decide which tries work and when requests arrive. We measure the share turned away (Part A) or served (Part B).
+**Where people get stuck:** "fresh pairs each window" means the network starts every window from zero pairs. Only the waiting requests remain.
 
-## 3. What the paper says
+**Check yourself:** a request needs 2 pairs and gets only 1 in window 3. What happens? (Answer: it counts as not served in window 3, and it waits for window 4 if its deadline allows.)
+
+### 3.6 Priority and the last chance
+
+![Request 9 from our real run (q = 0.5, seed 0): its five chances, its priority in each, and which planner served it when.](img/plain/priority9.png)
+
+- Each request has a set of windows in which it could still finish before its deadline. Request 9 has 5: windows 1 to 5.
+- Its **priority** in each window is "which chance this is, out of all its chances": 1/5, 2/5, 3/5, 4/5, and 1 in window 5. **Priority 1 means last chance.**
+- The planners serve higher priority first, and the best planner's score is the sum of the priorities of the requests it serves.
+- Request 9's real story: the best planners served it in window 3; the quick planner allowed to split served it on its last chance (window 5); the quick planner kept to one route never served it, so it was turned away.
+
+**Where people get stuck:** priority is not fixed. It rises each window the request waits.
+
+**Check yourself:** a request has 4 chances. What is its priority in its second chance? (Answer: 2/4, which is 0.5.)
+
+### 3.7 The quality limit: why a route may have at most 4 middle stations
+
+![Quality of the final pair after 1 to 6 links. Fresh short pairs have quality 0.95.](img/plain/quality_bars.png)
+
+- Fresh short pairs have quality 0.95. Every swap lowers the quality of the final pair a little.
+- Our main runs need quality at least 0.78. The chart shows that 5 links still give 0.781, but 6 links give only 0.746. So a route may have **at most 5 links, which is 4 middle stations**.
+- Toy 2 needs 0.85, so there a route may have at most 3 links (2 middle stations).
+- The paper does not name the formula it used. We used a standard one (the Werner formula) that matches both limits the paper prints (assumption A5).
+
+**The formula, only if asked:** turn quality F into a number w = (4F − 1) ÷ 3. Each link multiplies w. The final quality is (3 × w^L + 1) ÷ 4 for L links. For F = 0.95, w = 0.933.
+
+**Check yourself:** with fresh quality 0.95 and a requirement of 0.85, can a route with 4 links be used? (Answer: no, 4 links give 0.819, below 0.85.)
+
+### 3.8 The two planners and the sharing limit
+
+![The sharing limit: the same route under the old rule and under our rule on a request's last chance.](img/plain/rule_change.png)
+
+- **The best-possible planner (ILP)** looks at all waiting requests in a window together and finds the plan with the highest score, and proves that no plan is better. It is slow.
+- **The quick planner (heuristic)** goes one request at a time, most urgent first, finds routes quickly, and never changes an earlier choice.
+- The quick planner also has a **sharing limit**: a route may give one request at most half its weakest link, rounded down. The idea is to save room for other requests. The best planner has no such limit.
+- That limit is the main reason the quick planner is far behind the best one (48% against 7% turned away at q = 0.5). Our extension lifts the limit on a request's last chance.
+
+**Where people get stuck:** in the code the limit is called δ (delta). δ = 2 means "at most half"; δ = 1 means "no limit".
+
+**Check yourself:** a route's weakest link has 5 pairs. Under the sharing limit, how many may it give one request? (Answer: half of 5, rounded down, is 2.)
+
+### 3.9 Seeds and luck: who decides what
+
+| Who decides | What |
+|---|---|
+| **We** choose | q, the tries per link, the number of requests, the planner, and the seeds (starting numbers) |
+| **The dice** decide (fixed by the seed) | which tries work, and when each request arrives and what it asks for |
+| **We measure** | the share turned away (Part A) or served (Part B) |
+
+- "Do we set the luck?" We set the starting number, not the outcomes. A seed fixes the whole sequence of dice rolls.
+- **Same seed, same luck:** every planner gets the same requests and the same link luck. So any difference between planners comes from the planner, not from luck.
+
+**Check yourself:** why do we use the same 30 seeds for every planner? (Answer: so the comparison is fair: same requests, same dice.)
+
+### 3.10 The share turned away, and what the 95% range means
+
+![What the 95% range means, with our real runs at q = 0.5: 30 runs for each planner.](img/plain/ci_real.png)
+
+- **Blocking ratio** = requests never served ÷ all requests. Lower is better.
+- One run gives one number. We repeat it with 30 seeds and take the **average**.
+- The **95% range** is where the true average very likely lies. In the picture the two black bars are far apart, so the difference between one route (69%) and splitting (48%) is not luck.
+- In the plots, the shaded bands are these ranges, one at every point.
+
+**Where people get stuck:** the range is about the average, not about single runs. Single runs (the dots) spread out much more.
+
+**Check yourself:** two bands overlap a lot. Can you claim one planner is better? (Answer: no, the difference could be luck.)
+
+### 3.11 Part B: the try budget and lost messages
+
+![A likely reason splitting lost in Part B when messages were lost: the second route is often longer.](img/plain/message_loss.png)
+
+- **What Part B sets:** the network (chain, two branches, grid), the tries per link (4 on the branches, 6 on the grid), q, the message loss rate, and 20 seeds.
+- **The try budget:** QuNetSim's own "link loss" setting never affects entangled pairs (we checked its code). So we give each link a budget of tries per window, each working with chance q, like in Part A.
+- **Lost messages:** QuNetSim can drop messages. A lost message ruins a pair, and one ruined pair fails the whole request. A split request uses a second route that is often longer, so it sends more messages and has more chances to lose one. This is the likely reason splitting did worse under message loss (we did not test it separately).
+
+**Check yourself:** why can't we compare Part B's numbers with Part A's? (Answer: different rules. Part B picks routes before the dice roll, has no best planner, and can lose messages. Only the direction can be compared.)
+
+### 3.12 Gamma, and how we chose 2 pairs per request
+
+- **Gamma** is the share of served requests that used more than one route.
+- The paper never says how many pairs a request needs. We tried 16 options and kept the one whose Gamma best matched the paper's printed table (its Table I): **every request needs 2 pairs**.
+- We never looked at the share turned away while choosing, so that result stays a fair test.
+
+**Where people get stuck:** Gamma comes from our own runs. We compared it with the paper's printed values only to choose the number of pairs.
+
+### 3.13 The paper's work and ours
+
+| The paper (Halder, Matus, Fettweis) | We |
+|---|---|
+| defined the model and the two planners | rebuilt both from the written paper |
+| ran its experiments and printed results | ran our own, with 30 seeds, the same luck for every planner, and 95% ranges |
+| left out many details | filled in 27 of them and wrote each one down (ASSUMPTIONS.md) |
+| did not use a quantum simulator | checked the idea in QuNetSim (Part B) |
+| | tested one change of our own (Part C), with the prediction written first |
+
+## 4. What the paper says
 
 J. Halder, E. Matus and G. Fettweis, "On the Concurrent Multipath Entanglement Distribution in Quantum Networks", IEEE GLOBECOM 2024.
 - **It built** a model of the network (stations, links, windows, tries, requests with deadlines, a quality limit) and two planners: a best-possible one (ILP) and a quick one (heuristic) with a sharing limit.
 - **It claims** splitting turns away fewer requests (27% against 42% at good links, best planner), and that the quick planner is almost as good as the best one.
 - **It leaves out** many details, for example how many pairs each request needs. We had to choose them: 27 choices, written down in `ASSUMPTIONS.md`.
 
-## 4. What we did and what we found
+## 5. What we did and what we found
 
 **Part A: our model.** Five planners on the same requests and the same luck: fewest stops, quick (one route or split), best-possible (one route or split). 30 runs per point.
 
 ![Part A (figure F1). How to read it: lower is better. Left: from bad links (q = 0.5) to good links (q = 0.9). Right: from few requests to many. Blue = splitting, orange = one route; dashed = quick planner, solid = best planner. The shaded band is the 95% range.](../figures/F1_partA_blocking.png)
 
 - **Held up:** splitting turned fewer requests away, for both planners, at every setting we tried.
-- **Did not repeat:** the paper's levels. At good links the paper prints 42% and 27%; we get almost 0%. The paper leaves out what makes the network busy. We tested other readings later, and "a request needs its pairs in every slot" lands close to the paper; only the authors' code could confirm it.
+- **Did not repeat:** the paper's levels. At good links the paper prints 42% and 27%; we get almost 0%. The paper leaves out what makes the network busy. We tested other readings later, and "a request needs its pairs in every slot" lands closest to the paper; only the authors' code could confirm it.
 - **Also different:** our quick planner is far behind the best one (48% against 7%), not "almost as good".
 
 **Part B: the quantum simulator.** In QuNetSim each pair is built step by step with real quantum steps: make short pairs, swap at the middle, send the two bits, fix. We set the network, the tries per link, q and 20 runs per setting; the dice decide which tries work.
@@ -91,14 +248,10 @@ J. Halder, E. Matus and G. Fettweis, "On the Concurrent Multipath Entanglement D
 ![Part B (figure F3). How to read it: higher is better (more requests served); bars are the 95% range. (a) two separate branches with few tries: splitting wins by far; (b) the grid: splitting still wins; (c) the grid when messages get lost: splitting falls below one route.](../figures/F3_partB_success.png)
 
 - Splitting helped when tries were scarce: 98% against 31%, and 67% against 58% on the grid.
-- **Surprise:** when 10% of messages were lost, splitting did worse: 28% against 39%, worse in 34 of 60 runs. Likely because the second route is often longer, so more messages can be lost (not tested separately).
-- The simulator matched the exact math in 22 of 22 settings. Its numbers cannot be compared with Part A's: different rules.
+- **Surprise:** when 10% of messages were lost, splitting did worse: 28% against 39%, worse in 34 of 60 runs.
+- The simulator matched the exact math in 22 of 22 settings, and all 32,056 delivered pairs passed the check that both ends agree.
 
-**Part C: our one-rule change.** The quick planner lets a route give a request at most half its weakest link. Our rule: on a request's last chance, lift that limit.
-
-![The rule change: the same route under the old rule and under our rule on a request's last chance.](img/plain/rule_change.png)
-
-We wrote the prediction down first (17 November): at least 3 points fewer turned away at q = 0.5.
+**Part C: our one-rule change.** On a request's last chance, lift the sharing limit (section 3.8). We wrote the prediction down first (17 November): at least 3 points fewer turned away at q = 0.5.
 
 ![Part C (figure F4). Left: lower is better; green = our rule, purple = no limit at all, solid blue = best planner. Right: how much our rule helped; the dashed line is the bar we set before testing.](../figures/F4_partC_extension.png)
 
@@ -107,17 +260,17 @@ We wrote the prediction down first (17 November): at least 3 points fewer turned
 
 **How we checked it.** A program that tries every possible answer on small cases agrees with the best planner (this is called brute force). Bugs planted on purpose are caught by the tests. Every plan passes a rule checker. In 1,372 windows the quick planner never beat the best one. 864 automatic tests pass. What these checks cannot show: that our rules match real quantum hardware.
 
-## 5. How we used AI
+## 6. How we used AI
 
 ![Who did what: we directed, the AI agents built, automatic checks judged. Every result came back to us to keep, change or reject.](img/plain/who_did_what.png)
 
 - **The team:** Claude Code (by Anthropic) led. It handed tasks to three helper roles written as instructions: a **builder** (writes one task with its tests), a **hostile reviewer** (only reads and hunts mistakes), a **showrunner** (only reads and checks the 3D talks). **Codex** (by OpenAI) gave outside critiques. They are instructions, not people.
-- **The rules we gave them,** for example: "Touch only the files your task names." "Never weaken a test to make it pass." "Never guess a function name." "If you need a choice that has no A-number, stop and report it" (no silent assumptions).
+- **The rules we gave them,** for example: "Touch only the files your task names." "Never weaken a test to make it pass." "Never guess a function name." "If you need a choice that has no A-number, stop and report it."
 - **Every piece of AI work** is a row in `AI_LOG.md` with our decision: 35 rows; 9 record a rejection.
 - **Mistakes we caught:** the report claimed every result was proven best when 193 cases had run out of time (fixed and rerun); Part B once ran 740 runs and saved nothing (fixed and rerun); an early "go" for QuNetSim was untested (more tests first); two teaching comparisons taught something false (rewritten).
-- **The example for slide 13:** the AI's plan used QuNetSim's built-in link failures; our test against QuNetSim's own code showed they never touch entangled pairs, so we rejected the plan and gave each link a budget of tries instead.
+- **The example for slide 13:** the AI's plan used QuNetSim's built-in link loss; our test (probe P3) and QuNetSim's own code showed it never affects entangled pairs, so we rejected the plan and gave each link a budget of tries instead.
 
-## 6. The tools and the code, in plain words
+## 7. The tools and the code, in plain words
 
 | Tool | Think of it as | Job in our project |
 |---|---|---|
@@ -130,90 +283,285 @@ We wrote the prediction down first (17 November): at least 3 points fewer turned
 | pytest | a test runner | the 864 automatic tests |
 | Git and GitHub | a time machine and a shared folder | every version saved and online |
 
-**The code our agents wrote** (in `src/qmp/` unless noted):
-
-| File | Think of it as | What it does |
-|---|---|---|
-| `model.py` | the rule book | builds the grid, rolls the tries, makes the requests, gives priorities |
-| `heuristic.py` | the quick planner | the paper's rule of thumb, the sharing limit, our change |
-| `ilp.py` | the best-possible planner | the planning question as equations, solved exactly |
-| `core.py` | the referee | rejects any plan that breaks a rule |
-| `sim.py` | the clock | runs window after window and records who was served |
-| `partB_qunetsim/` | Part B | the simulator experiments, step by step |
-| `tests/` | the checks | 864 automatic tests |
-
 ![How the pieces connect: one command produces every number in the report, the talks and the slides, so they cannot disagree.](img/plain/pipeline.png)
 
-Section 15 goes through every Python file: what it is for, its functions, and real lines translated into plain words.
-
-## 7. Your talk, slide by slide
-
-The instructor asks for 10 to 12 minutes, 10 to 14 slides, in a fixed order. Our deck `slides/final_presentation.pptx` follows it: 14 slides, about 45 seconds each, plus backup slides.
-
-![Slides 1 to 8.](img/plain/slides_1_to_8.jpg)
-
-![Slides 9 to 14.](img/plain/slides_9_to_14.jpg)
-
-1. **Title.** "We rebuilt a 2024 paper that says splitting a request over several routes serves more requests, checked it in a quantum simulator, and tested one change."
-2. **Problem.** "Pairs are made one link at a time, there are few, and they expire. One route can carry at most its weakest link. In this drawing, a request for 4 pairs fits on no single route, but split two and two it fits."
-3. **The paper.** One sentence per box: the network, the requests, the blocking ratio (share turned away), the best planner against the quick one.
-4. **Setup.** "Our model on the 3 by 3 grid, 30 runs per point; where the paper is silent we wrote our choice down. The simulator on three small networks; our function picks 2 routes that share no link; each link gets a budget of tries."
-5. **Correctness.** "On two tiny test networks we know the right answer, and our best planner gets it. The answers were worked out step by step before any planner code, with AI hints, and a program that tries every answer confirms them. The quick planner never beat the best one." Be ready to solve Toy 1 on the board (section 8).
-6. **Part A plot.** "Lower is better. Blue is splitting, orange one route. Splitting is lower everywhere. 30 runs per point; the bands are 95% ranges."
-7. **Compared with the paper.** "The trends match. The levels do not: the paper prints 42% and 27%, we get almost zero, because the paper leaves out what makes the network busy."
-8. **Part B plot.** "With few tries, splitting serves 98% against 31%. But when messages get lost, splitting does worse."
-9. **Part B against Part A.** "The simulator picks routes first and lets the dice decide, so only the direction compares. Splitting helps when pairs are scarce, not when messages are lost."
-10. **Our change.** "The quick planner lets a request take at most half a route's weakest link. On a request's last chance we lift that. We wrote the prediction down before testing." Read the quoted prediction.
-11. **Result.** "From 48% down to 25%. Surprise: no limit at all was better still, so the limit itself was the cost."
-12. **Limits.** Say all four: what we did and did not reproduce; our model is simpler than reality; the simulator is a rough check, not real hardware; the results depend on our networks and settings.
-13. **AI and rerunning.** "AI agents wrote our code and drafts; we directed, decided and checked. Example: we rejected the AI's plan to use QuNetSim's link failures after testing against its code. Anyone can rerun everything with the commands on screen."
-14. **Questions.** Three findings, then take questions. The backup slides cover the planner's rules, the settings, the odd points in the plots, the AI team, the real code and the test output.
-
-**Before the talk:** ask a classmate to follow the README (the project's instruction file) and rerun it; slide 13 says this is still to be confirmed until they do.
+Section 16 goes through every Python file: what it is for, its functions, and real lines translated into plain words.
 
 ## 8. Solve the toy networks yourself
 
-The lab asks you to work out the best answer for a tiny network by hand and check that the best planner gets it. Practice these steps once on paper. **Weakest link** means the smallest number on a route: the most pairs that route can carry. The **score** is the sum of the priorities of the requests served.
+The lab asks you to work out the best answer for a tiny network yourself and check that the best planner gets it. Our answers were worked out step by step with hints from an AI assistant, saved before any planner code existed, and confirmed by a program that tries every possible plan. Practice these steps once on paper, so you can do Toy 1 on the board if asked.
+
+**How to solve any toy, in five steps**
+1. **List every route** from the start station to the end station (no station twice).
+2. **Find each route's weakest link** (its smallest number, section 3.3).
+3. **Drop routes that are too long** for the quality limit (section 3.7).
+4. **Serve requests** to get the highest score (the sum of the priorities served). Then check every link: the pairs used on it must not be more than it has.
+5. **Ask whether any plan could do better.** Look for a station or a group of links that every pair must cross.
 
 ### Toy 1: is splitting needed?
 
-Five stations. Pairs on each link: 1-2: 2, 2-5: 2, 1-3: 2, 3-5: 2, 1-4: 1, 4-5: 1. Two requests from 1 to 5, both priority 1: r1 needs 4 pairs, r2 needs 1.
+**The setup.** Five stations. The numbers are each link's short pairs in this window. Two requests from station 1 to station 5, both priority 1: **r1 needs 4 pairs, r2 needs 1.** The quality limit allows 4 middle stations, which is more than any route here has, so it does not matter in Toy 1.
 
 ![Toy 1. Left: the network. Right: the best plan.](img/plain/toy1.png)
 
-1. **Routes from 1 to 5:** 1-2-5, 1-3-5, 1-4-5. Their weakest links: 2, 2, 1.
-2. **One route only:** r1 needs 4; no route has 4, so r1 is turned away. r2 fits anywhere. Score 1.
-3. **Splitting allowed:** r1 puts 2 on 1-2-5 and 2 on 1-3-5; r2 takes 1-4-5. No link is overused. Both served. Score 2, the best possible, because only 5 pairs can leave station 1 and the requests need exactly 5.
-4. **The quick planner:** a route may give at most half its weakest link, rounded down: 1, 1 and 0. That is 2, less than 4, so r1 is turned away; r2 is served. Score 1, below the best planner's 2, as it must be.
+**Step 1. List the routes from 1 to 5.** There are three: 1-2-5, 1-3-5 and 1-4-5.
+
+**Step 2. Find each route's weakest link.**
+
+![The three routes and their weakest links.](img/plain/toy1_routes.png)
+
+| Route | Its links | Weakest link (smallest) | Most pairs it can carry |
+|---|---|---|---|
+| 1-2-5 | 2 and 2 | 2 | 2 |
+| 1-3-5 | 2 and 2 | 2 | 2 |
+| 1-4-5 | 1 and 1 | 1 | 1 |
+
+**Step 3. The one-route planner** (every request on a single route).
+- r1 needs 4. No route carries 4 (the most is 2). So r1 is turned away.
+- r2 needs 1. Any route carries 1. So r2 is served.
+- **Score: 1** (one request of priority 1).
+
+**Step 4. The splitting planner** (a request may use several routes that share no link).
+- r1 puts 2 pairs on 1-2-5 and 2 pairs on 1-3-5. That is 4.
+- r2 puts 1 pair on 1-4-5.
+- Now check every link (this check is called the capacity check):
+
+| Link | Pairs it has | r1 uses | r2 uses | Left over |
+|---|---|---|---|---|
+| 1-2 | 2 | 2 | 0 | 0 |
+| 2-5 | 2 | 2 | 0 | 0 |
+| 1-3 | 2 | 2 | 0 | 0 |
+| 3-5 | 2 | 2 | 0 | 0 |
+| 1-4 | 1 | 0 | 1 | 0 |
+| 4-5 | 1 | 0 | 1 | 0 |
+
+- No link is used beyond what it has. Both requests are served. **Score: 2.**
+
+**Step 5. Why 2 is the best possible.**
+
+![Why no plan can beat 2: only 5 pairs can leave station 1.](img/plain/toy1_station1.png)
+
+Every pair from 1 to 5 must leave station 1 over link 1-2, 1-3 or 1-4. Together they have 2 + 2 + 1 = 5 pairs. The two requests need 4 + 1 = 5. So the best plan has to use every one of those pairs, and serving both requests (score 2) is the most any plan can do. Other splits also score 2 (for example r1 = 2 + 1 + 1, and r2 on a route with a pair left); the score is the same.
+
+**Step 6. The quick planner, with its sharing limit.**
+
+| Route | Weakest link | The most it may give one request (half, rounded down) |
+|---|---|---|
+| 1-2-5 | 2 | 1 |
+| 1-3-5 | 2 | 1 |
+| 1-4-5 | 1 | 0 |
+
+- Both requests have priority 1, so the quick planner breaks the tie by arrival, then by number: r1 goes first.
+- r1 needs 4. On one route it would need a weakest link of at least 4 × 2 = 8: none has it. Split, the routes may give 1 + 1 + 0 = 2, which is less than 4. **r1 is turned away.**
+- r2 needs 1. One route needs a weakest link of at least 1 × 2 = 2: route 1-2-5 has it. **r2 is served.**
+- **Score: 1.** That is below the best planner's 2, as it must be: the quick planner should never beat the best one.
+
+**What Toy 1 proves:** splitting is needed to serve both requests, and the sharing limit makes the quick planner worse than the best one.
+
+**Common mistakes**
+- Adding a route's links (2 + 2 = 4) instead of taking the smallest. A route carries its weakest link: 2.
+- Forgetting all or nothing: giving r1 only 3 of its 4 pairs counts as nothing.
+- Letting two requests use more pairs on one link than it has.
+
+**Practice (answers below)**
+1. In Toy 1, r1 now needs 3 pairs instead of 4. What do the one-route planner, the splitting planner and the quick planner score?
+2. In Toy 1, link 1-4 now has 0 pairs. What is the best possible score now?
+
+**Answers**
+1. One route: no route carries 3, so r1 is turned away and r2 is served: **1**. Splitting: r1 takes 2 on 1-2-5 and 1 on 1-3-5, and r2 takes the pair left on 1-3-5 (or 1-4-5): **2**. Quick planner: r1 would need 1 + 1 + 0 = 2, less than 3, so it is turned away; r2 is served: **1**.
+2. Now only 2 + 2 = 4 pairs can leave station 1, but the requests need 5. So both cannot be served. Serving either one scores 1 (both have priority 1). Best possible: **1**.
+
+**Say it on the board in one minute:** "Three routes from 1 to 5. Their weakest links are 2, 2 and 1, so no single route carries 4 and r1 fails on one route: score 1. Split, r1 takes 2 and 2 on the top two routes and r2 takes the bottom one; every link is used exactly up to its number: score 2. Nothing can beat 2, because only 5 pairs can leave station 1 and the requests need exactly 5. The quick planner may take only half of each weakest link, 1 + 1 + 0 = 2, so it cannot serve r1: score 1, below the best, as it should be."
 
 ### Toy 2: does the quality limit matter?
 
-Six stations: a short route 1-2-3 with 3 pairs per link, and a long route 1-4-5-6-3 with 2 per link. Fresh quality 0.95; a request needs at least 0.85. rA needs 4 pairs (priority 1); rB needs 3 (priority 0.5).
+**The setup.** Six stations. A short route 1-2-3 with 3 pairs on each link, and a long route 1-4-5-6-3 with 2 pairs on each link. Fresh quality 0.95; a request needs at least 0.85. Two requests from 1 to 3: **rA needs 4 pairs (priority 1); rB needs 3 pairs (priority 0.5).**
+
+**Step 1. How long may a route be?** Read the quality chart in section 3.7: 3 links give 0.860 (enough), 4 links give 0.819 (too low). So a route may have **at most 3 links**, which is 2 middle stations.
+
+The same with the formula: w = (4 × 0.95 − 1) ÷ 3 = 0.933. A request needing 0.85 needs w^L ≥ (4 × 0.85 − 1) ÷ 3 = 0.8. Then 0.933^3 = 0.813 is enough, and 0.933^4 = 0.759 is not.
+
+**Step 2. Which routes are allowed?**
 
 ![Toy 2: the long route breaks the quality limit, so only the short route can be used.](img/plain/toy2.png)
 
-1. **How long may a route be?** Turn quality into a number: (4 × 0.95 − 1) ÷ 3 = 0.933. Each link multiplies it by 0.933. It must stay at least (4 × 0.85 − 1) ÷ 3 = 0.8. After 3 links: 0.813, fine. After 4: 0.759, too low. So at most 3 links, which is 2 middle stations.
-2. **Allowed routes:** the short route (2 links) yes; the long route (4 links) no.
-3. **Serve what fits:** the short route has 3 pairs. rA (4) is turned away; rB (3) fits. Score 0.5.
-4. **Why this is a good test:** without the quality limit, rA would split over both routes for a score of 1.0. A program that forgot the limit would answer 1.0 and fail the test.
-5. **The quick planner:** turns both away (score 0), below 0.5.
+| Route | Links | Allowed? | Weakest link |
+|---|---|---|---|
+| 1-2-3 | 2 | yes | 3 |
+| 1-4-5-6-3 | 4 | no, too long for quality 0.85 | 2 |
 
-## 9. The planner's rules (the ILP constraints)
+**Step 3. Serve what fits, for the highest score.**
+- Only the short route is left, and it carries at most 3.
+- rA needs 4: it does not fit, so it is turned away.
+- rB needs 3: it fits exactly.
+- **Score: 0.5** (rB's priority). Splitting does not help, because the only other route is not allowed.
 
-| Rule | Plain words |
-|---|---|
-| Goal | serve as many requests as possible, each counted by its priority |
-| Path flow (2a) | a route leaves the start once, reaches the end once, and does not break |
-| Served (2b, 2c) | a request counts as served only if it uses at least one route, and at most K routes |
-| Route length (2e, 2f) | a route may pass at most 4 middle stations (from the quality limit) |
-| All or nothing (3a, 3b) | pairs go only on routes in use, and a served request gets exactly its n pairs |
-| Pairs per link (4a, 4b) | count, on every link a route uses, the pairs that route carries |
-| Capacity (4c) | all requests together never use more pairs on a link than it made |
-| No shared links | one request's routes share no link |
+**Step 4. Why this toy is a good test.** If a program forgot the quality limit, the long route would be allowed. Then rA could split 2 + 2 (or 3 + 1) over both routes and be served, which leaves at most 1 pair for rB. Serving rA scores 1.0, more than rB's 0.5. So a program without the limit would answer **1.0** instead of **0.5**, and the test would catch it.
+
+**Step 5. The quick planner.**
+- rA (priority 1) goes first. One route would need a weakest link of 4 × 2 = 8; split, the short route may give half of 3, rounded down, = 1. Not enough: turned away.
+- rB needs 3. One route would need 3 × 2 = 6; split gives 1. Not enough: turned away.
+- **Score: 0**, below the best planner's 0.5.
+
+**What Toy 2 proves:** the quality limit, the priority weights and the sharing limit all work as they should.
+
+**Practice:** what would Toy 2 score if the request only needed quality 0.78, like our main runs? (Answer: 5 links are allowed, so the long route is allowed. rA splits over both routes and is served; rB is then turned away. Score **1.0**, the same as "without the limit".)
+
+## 9. Your talk, slide by slide
+
+The instructor asks for 10 to 12 minutes and 10 to 14 slides in a fixed order. Our deck, `slides/final_presentation.pptx`, has 14 slides (about 45 seconds each), then backup slides. For each slide below: what is on it, what to say, the idea behind it, and what you may be asked.
+
+### Slide 1: Title
+
+![Slide 1.](img/plain/slides/slide01.jpg)
+
+- **On the slide:** the title, the paper's full citation, our names, UTPB and the date (December 2026).
+- **Say:** "A 2024 IEEE paper says that splitting a request for entangled pairs over several routes serves more requests. We rebuilt it, checked it in a quantum network simulator, and tested one change. AI agents wrote our code, and we explain exactly how on slide 13."
+- **If asked "what is GLOBECOM?":** a large yearly IEEE conference on communications; the paper appeared there in 2024.
+
+### Slide 2: Problem statement
+
+![Slide 2.](img/plain/slides/slide02.jpg)
+
+- **On the slide:** the Toy 1 drawing, four short boxes (pairs are made link by link; they are scarce and short-lived; requests are all or nothing; one route has a ceiling), and the paper's claim: 27% against 42%.
+- **Say:** "Pairs can only be made across one link, and middle stations join them. Each link makes only a few per window, by chance, and they expire. A request needs all of its pairs before its deadline. One route can carry at most its weakest link. Here a request for 4 pairs fits on no single route, but split over routes that share no link, it fits. The paper claims 27% turned away with splitting against 42% with one route."
+- **The idea behind it:** sections 3.1, 3.3 and 3.4.
+- **If asked "why not just use the best single route?":** its weakest link may be too small; splitting adds routes together.
+- **If asked "at what settings is 27% against 42%?":** the paper's best planners, with good links (q = 0.9).
+
+### Slide 3: Paper summary
+
+![Slide 3.](img/plain/slides/slide03.jpg)
+
+- **On the slide:** four boxes: network model, request model, blocking ratio, ILP against heuristic.
+- **Say each box in one sentence:** "A grid; each link tries 6 times per window with chance q; pairs expire; each join lowers quality, so a route may have at most 4 middle stations. A request has a start, an end, a number of pairs and a deadline; all or nothing. The blocking ratio is the share never served; lower is better. The ILP finds the best plan for each window; the heuristic is a fast rule of thumb with a sharing limit."
+- **Key point for later:** the ILP has no sharing limit; the heuristic does.
+- **The idea behind it:** sections 3.5 to 3.8.
+- **If asked "what does M = 6 mean?":** each link has 6 memories, so 6 tries per window.
+- **If asked "why is the ILP slow?":** it considers every combination of requests and routes and proves the best one.
+
+### Slide 4: Setup and assumptions
+
+![Slide 4.](img/plain/slides/slide04.jpg)
+
+- **On the slide:** left, Part A (the 3 by 3 grid, our settings, five key assumptions); right, Part B (QuNetSim version, three networks, how splitting was plugged in, how failures were made, lost messages, 20 seeds).
+- **Say:** "Part A is our Python model: the 3 by 3 grid, 60 requests per run, 6 tries per link, q from 0.5 to 0.9, and a load test from 20 to 100 requests, with 30 seeds per point. Where the paper is silent we wrote our choice down; here are five of the 27. Part B uses QuNetSim 0.1.3.post1 on Python 3.11, on a chain, two separate branches and the grid. Our function picks 2 routes that share no link and plugs into QuNetSim's route choice. QuNetSim's own link loss does not affect entangled pairs, so each link gets a budget of tries; and we test lost messages with its message drop rate."
+- **The five assumptions, in plain words:** A1: the paper never says how many pairs a request needs; we chose 2 (section 3.12). A3: we read the paper's arrival formula as arrival times. A5: the route-length limit comes from a standard quality formula (section 3.7). A8: a pair uses one short pair per link, and the sharing limit caps one request. A27: a request needs its pairs once per window, not in every slot.
+- **If asked "why Python 3.11?":** QuNetSim breaks on newer versions.
+- **If asked "why give links a try budget in Part B?":** to make failures happen in a way that matches Part A, since QuNetSim's own link loss never touches entangled pairs.
+
+### Slide 5: Correctness check
+
+![Slide 5.](img/plain/slides/slide05.jpg)
+
+- **On the slide:** both toy networks with their answers, and four checks: worked out first, confirmed twice, the heuristic never above the ILP, and the ILP proven best.
+- **Say:** "Before trusting the ILP we checked it on two tiny networks. In Toy 1 the three routes carry 2, 2 and 1, so no single route carries 4; the best one-route plan serves 1 request and the best split plan serves both. In Toy 2, quality 0.85 allows only 2 middle stations, so the long route is out; the ILP serves the smaller request, worth 0.5, and without the limit it would serve the bigger one, worth 1.0. The answers were worked out step by step with AI hints, saved before any planner code, and confirmed by a program that tries every plan. Then: the heuristic never beat the ILP in any of 1,372 windows, and the ILP proved its answer best in all 750 runs."
+- **The idea behind it:** section 8. Be ready to do Toy 1 on the board.
+- **If asked "did you solve the toys by hand?":** "We worked them out step by step with an AI assistant giving hints, before any planner code existed, and a brute-force program confirms them. I can walk through Toy 1 now."
+- **If asked "what does proven best mean?":** the solver showed that no other plan scores higher, and no window ran out of time.
+
+### Slide 6: Part A main plot
+
+![Slide 6.](img/plain/slides/slide06.jpg)
+
+- **On the slide:** figure F1 (left: share turned away as links get better; right: as requests increase), with run counts and 95% bands.
+- **Say:** "Lower is better. Left: as links get better, fewer requests are turned away. Dashed lines are the quick planner, solid lines the best planner; blue is splitting, orange one route. At q = 0.5: the quick planner turns away 69% on one route against 48% split; the best planner 11% against 7%. Right: more requests, more turned away; at 100 requests, 52% against 37% for the quick planner. 30 seeds per point; the bands do not overlap where we claim a difference. The two circles are the paper's printed values."
+- **The idea behind it:** sections 3.9 and 3.10.
+- **If asked "what is SP-SPF?":** one route, the one with the fewest stops; the simplest baseline.
+- **If asked "why are the bands so thin?":** 30 runs with the same luck for every planner make the average precise.
+
+### Slide 7: Comparison with the paper
+
+![Slide 7.](img/plain/slides/slide07.jpg)
+
+- **On the slide:** what matches (four trends), the gaps explained, and a table of other readings of the paper.
+- **Say:** "The direction matched: splitting blocks less, blocking falls as links get better, the quick planner splits less as links get better, and the ILP is much slower. The levels did not match: at q = 0.9 the paper prints 42% and 27%, and we get 0%. The paper leaves out what sets the load. After freezing Part A we tested other readings; 'a request needs its pairs in every slot' gives 35% and 19%, the closest. We do not claim that is what the authors did; only their code could confirm it. The quick planner is far behind the best one, not comparable; the sharing limit explains most of that, which led to our extension."
+- **If asked "is your lower number a bug?":** the trends match, every check passes, and other readings move our numbers close to the paper's; we kept the reading we chose before seeing results.
+- **If asked "what is the split share?":** Gamma, the share of served requests that used more than one route (section 3.12); ours is lower than the paper's for the ILP because many equally good plans exist.
+
+### Slide 8: Part B results
+
+![Slide 8.](img/plain/slides/slide08.jpg)
+
+- **On the slide:** figure F3 and a table: (a) two branches 31% against 98%; (b) the grid 58% against 67%; (c) the grid with 10% of messages lost 39% against 28%.
+- **Say:** "Higher is better here: the share served. With two separate branches and few tries, splitting serves 98% against 31%, and the thin black line, the exact math, matches the simulator. On the grid with competing requests, splitting still helps, 67% against 58%. The surprise: when messages get lost, splitting does worse on the grid, 28% against 39%. 20 seeds per point."
+- **The idea behind it:** section 3.11.
+- **If asked "where is fidelity?":** QuNetSim does not report it, so we checked every delivered pair instead: all 32,056 gave matching answers at both ends.
+- **If asked "what is the thin black line?":** the exact answer from a formula for the two-branch network; it lies inside the simulator's range in all 22 settings.
+
+### Slide 9: Part B against Part A
+
+![Slide 9.](img/plain/slides/slide09.jpg)
+
+- **On the slide:** how the simulator differs from the model, the paired counts, and two real code lines (one try on a link, and the line that plugs our routes into QuNetSim).
+- **Say:** "The simulator is different: routes are fixed before the dice roll, links share a try budget, requests go one after another, and messages can be lost. So we compare directions, not numbers. The direction holds when capacity is short: splitting was better in 164 of 200 paired runs on the two branches and 95 of 100 on the grid. It fails under message loss: worse in 34 of 60 grid runs. The code is real; our AI agents wrote it, and it was checked against the exact math and QuNetSim's installed code."
+- **Reading the code:** lines 28 to 33 of budget.py: find the link; if it has no tries left, give up; otherwise use one try, and it works if a random number between 0 and 1 is below q.
+- **If asked "why not compare numbers?":** different rules (no ILP, no priority, routes chosen before the dice), so only the direction is meaningful.
+
+### Slide 10: Our extension and prediction
+
+![Slide 10.](img/plain/slides/slide10.jpg)
+
+- **On the slide:** the rule (lift the sharing limit on the last chance), a small table (3 pairs, a request for 2: the old rule allows 1, our rule allows all 3), the real code (three lines), and the prediction quoted word for word.
+- **Say:** "The paper's quick planner lets a request take at most half of a route's weakest link; the best planner has no such limit. Our rule: on a request's last chance, lift the limit. In the table: 3 pairs, a request for 2; the old rule allows 1, our rule all 3. Our prediction, written before any test: at q = 0.5, at least 3 points fewer turned away, with the 95% range above zero. It was saved on 17 November, before the first result on 18 November."
+- **The idea behind it:** sections 3.6 and 3.8.
+- **If asked "why this extension?":** the lab lists "heuristic variants" as an option, and the sharing limit was the most likely cause of the gap to the ILP.
+- **If asked "how do you prove the prediction came first?":** the project's history shows the date it was saved, and the checklist checks that order automatically.
+
+### Slide 11: Part C result
+
+![Slide 11.](img/plain/slides/slide11.jpg)
+
+- **On the slide:** figure F4 and three boxes: supported, the surprise, and what it means.
+- **Say:** "The prediction held: our rule cut the share turned away from 48% to 25% at q = 0.5, 23 percentage points, and the 95% range (21 to 24) is far above our bar of 3. Same seeds and settings as Part A. The surprise: removing the limit for everyone did even better, 9%, close to the ILP's 7%; that closes 96% of the gap. So the deadline did not matter; the limit itself was the cost. The gain shrinks as links get better."
+- **If asked "so is your rule useful?":** it helps, but simply removing the limit helps more; we report that honestly.
+- **If asked "what does 96% of the gap mean?":** the gap from the quick planner (48%) to the best planner (7%) is 41 points; removing the limit closes 39 of them.
+
+### Slide 12: Limitations
+
+![Slide 12.](img/plain/slides/slide12.jpg)
+
+- **On the slide:** a table of what we reproduced and what we did not, and three boxes the instructions require.
+- **Say all four:** "What we reproduced and what we did not (the table). Our model is a simplification: joins always work, pairs do not fade inside a window, and quality only limits route length. QuNetSim is only a qualitative check, not real hardware. And every conclusion holds only for the networks and settings we chose and our 27 written assumptions." Then name the open questions; it is fine to say you do not know.
+- **If asked "what would you do next?":** test pairs that last longer than one window, test the longer-route explanation, run the paper's large setup, and compare with the authors' code.
+
+### Slide 13: AI use and rerunning
+
+![Slide 13.](img/plain/slides/slide13.jpg)
+
+- **On the slide:** how we used AI, one AI output we rejected after checking QuNetSim's code, and the five commands to rerun everything.
+- **Say:** "AI agents wrote our code, tests and plots and drafted our writing; we directed the work, made the decisions and checked everything, and every decision is in the AI log: 35 entries, 9 rejections. The example: the AI planned to use QuNetSim's built-in link loss; our test and QuNetSim's installed code showed it never affects entangled pairs, so we rejected it and built our own try budget. To rerun: the commands on screen. The quick rerun is checked automatically. A classmate rerun is still to be confirmed." (Update that line if a classmate has done it.)
+- **If asked "did AI do all the work?":** see question 1 in section 12.
+- **If asked "how do you know the AI's code is right?":** programs that do not trust the AI check it: the toys, brute force, planted bugs, the rule checker and the audit.
+
+### Slide 14: Questions
+
+![Slide 14.](img/plain/slides/slide14.jpg)
+
+- **On the slide:** three findings and the repository address.
+- **Say:** "The direction held; the paper's levels did not; our one-rule change helped, and removing the limit helped more. Thank you; we are happy to take questions."
+- **The backup slides** follow: the planner's rules, the settings, the odd points in the plots, choosing 2 pairs, who did what, the agent team, how we prompted, mistakes caught, and real screens, code and test output. Use them to answer questions.
+
+**Before the talk:** ask a classmate to follow the README (the project's instruction file) and rerun it; slide 13 says this is still to be confirmed until they do.
+
+## 10. The planner's rules (the ILP constraints)
+
+The instructions say you must be able to explain every rule of the best-possible planner. Here they are, each with what it means in Toy 1.
+
+| Rule | Plain words | In Toy 1 |
+|---|---|---|
+| Goal | serve as many requests as possible, each counted by its priority | serving r1 and r2 scores 1 + 1 = 2 |
+| Path flow (2a) | a route leaves the start once, reaches the end once, and does not break | 1-2-5 is a real route from 1 to 5 |
+| Served (2b, 2c) | a request counts as served only if it uses at least one route, and at most K routes | r1 uses 2 routes |
+| Route length (2e, 2f) | a route may pass at most 4 middle stations (from the quality limit) | every route here has 1 middle station |
+| All or nothing (3a, 3b) | pairs go only on routes in use, and a served request gets exactly its n pairs | r1 gets exactly 4: 2 + 2 |
+| Pairs per link (4a, 4b) | count, on every link a route uses, the pairs that route carries | link 1-2 carries r1's 2 pairs |
+| Capacity (4c) | all requests together never use more pairs on a link than it made | link 1-4 has 1 and r2 uses 1 |
+| No shared links | one request's routes share no link | r1's two routes share no link |
 
 **If asked which rule matters most:** capacity and all-or-nothing; together they are what make splitting useful.
 
-## 10. Why we chose each setting, and odd points in the plots
+## 11. Why we chose each setting, and odd points in the plots
 
 **Settings**
 - **3 by 3 grid, 60 requests, 6 tries, 10 windows of 10 slots, quality 0.95 and 0.78, q from 0.5 to 0.9:** the paper's own small setup, so we can compare.
@@ -229,7 +577,7 @@ Six stations: a short route 1-2-3 with 3 pairs per link, and a long route 1-4-5-
 - **Two branches tie under message loss:** both routes have 3 links and the same seed loses the same messages.
 - **Our rule helps less as q rises:** with good links, few requests reach their last chance.
 
-## 11. Hard questions and honest answers
+## 12. Hard questions and honest answers
 
 If you do not know something, say so and say what you would check.
 1. **"Did AI do all the work?"** AI agents wrote the code and first drafts. We set the goal and the rules, approved the plans, made the decisions and checked every result with programs that do not trust the AI. Every decision is in the AI log, including 9 rejections.
@@ -242,22 +590,33 @@ If you do not know something, say so and say what you would check.
 8. **"What do the bands and bars mean?"** 95% ranges: where the true average very likely lies. No overlap means the difference is not luck.
 9. **"Why the same seeds for every planner?"** So every planner faces the same requests and the same luck; any difference comes from the planner.
 10. **"Is your extension obvious?"** We wrote the prediction down first, and the result surprised us: no limit at all was better. The limit itself was the cost.
-11. **"Why does splitting lose when messages are lost?"** Probably because the second route is often longer; we did not test this separately.
+11. **"Why does splitting lose when messages are lost?"** Probably because the second route is often longer, so more messages can be lost; we did not test this separately.
 12. **"What would you do next?"** Test pairs that last longer than one window, test the longer-route explanation, run the paper's large setup, and compare with the authors' code.
+13. **"Why does a route carry only its weakest link?"** Every end-to-end pair needs one short pair on every link of the route, so the link with the fewest pairs runs out first.
+14. **"Why must split routes share no link?"** So each link's pairs are counted once and the routes do not take pairs from each other.
+15. **"What happens to unused pairs?"** They are thrown away at the end of the window. Requests that were not served wait for the next window.
+16. **"Why at most 4 middle stations?"** Each join lowers quality; with fresh quality 0.95, 5 links still give 0.781, just above the required 0.78, and 6 links give 0.746.
 
-## 12. Check yourself
+## 13. Check yourself
 
 Cover the answers and try each question out loud.
 
 | Question | Answer |
 |---|---|
 | What is a request? | an order for some number of entangled pairs between two stations, before a deadline |
+| What is the difference between a link and a short pair? | the link is the connection; a short pair is one pair made across it in this window |
+| How many short pairs does one end-to-end pair use on a 3-link route? | 3, one on every link |
+| How do you find a route's weakest link? | write each link's number and take the smallest |
+| A route has links 4, 2, 5. How many pairs can it carry? | 2 |
 | Why can a request wait but a pair cannot? | pairs are thrown away at the end of each window; requests try again until their deadline |
 | What does q mean, and who sets it? | the chance one try works; we set it; the dice decide which tries actually work |
+| What does priority 1 mean? | the request's last chance |
 | ILP or heuristic: which is faster, which is better? | the heuristic is faster; the ILP finds the best plan |
+| What is the sharing limit? | the quick planner lets a route give one request at most half its weakest link |
 | What is the blocking ratio? | the share of requests turned away; lower is better |
 | In Toy 1, why does splitting help? | no single route has 4 pairs, but two routes give 2 + 2 |
-| In Toy 2, why is the long route out? | 4 links lower the quality below what the request needs |
+| In Toy 1, why can no plan beat 2? | only 5 pairs can leave station 1, and the requests need exactly 5 |
+| In Toy 2, why is the long route out? | 4 links lower the quality to 0.819, below the 0.85 needed |
 | When did splitting not help? | in the simulator, when messages were lost on the grid |
 | What is our change, and the surprise? | lift the sharing limit on a request's last chance; removing it for everyone was even better |
 | Name three checks. | a program that tries every answer, planted bugs, the 1,372-window check |
@@ -265,7 +624,7 @@ Cover the answers and try each question out loud.
 | What did AI do, and what did you do? | AI wrote the code and drafts; we directed, decided and checked |
 | What is still open? | a classmate rerunning our work, and a new backup video |
 
-## 13. The lab's checklist, short
+## 14. The lab's checklist, short
 
 `tracker.yaml` lists every requirement from the lab handout, plus some of our own, and a program checks each one. **52 of 54 are done.**
 
@@ -282,9 +641,10 @@ Cover the answers and try each question out loud.
 | Another person reruns the code from the README | **still open: needs a classmate** |
 | (ours) A backup video of the talk | **still open: needs recording again** |
 
-## 14. The whole thing again, short
+## 15. The whole thing again, short
 
 - A request needs pairs between two stations; links make short pairs; swaps join them.
+- A route carries at most its weakest link; splitting adds routes that share no link.
 - Time comes in windows; pairs expire at the end of each; requests can wait.
 - The paper says splitting serves more requests. The direction held; its numbers did not repeat.
 - In the simulator, splitting helped when pairs were scarce, but not when messages were lost.
@@ -292,7 +652,7 @@ Cover the answers and try each question out loud.
 - AI agents wrote the code; we directed, decided and checked; automatic checks judged every result.
 - 52 of 54 checklist items are done; a classmate rerun and a backup video are still open.
 
-## 15. Every Python file, explained (reference)
+## 16. Every Python file, explained (reference)
 
 **How to read this part**
 
