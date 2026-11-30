@@ -57,7 +57,9 @@ On a strong GPU (the talk machine has an RTX 4070) the talk starts on the ultra 
 - `presentation/hyperframes/render_cards.mjs` renders the chapter cards to MP4 with HyperFrames.
 - The `showrunner` agent (`.claude/agents/showrunner.md`) reviews every chapter.
 
-A PowerPoint version to hand in is [`slides/many_roads_or_one.pptx`](slides/many_roads_or_one.pptx): 9 slides for a 10-minute talk, with native charts and speaker notes. Its pictures are frames from the talk, and its numbers come from the same `story.json`.
+**The deck to present is [`slides/final_presentation.pptx`](slides/final_presentation.pptx).** It follows the instructor's presentation instructions slide by slide (title; problem and paper summary; setup and assumptions; Part A correctness, main plot and comparison; Part B plot and comparison with Part A; Part C hypothesis and result; limitations; AI use and reproducibility; questions), uses the real figures F1, F3 and F4 with their run counts and 95% intervals, shows real code, and keeps backup slides for questions. `slides/deck/build_final_pptx.js` rebuilds it from `story.json`, the toy answers in `tests/toy_expected.md` and the hypothesis in `docs/scope_note.md`. `docs/PLAIN_GUIDE.pdf` walks through every slide, how to solve the toy networks yourself, every ILP rule, every setting and the hard questions.
+
+An earlier PowerPoint version to hand in is [`slides/many_roads_or_one.pptx`](slides/many_roads_or_one.pptx): 9 slides for a 10-minute talk, with native charts and speaker notes. Its pictures are frames from the talk, and its numbers come from the same `story.json`.
 
 ### Second talk: how we checked it
 

@@ -5,6 +5,9 @@
 !figures/*.pdf
 !docs/scope_note.pdf
 !slides/*.pdf
+# The instructor's presentation instructions (course material): keep local only
+PresentationInstructions.docx
+presentation/assets/PresentationInstructions.docx
 
 # Python
 .venv/

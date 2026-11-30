@@ -14,7 +14,14 @@ For Panhapiseth Lim and Victor Akinmade (UTPB). This guide tells you, in plain w
 7. How the pieces connect (section 7).
 8. The checklist the lab asked for (section 8).
 9. Questions you may be asked (section 9).
-10. The whole thing again, short (section 10).
+10. Your presentation, slide by slide, as the instructor asked (section 10).
+11. Solve the toy networks yourself (section 11).
+12. The ILP's rules, one by one (section 12).
+13. Why we chose each setting (section 13).
+14. Odd things in our plots, and why (section 14).
+15. What is new in our work (section 15).
+16. Defend your work: hard questions and honest answers (section 16).
+17. The whole thing again, short (section 17).
 
 **Tip.** Do not memorize letters or formulas first. Learn what each thing does, then its name. The technical version of this guide, with the math, is `docs/GUIDE.md`.
 
@@ -218,7 +225,7 @@ QuNetSim is a free program that pretends to be a quantum internet on your comput
 ### Step 7: Write it up and present it
 
 - A 5-page report in IEEE style (`report/main.pdf`), with every number generated from the results.
-- Beamer slides (`slides/main.pdf`) and two PowerPoints: `slides/many_roads_or_one.pptx` (the hand-in deck) and `slides/what_we_built.pptx` (titled "What we made with AI agents": our work and the agent team).
+- Beamer slides (`slides/main.pdf`) and two PowerPoints: `slides/many_roads_or_one.pptx` (the hand-in deck) and `slides/what_we_built.pptx` (titled "What we made with AI agents": our work and the agent team). **The deck to present** is `slides/final_presentation.pptx`; it follows the instructor's required order (section 10).
 - Two live 3D talks in the browser: "Many roads or one?" (open `presentation/index.html`) and "How we checked it" (open `presentation/index.html?v3`), with a printed script in `presentation/story/SCRIPT_V3.md`.
 - QuantumLab, an interactive 3D teaching site (not graded).
 
@@ -459,6 +466,8 @@ The file `tracker.yaml` lists every requirement from the lab handout, plus some 
 
 ## 9. Questions you may be asked
 
+Short answers here; the hard questions, with fuller answers, are in section 16.
+
 1. **What did the paper claim?** That splitting a request's pairs over several routes turns away fewer requests, and that its quick planner does about as well as the best-possible one.
 2. **Did it hold?** The direction did: splitting turned away fewer requests in our model at every q we tested, and served more in the simulator when tries were scarce. The paper's exact numbers did not repeat, and its quick planner was not as good as it said.
 3. **Why are your numbers so much lower than the paper's?** The paper leaves out details that set how busy the network is. Our best guess, tested after Part A was frozen: pairs needed in every slot, not once per window. That reading lands close to the paper, but only the authors' code could confirm it.
@@ -474,7 +483,172 @@ The file `tracker.yaml` lists every requirement from the lab handout, plus some 
 13. **What is still open?** A classmate rerunning our code from the README, and a new recording of the backup video.
 14. **Can someone else rerun it?** Yes. Install Python 3.11 and the pinned libraries, then run `run_all.py --quick`. The README has the steps.
 
-## 10. The whole thing again, short
+## 10. Your presentation, slide by slide
+
+The instructor's document (`PresentationInstructions.docx`) asks for a 10 to 12 minute talk, 10 to 14 slides plus backup slides, in a fixed order. Our deck `slides/final_presentation.pptx` follows that order exactly: 14 main slides, then backup slides for questions. Aim for about 45 seconds per slide.
+
+**Slide 1. Title.** **Asked:** project title, names, date, the paper. **On the slide:** "Does splitting the load help? Rechecking a quantum network study", both names, the date, and the paper's full citation.
+- **Say:** "We rebuilt a 2024 paper that says splitting a request over several routes serves more requests, we checked it in a quantum network simulator, and we tested one change of our own."
+
+**Slide 2. Problem statement.** **Asked:** why people study multipath instead of single path. **On the slide:** Toy 1 drawn as a picture, and the paper's claim.
+- **Say:** "Pairs can only be made one link at a time, there are only a few per window, and they expire. One route can carry at most its weakest link. Here, a request for 4 pairs cannot fit on any one route, but split 2 and 2 it fits. That is why multipath is studied."
+
+**Slide 3. Paper summary.** **Asked:** in your own words: the network model, the request model, the blocking ratio, the ILP against the heuristic. **On the slide:** four boxes.
+- **Say:** one or two sentences per box. Network: a grid, a few tries per link per window, pairs expire, routes limited to 4 middle stations. Requests: from, to, how many pairs, a deadline, all or nothing. Blocking ratio: the share never served; lower is better. ILP: the best plan per window, slow; heuristic: a fast rule of thumb with a sharing limit.
+
+**Slide 4. Setup and assumptions.** **Asked:** Part A topology and key assumptions; Part B's pinned QuNetSim version, topologies, how multipath was hooked in (k = 2), and the loss settings. **On the slide:** both setups, small drawings of each network, five key assumptions.
+- **Say:** "Part A is our model on the 3 by 3 grid, 30 seeds per point. Where the paper is silent we wrote the choice down, for example 2 pairs per request. Part B uses QuNetSim 0.1.3.post1 on three networks. Our function picks 2 routes that share no link and plugs into QuNetSim's routing hook. QuNetSim's own link loss does not touch entangled pairs, so each link gets a budget of tries; we also tested lost messages."
+
+**Slide 5. Correctness check.** **Asked:** how you checked the ILP on a 4 to 6 station toy network solved by hand, and that the heuristic never beats the ILP. **On the slide:** both toys drawn with their answers, and four checks.
+- **Say:** "On Toy 1, one route serves 1 request and splitting serves both. On Toy 2, the quality limit rules out the long route, so the answer changes. These answers were worked out step by step before any solver code, with AI hints, and a brute-force program confirms them; our ILP gives the same answers. The heuristic never beat the ILP in any of 1,372 windows."
+- **Be ready:** to redo Toy 1 on the board. Section 11 shows you how.
+
+**Slide 6. Main plot (Part A).** **Asked:** blocking ratio against load for single path, ILP and heuristic, 30 seeds or more, means and 95% intervals. **On the slide:** figure F1 (against q and against load), with the run count and interval in the caption.
+- **Say:** "Lower is better. Blue is multipath, orange single path, dashed the heuristic, solid the ILP. Multipath is lower everywhere. 30 seeds per point; the bands are 95% intervals."
+
+**Slide 7. Comparison with the paper.** **Asked:** do your trends match, and explain any gaps honestly. **On the slide:** what matched, what did not, and a table of other readings of the paper.
+- **Say:** "The trends match. The levels do not: at q = 0.9 the paper prints 42% and 27%, we get almost zero, because the paper leaves out what sets the load. Reading 'pairs needed in every slot' lands closest. Our heuristic is far behind the ILP, which led to our extension."
+
+**Slide 8. Main plot (Part B).** **Asked:** single path against multipath success on at least two networks, 20 runs or more, with intervals. **On the slide:** figure F3 (two branches, grid, grid with lost messages) and a small table.
+- **Say:** "On the two branches with few tries, multipath serves 98% against 31%. On the grid, 67% against 58%. But when 10% of messages are lost, multipath does worse: 28% against 39%."
+
+**Slide 9. Part B against Part A.** **Asked:** how the simulator differs from the model, and whether "multipath helps" still holds. **On the slide:** the differences, the verdict, and two real code excerpts.
+- **Say:** "The simulator picks routes first and then the dice decide, links share a try budget, and messages can be lost, so only the direction compares. Multipath helps when capacity is short, but not when messages are lost."
+
+**Slide 10. Extension and hypothesis.** **Asked:** which extension, and the exact hypothesis written before running. **On the slide:** the rule, a worked example, the real code, and the hypothesis quoted from `docs/scope_note.md` with its date.
+- **Say:** "The paper's heuristic lets a request take at most half a route's weakest link. Our change: on a request's last chance, lift that limit. We wrote the prediction down before any result: at least 3 percentage points fewer turned away at q = 0.5."
+
+**Slide 11. Extension result.** **Asked:** the result against the same baselines, seeds and runs. **On the slide:** figure F4, a bar chart, the verdict.
+- **Say:** "Supported: from 48% down to 25% turned away, a cut of 23 points. The surprise: no limit for everyone was even better, 9%, almost the ILP's 7%. So the limit itself was the cost."
+
+**Slide 12. Limitations.** **Asked:** what was and was not reproduced; the model is a simplification; QuNetSim is only a rough check, not real hardware; the conclusions depend on your networks and settings. **On the slide:** a table and three boxes, one per required statement.
+- **Say:** read the four points; they are required. Then name the open questions.
+
+**Slide 13. AI use and reproducibility.** **Asked:** how you used AI, one concrete example you checked, corrected or rejected against QuNetSim's code or your toy case, and that another person can reproduce your plots from the README. **On the slide:** how we used AI, the QuNetSim example, the README commands.
+- **Say:** "AI agents wrote our code, tests and plots and drafted our writing; we directed the work, made the decisions and checked everything. Example: the AI's plan used QuNetSim's built-in link loss; a test against QuNetSim's installed code showed it never touches entangled pairs, so we rejected it and built our own try budget. Anyone can rerun everything with the commands on screen."
+- **Before the talk:** ask a classmate to follow the README and rerun it. The slide says this is still to be confirmed until it is done.
+
+**Slide 14. Questions.** Three findings, the repository, and the tools we used. Then take questions; the backup slides cover the ILP's rules, the settings, the odd points in the plots, how we chose 2 pairs, the AI team, the real code and the test output.
+
+## 11. Solve the toy networks yourself
+
+The lab asks you to work out the best answer for a tiny network by hand and check that the ILP gives the same answer. Our answers were worked out step by step with the AI giving hints, saved before any solver code existed, and checked by a brute-force program. Practice the steps below once on paper so you can do them in front of the class.
+
+**Words you need here.** **Capacity** is the number of pairs a link has this window. A route's **bottleneck** is its smallest capacity: the most pairs that route can carry. A request is served only if it gets all its pairs. The score is the sum of the priorities of the served requests.
+
+### Toy 1: is splitting needed?
+
+**The network.** Five stations. The links and their pairs: 1-2 has 2, 2-5 has 2, 1-3 has 2, 3-5 has 2, 1-4 has 1, 4-5 has 1. Two requests, both from station 1 to station 5, both priority 1: r1 needs 4 pairs, r2 needs 1 pair.
+
+**Step 1. List the routes from 1 to 5.** There are three: 1-2-5, 1-3-5 and 1-4-5.
+
+**Step 2. Find each route's bottleneck.** 1-2-5: the smaller of 2 and 2, so 2. 1-3-5: 2. 1-4-5: 1.
+
+**Step 3. One route only.** r1 needs a route with at least 4: none has it, so r1 is turned away. r2 needs 1: any route works. Score: 1.
+
+**Step 4. Splitting allowed.** Put 2 of r1's pairs on 1-2-5 and 2 on 1-3-5. Put r2 on 1-4-5. Check every link: no link is asked for more than it has. Both requests are served. Score: 2. This is the best possible, because only 5 pairs can leave station 1 (2 + 2 + 1) and the two requests need exactly 5.
+
+**Step 5. The quick planner, with its sharing limit.** A route may give one request at most half its bottleneck, rounded down: 1-2-5 gives 1, 1-3-5 gives 1, 1-4-5 gives 0. That is 2 in total, less than r1's 4, so r1 is turned away. For r2 on one route, the planner wants a bottleneck of at least 1 × 2 = 2: route 1-2-5 has it, so r2 is served. Score: 1, which is below the ILP's 2, as it must be.
+
+**What Toy 1 proves.** Splitting can serve requests that one route cannot, and the sharing limit makes the quick planner worse than the ILP.
+
+### Toy 2: does the quality limit bite?
+
+**The network.** Six stations. A short top route 1-2-3 with 3 pairs on each link, and a long bottom route 1-4-5-6-3 with 2 pairs on each link. Fresh pairs have quality 0.95; a request needs at least 0.85. Two requests from 1 to 3: rA needs 4 pairs (priority 1), rB needs 3 pairs (priority 0.5).
+
+**Step 1. Work out how long a route may be.** Each link a pair crosses lowers its quality. The formula we use turns quality into a number w = (4 × 0.95 − 1) / 3 = 0.933. A route of L links keeps enough quality while w multiplied by itself L times is at least (4 × 0.85 − 1) / 3 = 0.8.
+- 3 links: 0.933 × 0.933 × 0.933 = 0.813, at least 0.8, so it is fine.
+- 4 links: 0.759, below 0.8, so it is too long.
+
+So a route may have at most 3 links, which is at most 2 middle stations.
+
+**Step 2. Which routes are allowed?** The short route 1-2-3 has 2 links: allowed. The long route 1-4-5-6-3 has 4 links: not allowed.
+
+**Step 3. Serve what fits.** Only the short route is left, with 3 pairs. rA needs 4: turned away. rB needs 3: it fits exactly. Score: 0.5.
+
+**Step 4. Why this is a good test.** Without the quality limit, rA could split over both routes (2 + 2, or 3 + 1) and be served for a score of 1.0, leaving too few pairs for rB. So if the code forgot the quality limit, it would give 1.0 instead of 0.5, and the test would catch it.
+
+**Step 5. The quick planner.** It also drops the long route. rA: one route needs 4 × 2 = 8 pairs (it has 3), and the sharing limit allows only half of 3, rounded down, which is 1. Turned away. rB: needs 3 × 2 = 6 on one route, or 3 under the limit; it gets 1. Turned away. Score: 0, below the ILP's 0.5.
+
+**What Toy 2 proves.** The quality limit, the priority weighting and the sharing limit all work as they should.
+
+**Where these live.** The answers and hints are in `tests/toy_expected.md`; `tests/test_toys.py` checks that the ILP gives them with both solvers; `tests/test_bruteforce.py` checks the solver against a program that tries every answer.
+
+## 12. The ILP's rules, one by one
+
+The instructions say you must be able to explain every ILP constraint. Here they are in plain words, with the labels the paper and our code use (`src/qmp/ilp.py`).
+
+| Rule | Plain words |
+|---|---|
+| Goal | Serve as many requests as possible, each counted by its priority (a request on its last chance counts most), plus a tiny tie-breaker so the answer is always the same. |
+| (2a) path flow | A route used by a request leaves the source once, arrives at the destination once, and does not break in the middle. |
+| (2b) and (2c) served | A request counts as served only if it uses at least one route, and it may use at most K routes. |
+| (2e) and (2f) hop limit | Mark each middle station a route passes; a route may pass at most I of them (I comes from the quality limit, 4 in our runs). |
+| (3a) and (3b) all or nothing | Pairs may go only on routes in use, and a served request gets exactly n pairs in total. |
+| (4a) and (4b) pairs on each link | On every link a route uses, count the pairs that route carries. (This is a standard way to keep the problem in a form the solver can handle.) |
+| (4c) capacity | All requests together never use more pairs on a link than it made this window. |
+| A7 no shared links | The routes of one request share no link. |
+
+**If asked "which constraint matters most?"** Capacity (4c) and all-or-nothing (3b): together they are what make splitting useful.
+
+## 13. Why we chose each setting
+
+| Setting | Value | Why |
+|---|---|---|
+| Network, requests, tries, windows, quality | 3 by 3 grid, 60 requests, 6 tries, 10 windows of 10 slots, 0.95 and 0.78 | The paper's own small setup, so we can compare with it. |
+| Link quality q | 0.5 to 0.9 | The paper's range. |
+| Pairs per request | 2 | The paper never says. We picked the value whose split share matched the paper best, and never looked at blocking while choosing. |
+| Load range | 20 to 100 requests, at q = 0.7 | From light to heavy around the paper's 60, at a middle q; the lab asks for blocking against load. |
+| Seeds | 30 in Part A, 20 in Part B | The lab's minimums (the paper used 10), the same seeds for every method. |
+| Part B tries per link | 4 on the two branches, 6 on the grid | Few enough that capacity is short, which is where splitting can matter. |
+| Lost messages | 0, 0.1, 0.2, 0.3 | Enough loss to see failures; with q = 1, so only lost messages cause them. |
+| Part B networks | chain, two branches, 3 by 3 grid | The lab's list; QuNetSim is slow (one process per qubit), so the networks stay small. |
+
+## 14. Odd things in our plots, and why
+
+- **Fewest stops and the quick one-route planner almost match** (68% and 69% at q = 0.5). The gain comes from being allowed to split, not from choosing routes cleverly.
+- **The ILP's split share is not smooth.** Many plans are equally good; which one the solver returns decides how often it splits.
+- **The heuristic is far behind the ILP.** The ILP forced to keep the sharing limit turns away 18%, the heuristic without the limit 9%, against 48% with both. The limit is most of the cost.
+- **On the two branches, single path and multipath tie exactly under lost messages.** Both routes have 3 links and the same seed loses the same messages.
+- **No limit at all can match the ILP over a whole run.** The ILP is only the best within each window, not over the whole run.
+- **Our rule helps less as q rises.** With good links, few requests reach their last chance.
+- **Multipath loses under lost messages on the grid.** Likely because the second route is often two links longer, so more messages can be lost; we did not test this separately.
+
+## 15. What is new in our work
+
+The paper gave the idea and the two planners. These parts are ours:
+1. **An independent rebuild from the text alone,** with every missing detail written down (27 assumptions) and cited in the code, compared only with numbers the paper prints.
+2. **Seven slips in the paper,** found by redoing its worked example step by step.
+3. **A diagnosis of the heuristic's gap:** the sharing limit and the greedy walk are cheap alone but costly together.
+4. **An explanation for the level gap,** tested after Part A was frozen: reading "pairs needed in every slot" lands close to the paper.
+5. **A quantum-simulator check with real swap steps,** an exact-math check of the simulator, and a result the paper does not cover: splitting stops helping when messages get lost.
+6. **A pre-registered extension** whose honest answer is "the limit itself is the cost", not just "our rule wins".
+7. **A way of working with AI that does not trust the AI:** written roles and rules for the agents, and programs (tests, a referee, brute force, planted bugs, an audit, a 54-item checklist) that decide whether a result stands.
+8. **Presentation tools from the same data:** two 3D talks and the decks read every number from one data file, so they cannot drift from the results.
+
+## 16. Defend your work: hard questions and honest answers
+
+Answer in your own words; these are the facts behind each answer. If you do not know something, say so and say what you would check. That is always better than guessing.
+
+1. **"Did AI do all the work?"** AI agents wrote the code and the first drafts. We set the goal and the rules, approved the plans, made the decisions (which reading of the paper, which extension, the bar for success), and checked every result with programs that do not trust the AI. Every decision is in `AI_LOG.md`, including 9 times we rejected AI work.
+2. **"How do we know your code is right?"** Five independent checks: the toy networks (section 11), a brute-force program that tries every answer, bugs planted on purpose that the tests must catch, an audit of 1,372 windows where the heuristic never beat the ILP, and the ILP proving its answer optimal in all 750 runs. In Part B, the simulator matched exact math in 22 of 22 settings.
+3. **"Your numbers do not match the paper. Did you make a mistake?"** The trends match; the levels do not. The paper leaves out details that set how busy the network is. We tested other readings after Part A was frozen, and reading "pairs needed in every slot" lands close to the paper. Under every reading, splitting never turns away more. We kept the reading we chose before seeing any results, so we did not tune toward the paper.
+4. **"Isn't choosing 2 pairs per request tuning to get the answer?"** No. The paper never gives the number. We chose it by one fixed rule: the value whose split share matched the paper best. We never looked at the blocking ratio while choosing, so blocking stays a fair test.
+5. **"Your heuristic is much worse than the ILP. Is that a bug?"** The audit shows it never beats the ILP in any window, which a buggy planner could easily do. The gap has a cause we measured: the ILP forced to keep the sharing limit turns away 18%, the heuristic without the limit 9%, against 48% with both. The limit is most of the cost, which is what our extension tested.
+6. **"Why not use QuNetSim's own loss setting?"** Our week 1 tests showed its link loss never touches entangled pairs, its drop rate also loses ordinary messages, and faults injected into its own swap crash it. So each link gets a budget of tries. We still ran its drop rate as a separate test, and that is where multipath lost.
+7. **"Why does Part B serve requests one after another?"** Sending several at once mixed up qubits in QuNetSim (a known issue, number 170), and 4 requests at once failed now and then with no speed-up. The lab allows sequential requests.
+8. **"Can you compare Part A and Part B numbers?"** No. They are different experiments with different rules. Only the direction compares: multipath helps when capacity is short.
+9. **"What do the shaded bands and error bars mean?"** They are 95% confidence intervals: the range where the true average very likely lies, given our runs. Where the bands do not overlap, the difference is very unlikely to be luck.
+10. **"What are paired seeds, and why use them?"** A seed fixes the random draws. Every method gets the same seeds, so the same requests and the same luck. Any difference between methods then comes from the method, not from luck.
+11. **"Are 30 runs enough?"** It is the lab's minimum (the paper used 10), and the intervals are narrow: about plus or minus 2 percentage points at q = 0.5.
+12. **"Isn't your extension obvious?"** We wrote the prediction down before running it, and the result surprised us: removing the limit for everyone did even better. So the deadline was not what mattered; the limit itself was the cost. That is a finding, not an obvious result.
+13. **"Why does multipath lose when messages are lost?"** Our best guess: on the grid the second route is often two links longer, so it has more chances to lose a message. We did not test this separately, and we say so.
+14. **"Why didn't you run the paper's large setup?"** We put our time into the small setup with 30 seeds and into Parts B and C. The large setup is configured but not run.
+15. **"Could someone else reproduce your plots?"** Yes: the README has the commands, the quick rerun is checked automatically, and `run_all.py --full` regenerates every plot. Ask a classmate to try it before the talk so you can say it was confirmed.
+16. **"Explain this line of code."** Section 8 explains every file in plain words, and the backup slides show each code excerpt with a one-line explanation beside it.
+17. **"What would you do next?"** Test whether saving pairs for later helps when pairs last longer than one window; test the longer-route explanation for message loss; run the large setup; and compare against the authors' code if they share it.
+
+## 17. The whole thing again, short
 
 - A request needs pairs between two stations. Links make short pairs; a swap joins them into an endpoint pair.
 - Time comes in windows of 10 slots. Every window, each link gets 6 tries, and each try works with chance q.
