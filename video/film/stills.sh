@@ -6,7 +6,7 @@ name=$1; shift
 mkdir -p out/pick
 for T in "$@"; do
   F=$(python -c "print(round($T*30))")
-  npx remotion still out/bundle2 Film "out/pick/${name}_${T}.png" --frame=$F --scale=0.5 --log=error > /dev/null 2>&1 || echo "fail $name $T"
+  timeout 150 npx remotion still out/bundle7 Film "out/pick/${name}_${T}.png" --frame=$F --scale=0.5 --log=error > /dev/null 2>&1 || echo "fail $name $T"
 done
 python - "$name" <<'EOF'
 import sys, glob

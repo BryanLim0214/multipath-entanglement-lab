@@ -89,3 +89,4 @@ video/style/preview_*_[0-9]*.jpg
 video/style/test_*.png
 video/__pycache__/
 video/blender/__pycache__/
+video/deliverables/

@@ -52,7 +52,8 @@ export const ActPartA: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
   const rbO = vis(t, sB.vo - 0.3, sB.end + 0.2, 0.4, 0.3);
   const flow = [prog(t, cue("rebuild", "Our A I agents"), 0.5), prog(t, cue("rebuild", "directed by us"), 0.5), prog(t, cue("rebuild", "rebuilt its model"), 0.5)];
   const twoP = prog(t, cue("rebuild", "Two planners"), 0.6);
-  const best = prog(t, cue("rebuild", "The best planner"), 0.5), quick = prog(t, cue("rebuild", "The quick planner"), 0.5);
+  // both cards arrive on "Two planners"; each mechanism runs on its own line
+  const best = prog(t, cue("rebuild", "Two planners") + 0.1, 0.5), quick = prog(t, cue("rebuild", "Two planners") + 0.35, 0.5);
   const scan = clamp01((t - cue("rebuild", "finds the best")) / 1.8);
   const queue = clamp01((t - cue("rebuild", "one request at a time")) / 2.2);
 
@@ -177,7 +178,7 @@ export const ActPartA: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
       )}
       {sameO > 0.01 && (
         <AbsoluteFill style={{ opacity: sameO }}>
-          <Kicker id="k-seed" text="03 · SAME SEED, SAME LUCK" o={1} />
+          <Kicker id="k-seed" text="03 · SAME SEED: SAME REQUESTS, SAME TOSSES, FOR EVERY PLANNER" o={1} />
           <svg width="1920" height="1080" style={{ position: "absolute", inset: 0 }}>
             {[0, 1, 2, 3, 4].map((r) => (
               <g key={r} opacity={rowsIn(r)}>
@@ -244,7 +245,7 @@ export const ActPartA: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
       {/* results: requests turned away at q = 1/2, built in steps */}
       {raO > 0.01 && (
         <AbsoluteFill style={{ opacity: raO }}>
-          <Kicker id="k-ra" text="03 · RESULT · COIN-TOSS LINKS (q = 1/2) · 30 SEEDS" o={1} />
+          <Kicker id="k-ra" text="03 · REQUESTS TURNED AWAY (LOWER IS BETTER) · q = 1/2 · 30 SEEDS" o={1} />
           <svg width="1920" height="1080" style={{ position: "absolute", inset: 0 }}>
             <Defs />
             <line x1={300} y1={BASE} x2={1460} y2={BASE} stroke={C.ink} strokeWidth={7} opacity={axes} />
@@ -274,9 +275,8 @@ export const ActPartA: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
           ))}
           <Text id="ra-quick" x={625} y={790} o={b1} size={40}>quick planner</Text>
           <Text id="ra-best" x={1205} y={790} o={b3} size={40}>best planner</Text>
-          <Text id="ra-y" x={300} y={182} anchor="l" o={axes * (1 - every)} size={36} color={C.grey}>requests turned away (lower is better)</Text>
-          <Text id="ra-every" x={1604} y={616} o={every} size={30} color={C.grey}>every setting</Text>
-          <Chip id="ra-ok" x={880} y={206} o={every} bg={C.teal} size={40}>splitting helped at every setting we tried</Chip>
+                    <Text id="ra-every" x={1604} y={616} o={every} size={30} color={C.grey}>every setting</Text>
+          <Chip id="ra-ok" x={1190} y={226} o={every} bg={C.teal} size={40}>splitting helped at every setting we tried</Chip>
         </AbsoluteFill>
       )}
 
@@ -297,7 +297,7 @@ export const ActPartA: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
             <React.Fragment key={i}>
               {[[g.sp, 0, C.ink], [g.mp, 170, C.orange]].map(([v, dx, col], j) => (
                 <div key={j} style={{ position: "absolute", left: g.x + (dx as number), top: 760 - 1000 * (v as number) - 70, width: 150, textAlign: "center", opacity: g.p }}>
-                  <T id={`gp-v${i}${j}`} role="label" mono style={{ fontSize: 44, fontWeight: 800, color: col as string }}>{`${Math.round(100 * (v as number))}%`}</T>
+                  <T id={`gp-v${i}${j}`} role="label" mono style={{ fontSize: 44, fontWeight: 800, color: col as string }}>{(v as number) < 0.005 ? "≈0%" : `${Math.round(100 * (v as number))}%`}</T>
                 </div>
               ))}
               <div style={{ position: "absolute", left: g.x - 20, top: 778, width: 360, textAlign: "center", opacity: g.p }}>
@@ -305,10 +305,10 @@ export const ActPartA: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
               </div>
             </React.Fragment>
           ))}
-          <Text id="gp-key" x={1728} y={142} anchor="r" o={paperB} size={30} color={C.grey}>slate = one route · orange = split</Text>
-          <Chip id="gp-why" x={1060} y={218} o={why} bg={C.slate} size={36}>the paper never says what made its network so busy</Chip>
-          <Chip id="gp-held" x={860} y={218} o={held * (1 - why)} bg={C.teal} size={38}>direction held</Chip>
-          <Chip id="gp-not" x={1260} y={218} o={notN * (1 - why)} bg={C.verm} size={38}>numbers did not</Chip>
+          <Text id="gp-key" x={1728} y={182} anchor="r" o={paperB} size={28} color={C.grey}>slate = one route · orange = split</Text>
+          <Chip id="gp-why" x={960} y={250} o={why} bg={C.slate} size={36}>the paper never says what made its network so busy</Chip>
+          <Chip id="gp-held" x={760} y={250} o={held * (1 - why)} bg={C.teal} size={38}>direction held</Chip>
+          <Chip id="gp-not" x={1160} y={250} o={notN * (1 - why)} bg={C.verm} size={38}>numbers did not</Chip>
         </AbsoluteFill>
       )}
     </AbsoluteFill>

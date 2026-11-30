@@ -73,9 +73,19 @@ export const ActAgents: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
   const lit = nodeOn.reduce((k, p, i) => (p > 0.5 ? i : k), -1);
   const counts = prog(t, cue("ai_loop", "Our log holds"), 1.0);
   const rej = prog(t, cue("ai_loop", "nine are rejections"), 0.6);
-  const R = 270, CX = 760, CY = 500;
-  const nodeXY = (i: number) => [CX + R * Math.cos(-Math.PI / 2 + (2 * Math.PI * i) / 5), CY + R * Math.sin(-Math.PI / 2 + (2 * Math.PI * i) / 5)];
-  const orbit = (t - sL.vo) * 0.55;
+  const LY = 420;
+  const LX = (i: number) => 300 + i * 330;
+  // a token rides the loop: along the steps, then the way back
+  const tokenAt = (u: number): [number, number] => {
+    const f = ((u % 1) + 1) % 1;
+    if (f < 0.7) return [LX(0) + (LX(4) - LX(0)) * (f / 0.7), LY];
+    const s = (f - 0.7) / 0.3, x0 = LX(4), x1 = LX(0);
+    const bx = (1 - s) ** 3 * x0 + 3 * (1 - s) ** 2 * s * x0 + 3 * (1 - s) * s ** 2 * x1 + s ** 3 * x1;
+    const by = (1 - s) ** 3 * (LY + 70) + 3 * (1 - s) ** 2 * s * (LY + 230) + 3 * (1 - s) * s ** 2 * (LY + 230) + s ** 3 * (LY + 70);
+    return [bx, by];
+  };
+  // before the last step lights, the token walks to the current step; after, it loops
+  const token: [number, number] = nodeOn[4] < 1 ? [LX(Math.max(0, lit)), LY - 92] : tokenAt((t - cue("ai_loop", "we decided") - 0.6) * 0.32);
 
   // ---------------- one rejection, the replacement, rerun
   const rejO = vis(t, sX.vo - 0.3, sX.end + 0.3, 0.4, 0.35);
@@ -115,7 +125,7 @@ export const ActAgents: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
       {rulesO > 0.01 && (
         <AbsoluteFill style={{ opacity: rulesO }}>
           <Kicker id="k-ar" text="07 · OUR RULES, QUOTED FROM THE BUILDER'S INSTRUCTIONS" o={1} />
-          <div style={{ position: "absolute", left: 192, top: 170, width: 1536, height: 610, background: C.ink, borderRadius: 26, boxShadow: "0 14px 0 #000", overflow: "hidden" }}>
+          <div style={{ position: "absolute", left: 192, top: 160, width: 1536, paddingBottom: 18, background: C.ink, borderRadius: 26, boxShadow: "0 14px 0 #000", overflow: "hidden" }}>
             <div style={{ height: 64, background: "#22262E", display: "flex", alignItems: "center", gap: 12, padding: "0 26px" }}>
               {["#E35205", "#C8963E", "#1F8A84"].map((c) => <div key={c} style={{ width: 18, height: 18, borderRadius: 9, background: c }} />)}
               <T id="ar-file" role="label" mono style={{ fontSize: 30, color: "#B9B2A5", marginLeft: 16 }}>.claude/agents/builder.md</T>
@@ -123,8 +133,8 @@ export const ActAgents: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
             {RULES.map(([, key, text], i) => (
               <div key={i} style={{ display: "flex", gap: 20, alignItems: "baseline", padding: "16px 34px", margin: "8px 18px", borderRadius: 14,
                 background: i === cur ? "rgba(227,82,5,0.22)" : "transparent", opacity: ruleOn[i] > 0.01 ? 0.35 + 0.65 * ruleOn[i] : 0.3 }}>
-                <T id={`ar-k${i}`} role="label" mono style={{ fontSize: 32, fontWeight: 700, color: i === cur ? C.orange : "#8E96A3", width: 300, flex: "none" }}>{`- ${key}`}</T>
-                <T id={`ar-t${i}`} role="body" style={{ fontSize: 42, fontWeight: 700, color: C.white }}>{text}</T>
+                <T id={`ar-k${i}`} role="label" mono style={{ fontSize: 27, fontWeight: 700, color: i === cur ? C.orange : "#8E96A3", width: 350, flex: "none", whiteSpace: "nowrap" }}>{`- ${key}`}</T>
+                <T id={`ar-t${i}`} role="body" style={{ fontSize: 36, fontWeight: 700, color: C.white, lineHeight: 1.2 }}>{text}</T>
               </div>
             ))}
           </div>
@@ -135,30 +145,31 @@ export const ActAgents: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
         <AbsoluteFill style={{ opacity: loopO }}>
           <Kicker id="k-al" text="07 · EVERY TASK, THE SAME LOOP" o={1} />
           <svg width="1920" height="1080" style={{ position: "absolute", inset: 0 }}>
-            <circle cx={CX} cy={CY} r={R} fill="none" stroke={C.ink} strokeWidth={6} strokeDasharray="4 14" strokeLinecap="round" />
-            <g transform={`translate(${CX + R * Math.cos(-Math.PI / 2 + orbit)},${CY + R * Math.sin(-Math.PI / 2 + orbit)})`} opacity={lit >= 0 ? 1 : 0}>
-              <circle r={16} fill={C.orange} stroke={C.ink} strokeWidth={5} />
-            </g>
-            {NODES.map(([, , col], i) => {
-              const [x, y] = nodeXY(i);
-              return (
-                <g key={i} transform={`translate(${x},${y}) scale(${0.8 + 0.2 * nodeOn[i]})`} opacity={0.25 + 0.75 * nodeOn[i]}>
-                  <circle r={64} fill={i === lit ? col : C.white} stroke={C.ink} strokeWidth={7} />
-                  <text y={22} textAnchor="middle" fontFamily="Martian Mono" fontWeight={800} fontSize={58} fill={i === lit ? C.white : C.ink}>{i + 1}</text>
-                </g>
-              );
-            })}
+            {/* five steps left to right, and the way back to the start for the next task */}
+            <line x1={LX(0)} y1={LY} x2={LX(4)} y2={LY} stroke={C.ink} strokeWidth={6} strokeDasharray="4 14" strokeLinecap="round" />
+            <path d={`M${LX(4)},${LY + 70} C${LX(4)},${LY + 230} ${LX(0)},${LY + 230} ${LX(0)},${LY + 70}`} fill="none" stroke={C.ink} strokeWidth={6}
+              strokeDasharray="4 14" strokeLinecap="round" opacity={nodeOn[4]} />
+            <path d={`M${LX(0) - 16},${LY + 92} L${LX(0)},${LY + 70} L${LX(0) + 16},${LY + 92}`} fill="none" stroke={C.ink} strokeWidth={6} strokeLinecap="round" opacity={nodeOn[4]} />
+            {lit >= 0 && (() => {
+              const [x, y] = token;
+              return <circle cx={x} cy={y} r={16} fill={C.orange} stroke={C.ink} strokeWidth={5} />;
+            })()}
+            {NODES.map(([, , col], i) => (
+              <g key={i} transform={`translate(${LX(i)},${LY}) scale(${0.8 + 0.2 * nodeOn[i]})`} opacity={0.25 + 0.75 * nodeOn[i]}>
+                <circle r={64} fill={i === lit ? col : C.white} stroke={C.ink} strokeWidth={7} />
+                <text y={22} textAnchor="middle" fontFamily="Martian Mono" fontWeight={800} fontSize={58} fill={i === lit ? C.white : C.ink}>{i + 1}</text>
+              </g>
+            ))}
           </svg>
-          {NODES.map(([, label], i) => {
-            const [x, y] = nodeXY(i);
-            const right = x >= CX;
-            return <Text key={i} id={`al-${i}`} x={right ? x + 90 : x - 90} y={y - 28} anchor={right ? "l" : "r"} o={nodeOn[i]} size={38}
-              color={i === lit ? C.ink : C.grey}>{label}</Text>;
-          })}
-          <div style={{ position: "absolute", left: 1290, top: 300, opacity: counts }}>
-            <T id="al-n" role="title" mono style={{ fontSize: 150, fontWeight: 800, lineHeight: 1 }}>{`${Math.round(AI_LOG_ROWS * counts)}`}</T>
-            <T id="al-n-l" role="body" style={{ fontSize: 40, fontWeight: 700, marginTop: 6 }}>decisions in our AI log</T>
-            <T id="al-r" role="title" mono style={{ fontSize: 96, fontWeight: 800, color: C.verm, marginTop: 30, opacity: rej }}>{`${Math.round(AI_LOG_REJECTED * rej)}`}</T>
+          {NODES.map(([, label], i) => (
+            <div key={i} style={{ position: "absolute", left: LX(i) - 150, top: LY - 200, width: 300, textAlign: "center", opacity: nodeOn[i] }}>
+              <T id={`al-${i}`} role="body" style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.1, color: i === lit ? C.ink : C.grey }}>{label}</T>
+            </div>
+          ))}
+          <div style={{ position: "absolute", left: 960, top: 690, transform: "translateX(-50%)", display: "flex", alignItems: "baseline", gap: 26, opacity: counts }}>
+            <T id="al-n" role="title" mono style={{ fontSize: 96, fontWeight: 800, lineHeight: 1 }}>{`${Math.round(AI_LOG_ROWS * counts)}`}</T>
+            <T id="al-n-l" role="body" style={{ fontSize: 40, fontWeight: 700 }}>decisions in our AI log</T>
+            <T id="al-r" role="title" mono style={{ fontSize: 96, fontWeight: 800, color: C.verm, marginLeft: 30, lineHeight: 1, opacity: rej }}>{`${Math.round(AI_LOG_REJECTED * rej)}`}</T>
             <T id="al-r-l" role="body" style={{ fontSize: 40, fontWeight: 700, color: C.verm, opacity: rej }}>rejected</T>
           </div>
         </AbsoluteFill>
@@ -176,7 +187,7 @@ export const ActAgents: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
             background: C.ink, borderRadius: 22, padding: "30px 36px", boxShadow: "0 12px 0 #000" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
               <Logo src="qunetsim.png" h={52} />
-              <T id="ax-src" role="label" mono style={{ fontSize: 30, color: "#B9B2A5" }}>QuNetSim's own code, installed</T>
+              <T id="ax-src" role="label" mono style={{ fontSize: 26, color: "#B9B2A5", whiteSpace: "nowrap" }}>QuNetSim's own code, installed</T>
             </div>
             <T id="ax-find" role="body" style={{ fontSize: 44, fontWeight: 800, color: C.white, marginTop: 18, lineHeight: 1.18, opacity: never }}>
               link loss acts on qubits sent over a link, never on entangled pairs</T>
@@ -185,23 +196,23 @@ export const ActAgents: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
           {/* the replacement: our own coin tosses (budget.py) */}
           {own > 0.01 && (
             <div style={{ position: "absolute", left: 192, top: 190, width: 1536, opacity: own, display: "flex", gap: 40 }}>
-              <div style={{ flex: "none", width: 920, background: C.ink, borderRadius: 22, padding: "26px 32px", boxShadow: "0 12px 0 #000" }}>
-                <T id="ax-file" role="label" mono style={{ fontSize: 28, color: "#B9B2A5" }}>partB_qunetsim/budget.py · one try on a link</T>
+              <div style={{ flex: "none", width: 1060, boxSizing: "border-box", background: C.ink, borderRadius: 22, padding: "26px 32px", boxShadow: "0 12px 0 #000" }}>
+                <T id="ax-file" role="label" mono style={{ fontSize: 24, color: "#B9B2A5", whiteSpace: "nowrap" }}>partB_qunetsim/budget.py · one try on a link</T>
                 {CODE.map(([n, line], i) => (
                   <div key={i} style={{ display: "flex", gap: 24, marginTop: 12, opacity: clamp01(codeLine - i) }}>
-                    <T id={`ax-n${i}`} role="code" mono style={{ fontSize: 32, color: "#6E7684", width: 50 }}>{n}</T>
-                    <T id={`ax-l${i}`} role="code" mono style={{ fontSize: 32, color: i === 5 ? C.orangeSoft : C.white, whiteSpace: "pre" }}>{line}</T>
+                    <T id={`ax-n${i}`} role="code" mono style={{ fontSize: 28, color: "#6E7684", width: 46 }}>{n}</T>
+                    <T id={`ax-l${i}`} role="code" mono style={{ fontSize: 28, color: i === 5 ? C.orangeSoft : C.white, whiteSpace: "pre" }}>{line}</T>
                   </div>
                 ))}
               </div>
-              <svg width="560" height="460">
-                {[0, 1, 2, 3, 4, 5].map((i) => <Coin key={i} x={90 + (i % 3) * 170} y={110 + Math.floor(i / 3) * 170} r={62}
+              <svg width="436" height="460">
+                {[0, 1, 2, 3, 4, 5].map((i) => <Coin key={i} x={70 + (i % 3) * 148} y={110 + Math.floor(i / 3) * 160} r={58}
                   heads={[true, false, true, true, false, true][i]} spin={((t - cue("ai_reject", "coin tosses")) * 1.2 + i * 0.13) % 1} s={own} />)}
               </svg>
             </div>
           )}
           {rerun > 0.01 && (
-            <div style={{ position: "absolute", left: 192, top: 610, width: 1536, opacity: rerun, background: "#22262E", borderRadius: 18, padding: "20px 30px",
+            <div style={{ position: "absolute", left: 192, top: 660, width: 1536, boxSizing: "border-box", opacity: rerun, background: "#22262E", borderRadius: 18, padding: "20px 30px",
               boxShadow: "0 10px 0 #000" }}>
               <T id="ax-run" role="code" mono style={{ fontSize: 34, color: C.white }}>{"> python run_all.py --quick      # anyone can rerun the study"}</T>
             </div>

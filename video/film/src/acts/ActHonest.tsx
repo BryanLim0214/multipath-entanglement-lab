@@ -8,9 +8,9 @@ import { cue, scene } from "../timeline";
 import { Paper, Kicker } from "../kit2d";
 
 const LIMITS: [string, string, string, string][] = [
-  ["In our planning", "joins always work", "in our planning model; real swaps can fail", "1"],
+  ["In our planning", "joins always work", "our model only; real swaps can fail", "1"],
   ["pairs don't fade", "pairs don't fade", "inside a window, in our model", "2"],
-  ["The simulator", "a rough check", "QuNetSim is not a quantum computer", "3"],
+  ["The simulator", "a rough check", "QuNetSim is not real hardware", "3"],
   ["And everything holds", "only our settings", "these networks, these choices", "4"],
 ];
 
@@ -38,7 +38,7 @@ export const ActHonest: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
               </div>
               <div>
                 <T id={`h-h${i}`} role="body" style={{ fontSize: 50, fontWeight: 850 }}>{head}</T>
-                <T id={`h-s${i}`} role="label" style={{ fontSize: 34, fontWeight: 600, color: C.grey, marginTop: 6 }}>{sub}</T>
+                <T id={`h-s${i}`} role="label" style={{ fontSize: 29, fontWeight: 600, color: C.grey, marginTop: 6, whiteSpace: "nowrap" }}>{sub}</T>
               </div>
             </div>
           );

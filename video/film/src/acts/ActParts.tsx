@@ -45,7 +45,7 @@ export const ActParts: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
   // ---------------- B. the grid (parts, from "Our network")
   const gridO = vis(t, tGrid - 0.1, sP.end + 0.25, 0.45, 0.35);
   const gridCam = cam2d([{ t: tGrid, x: 960, y: 540, z: 1.06 }, { t: cue("parts", "links between"), x: 960, y: 560, z: 1.14, d: 2.2 },
-    { t: cue("parts", "A link can only"), x: 1080, y: 440, z: 1.62, d: 1.4 }], t);
+    { t: cue("parts", "A link can only"), x: 990, y: 520, z: 1.22, d: 1.4 }], t);
   const gridIn = (k: number) => prog(t, cue("parts", "nine stations") + 0.06 * k, 0.45);
   const linksIn = (i: number) => prog(t, cue("parts", "links between") + 0.05 * i, 0.5);
   const hl56 = prog(t, cue("parts", "A link can only"), 0.5);
@@ -128,9 +128,9 @@ export const ActParts: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
                 </g>
               ))}
             </svg>
-            <Text id="p-two" x={960} y={272} o={vis(t, cue("parts", "two particles"), tGrid, 0.35, 0.3)} size={54}>two particles, linked</Text>
+            <Text id="p-two" x={960} y={272} o={vis(t, cue("parts", "two particles"), tGrid, 0.35, 0.3)} size={54}>an entangled pair</Text>
             <Text id="p-meas" x={960} y={664} o={meters * vis(t, cue("parts", "measurements are linked"), tGrid, 0.35, 0.3)} size={36} color={C.grey}>
-              measure one, and the other agrees</Text>
+              their measurement results are linked</Text>
             <Text id="p-each" x={960} y={445} o={vis(t, cue("parts", "one particle held"), tGrid, 0.35, 0.3)} size={44} color={C.orange}>
               one at each station</Text>
           </Stage2D>
@@ -228,8 +228,8 @@ export const ActParts: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
               {routeIn > 0.02 && <Link a={[sx[6], SY]} b={[mixN(sx[6], sx[5], routeIn), SY]} w={20} hl={1} />}
               {prog(t, cue("swap", "So the network") + 0.3, 0.7) > 0.02 && <Link a={[sx[5], SY]} b={[mixN(sx[5], sx[2], prog(t, cue("swap", "So the network") + 0.3, 0.7)), SY]} w={20} hl={1} />}
               {/* short pairs: beads on each end of each link; at 5 the two beads meet and are used up */}
-              <Pair a={[sx[6], SY - 120]} b={[sx[5] - 34 + 34 * measure, SY - 120 - 40 * measure]} s={p65 * (1 - used)} arc={70} />
-              <Pair a={[sx[5] + 34 - 34 * measure, SY - 120 - 40 * measure]} b={[sx[2], SY - 120]} s={p52 * (1 - used)} arc={70} />
+              <Pair a={[sx[6], SY - 120]} b={[sx[5] - 34 + 18 * measure, SY - 120 - 40 * measure]} s={p65 * (1 - used)} arc={70} />
+              <Pair a={[sx[5] + 34 - 18 * measure, SY - 120 - 40 * measure]} b={[sx[2], SY - 120]} s={p52 * (1 - used)} arc={70} />
               {measure > 0.5 && used < 1 && <circle cx={sx[5]} cy={SY - 160} r={60 + 60 * used} fill="none" stroke={C.orange} strokeWidth={8} opacity={1 - used} />}
               {/* the long pair, 6 to 2 */}
               {longP > 0.01 && (

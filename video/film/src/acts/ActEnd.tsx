@@ -83,16 +83,16 @@ export const ActEnd: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
             <div>
               <T id="cr-tools-h" role="label" mono style={{ fontSize: 32, color: C.orange }}>MADE WITH</T>
               <div style={{ display: "flex", gap: 30, alignItems: "center", marginTop: 16, flexWrap: "wrap" }}>
-                {["python.png", "networkx.png", "numpy.png", "highs.png", "qunetsim.png", "github.png"].map((s) => <Logo key={s} src={s} h={52} style={{ filter: "brightness(1.05)" }} />)}
+                {["python.png", "networkx.png", "numpy.png", "highs.png", "qunetsim.png", "github.png"].map((s) => <div key={s} style={{ background: C.paper, borderRadius: 12, padding: "8px 12px", display: "flex" }}><Logo src={s} h={44} /></div>)}
               </div>
               <T id="cr-tools" role="label" style={{ fontSize: 30, color: "#D9D3C7", marginTop: 14, lineHeight: 1.3 }}>
                 Blender (3D), Remotion (animation), Poly Haven (CC0 textures and light), Lucide icons, Mona Sans and Martian Mono (SIL OFL).</T>
             </div>
             <div>
               <T id="cr-who-h" role="label" mono style={{ fontSize: 32, color: C.orange }}>A QUANTUM NETWORKS FINAL PROJECT</T>
-              <T id="cr-who" role="body" style={{ fontSize: 44, fontWeight: 800, color: C.white, marginTop: 12 }}>Panhapiseth Lim · Victor Akinmade</T>
+              <T id="cr-who" role="body" style={{ fontSize: 38, fontWeight: 800, color: C.white, marginTop: 12, whiteSpace: "nowrap" }}>Panhapiseth Lim · Victor Akinmade</T>
               <div style={{ marginTop: 18 }}><Logo src="utpb_white.png" h={70} /></div>
-              <T id="cr-repo" role="label" mono style={{ fontSize: 28, color: "#B9B2A5", marginTop: 14 }}>github.com/BryanLim0214/multipath-entanglement-lab</T>
+              <T id="cr-repo" role="label" mono style={{ fontSize: 21, color: "#B9B2A5", marginTop: 14, whiteSpace: "nowrap" }}>github.com/BryanLim0214/multipath-entanglement-lab</T>
             </div>
           </div>
         </AbsoluteFill>

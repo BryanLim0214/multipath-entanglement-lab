@@ -141,7 +141,7 @@ export const ActPartB: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
 
       {lossO > 0.01 && (
         <AbsoluteFill style={{ opacity: lossO }}>
-          <Kicker id="k-bl" text="04 · THE GRID · 1 MESSAGE IN 10 LOST · 20 SEEDS" o={1} />
+          <Kicker id="k-bl" text={`04 · THE GRID · 1 MESSAGE IN 10 LOST · SERVED: ONE ROUTE ${Math.round(100 * N.pbFourGridSPnVardOne)}%, SPLIT ${Math.round(100 * N.pbFourGridMPnVardOne)}%`} o={1} />
           <Stage2D cam={lossCam}>
             {/* first: ten envelopes, one lost; and the reversed bars */}
             {why < 0.99 && (
@@ -168,7 +168,7 @@ export const ActPartB: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
                   {[340, 650, 960, 1270, 1580].map((x, i) => <Station key={i} x={x} y={640} r={50} s={i === 0 ? 1 : longer} />)}
                   {[0, 1, 2, 3].map((i) => <Envelope key={i} x={495 + i * 310} y={560} s={clamp01(more * 4 - i)} lost={i === 2 ? ruined : 0} />)}
                   {fails > 0.01 && (
-                    <g transform="translate(1650,480)" opacity={fails}>
+                    <g transform="translate(1650,540)" opacity={fails}>
                       <rect x={-70} y={-50} width={140} height={100} rx={14} fill="#EFE7D6" stroke={C.ink} strokeWidth={6} />
                       <g stroke={C.verm} strokeWidth={14} strokeLinecap="round"><line x1={-28} y1={-28} x2={28} y2={28} /><line x1={-28} y1={28} x2={28} y2={-28} /></g>
                     </g>
@@ -176,7 +176,7 @@ export const ActPartB: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
                 </svg>
                 <Text id="bl-short" x={192} y={196} anchor="l" o={swapMsg} size={38} color={C.orange}>route 1 · 2 links · fewer messages</Text>
                 <Text id="bl-long" x={192} y={720} anchor="l" o={longer} size={38} color={C.teal}>route 2 · often longer · more messages</Text>
-                <Text id="bl-fail" x={1728} y={540} anchor="r" o={fails} size={32} color={C.verm}>request fails</Text>
+                <Text id="bl-fail" x={1728} y={436} anchor="r" o={fails} size={32} color={C.verm}>request fails</Text>
                 <Chip id="bl-guess" x={1290} y={800} o={guess} bg={C.slate} size={36}>our best explanation · not tested separately</Chip>
               </AbsoluteFill>
             )}

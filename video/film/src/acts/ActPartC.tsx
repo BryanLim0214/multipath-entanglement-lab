@@ -71,14 +71,14 @@ export const ActPartC: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
     { k: "brMPILPqFive", p: b7, x: 1380, col: C.white, lab: ["best planner", ""] },
   ];
   const BASE = 740, SC = 780;
-  const sx = 960 - 420 * toRight;
+  const sx = 960 - 480 * toRight;
 
   return (
     <AbsoluteFill>
       <Paper />
       {lockO > 0.01 && (
         <AbsoluteFill style={{ opacity: lockO }}>
-          <Kicker id="k-c" text="05 · PART C · OUR EXTENSION" o={1} />
+          <Kicker id="k-c" text={gap > 0.5 ? "05 · PART C · REQUESTS TURNED AWAY (LOWER IS BETTER) · q = 1/2" : "05 · PART C · OUR EXTENSION"} o={1} />
           {/* the gap between the quick and the best planner (q = 1/2, splitting allowed) */}
           {gap > 0.01 && (
             <AbsoluteFill style={{ opacity: gap }}>
@@ -112,7 +112,7 @@ export const ActPartC: React.FC<{ t0?: number }> = ({ t0 = 0 }) => {
                 <Padlock x={sx + 210} y={460} s={1.05 * lockIn} open={openL} o={lockIn} />
                 </g>
               </svg>
-              <Text id="c-w" x={sx} y={738} o={stack} size={38}>a link with 4 pairs</Text>
+              <Text id="c-w" x={sx} y={738} o={stack} size={34}>this route's weakest link: 4 pairs</Text>
               <Text id="c-half" x={sx - 260} y={606} anchor="r" o={half * (1 - openL)} size={40} color={C.orange}>this request: at most 2</Text>
               <Text id="c-room" x={sx - 260} y={440} anchor="r" o={saving * (1 - openL)} size={40} color={C.grey}>locked: saved for others</Text>
               <Chip id="c-last" x={sx} y={240} o={last} bg={C.orange} size={40}>a request's last chance</Chip>
