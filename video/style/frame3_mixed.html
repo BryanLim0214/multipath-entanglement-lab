@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Mona; src: url("../assets/fonts/MonaSans.ttf"); font-weight: 200 900; font-stretch: 75% 125%; }
+@font-face { font-family: Mono; src: url("../assets/fonts/MartianMono.ttf"); font-weight: 100 800; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0E0C0A; }
+.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.chip { position: absolute; transform: translate(-50%, -100%); padding: 14px 22px 16px; border-radius: 14px;
+        background: rgba(21, 24, 30, 0.92); color: #FBF8F2; font-family: Mona; font-weight: 700; font-size: 34px;
+        white-space: nowrap; box-shadow: 0 6px 0 #000; }
+.chip b { font-family: Mono; font-weight: 800; font-size: 40px; margin-right: 10px; }
+.chip.weak { background: #C2410C; }
+.chip.weak small { display: block; font-size: 26px; font-weight: 600; opacity: 0.92; margin-top: 2px; }
+.lead { position: absolute; width: 4px; background: #FBF8F2; transform: translateX(-50%); }
+.lead.weak { background: #C2410C; }
+.plate { position: absolute; left: 700px; top: 712px; width: 520px; height: 96px; border-radius: 18px;
+         background: rgba(242, 237, 227, 0.96); box-shadow: 0 8px 0 #15181E; display: flex; align-items: center; gap: 22px;
+         padding: 0 28px; box-sizing: border-box; }
+.plate .n { font-family: Mono; font-weight: 800; font-size: 80px; color: #1F8A84; line-height: 1; }
+.plate .l { font-family: Mona; font-weight: 700; font-size: 32px; color: #15181E; line-height: 1.12; }
+.kick { position: absolute; left: 192px; top: 120px; font-family: Mono; font-size: 30px; letter-spacing: 1px; color: #E7DCCB; }
+</style></head>
+<body>
+<img class="bg" src="frame3_chain_3d.png">
+<div class="kick">ONE ROUTE = ONE CHAIN</div>
+<div id="labels"></div>
+<div class="plate"><div class="n">2</div><div class="l">long pairs this route<br>can deliver</div></div>
+<script>
+const pos = { LinkA: [442, 457], LinkB: [942, 426], LinkC: [1404, 397] };
+const spec = [
+  ['LinkA', '<b>5</b>short pairs', '', 150],
+  ['LinkB', '<b>2</b>short pairs<small>the weakest link</small>', 'weak', 175],
+  ['LinkC', '<b>4</b>short pairs', '', 150],
+];
+const root = document.getElementById('labels');
+for (const [id, html, cls, rise] of spec) {
+  const [x, y] = pos[id];
+  const lead = document.createElement('div');
+  lead.className = 'lead ' + cls;
+  lead.style.left = x + 'px'; lead.style.top = (y - rise + 6) + 'px'; lead.style.height = (rise + 40) + 'px';
+  root.appendChild(lead);
+  const c = document.createElement('div');
+  c.className = 'chip ' + cls; c.innerHTML = html;
+  c.style.left = x + 'px'; c.style.top = (y - rise + 6) + 'px';
+  root.appendChild(c);
+}
+</script>
+</body></html>

@@ -1,0 +1,71 @@
+[hook | narrator]
+This is a link between two stations. In each time window, it gets six tries to make something rare: a pair of linked quantum particles. Each try is a coin flip. Heads, a pair is made. Tails, nothing. Tails. Tails again. Somewhere on this network, request number nine is waiting. Station six needs two pairs with station two, before the clock reaches slot forty-five. On one route, the pairs never come. The window closes, the clock runs out, and request nine is turned away. So could it have been saved?
+
+[title | narrator]
+We rechecked a quantum network study from twenty twenty-four. Stick around: by the end, you'll see why two weak roads can beat one, and when they can't.
+
+[parts | narrator]
+First, what is this network made of? Nine stations sit in a three by three grid, and neighbours are joined by links. The network trades in entangled pairs: two particles, one at each end, linked so that measuring one tells you about the other. A link can only make a pair between neighbours. We call that a short pair.
+
+[tries | narrator]
+In every window, each link flips its coin six times. The chance of heads is called q. When q is one half, every try really is a coin flip. When q is nine tenths, the coin is loaded in our favour.
+
+[swap | narrator]
+But station six and station two are not neighbours. So the network makes a short pair on each link of a route, and the station in the middle joins them. It measures its two particles together. Both short pairs are used up, and the two far stations now share one long pair. This join is called a swap.
+
+[rules | narrator]
+Two more rules make this hard. When a window ends, every unused pair is thrown away. Requests can wait for the next window. Pairs can't. And a request is all or nothing. Two pairs, or it doesn't count.
+
+[chain | narrator]
+So why would anyone split a request? Because a route is a chain. Every long pair needs one short pair from every link it crosses. This route's links made five, two, and four pairs. After two long pairs, the middle link is empty. So the route can carry two. Not the sum. Not the average. Its weakest link.
+
+[toy | narrator]
+Now a request needs four pairs. Three routes lead there, and their weakest links are two, two, and one. No single route is enough. But split the request over two routes that share no link, two plus two, and it fits.
+
+[claim | narrator]
+That is the idea behind a twenty twenty-four paper by Halder, Matus and Fettweis. With their best planner and good links, splitting turned away twenty-seven percent of requests. One route turned away forty-two. We set out to check that claim.
+
+[rebuild | narrator]
+Did it hold up? Our A I agents, directed by us, rebuilt the paper's model in Python. Five planners face the same sixty requests. The best planner solves each window exactly, like a puzzle. The quick planner decides one request at a time, most urgent first.
+
+[seed | narrator]
+To be fair, every planner gets the same luck. This die stands for the seed: the starting number that fixes every coin flip. Same seed, same requests, same flips. We ran thirty seeds for every setting.
+
+[checks | narrator]
+Before trusting any result, we tested the planners on tiny networks with known answers. On the four-pair example, the best planner splits and serves both requests, and a program that tries every possible plan agrees. And in one thousand three hundred seventy-two windows, the quick planner never beat the best one.
+
+[resultA | narrator]
+Then the results. Lower is better. With coin-flip links, the quick planner on one route turned away sixty-nine percent of requests. Allowed to split, forty-eight. The best planner went from eleven down to seven. Splitting won at every setting we tried.
+
+[gap | narrator]
+But not everything matched. On good links, the paper reports forty-two and twenty-seven percent. We got almost zero. The paper leaves out what makes its network busy, so our network stayed calm. The direction held. The numbers did not.
+
+[sim | narrator]
+So does splitting survive a real quantum simulator? Q-Net-Sim is free software that pretends to be a quantum internet. Here every pair is built step by step: real short pairs, a real swap, and a message to finish the job.
+
+[simwin | narrator]
+When tries are scarce, splitting shines. On two separate roads, it served ninety-eight percent of requests. One route served thirty-one.
+
+[simloss | narrator]
+But then we let the simulator lose one message in ten. Now splitting did worse: twenty-eight percent, against thirty-nine. Why? A swap only works if its messages arrive. The second route is often longer, so it sends more messages, and more of them can get lost. One lost message ruins a pair, and one ruined pair fails the whole request. That's our best explanation. We didn't test it separately.
+
+[lock | narrator]
+Back to the quick planner. Why was it so far behind the best one? It has a rule the best planner doesn't: a route may give one request at most half of its weakest link. Think of it as a padlock, saving room for others.
+
+[predict | narrator]
+So we tried one small change. On a request's last chance, open the padlock. Before running anything, we wrote down a prediction: at least three percentage points fewer requests turned away. We saved it the day before the first result.
+
+[resultC | narrator]
+It worked. Requests turned away fell from forty-eight percent to twenty-five. Then came the surprise. Remove the padlock for everyone, and it fell to nine, close to the best planner's seven. The deadline didn't matter. The padlock itself was the cost.
+
+[limits | narrator]
+What can't we claim? Our model is simpler than real hardware: joins always work, and pairs don't fade inside a window. The simulator is a rough check, not a quantum computer. And everything holds only for the networks and settings we chose.
+
+[ai | narrator]
+And how was it built? A I agents wrote our code, our tests and our first drafts. We set the goals, made the decisions, and checked every result with programs that don't trust the A I. Once, the A I planned to use the simulator's built-in link loss. We checked Q-Net-Sim's own code: that setting never touches entangled pairs. So we rejected the plan and built our own coin flips instead. Every decision is in our log, and anyone can rerun the whole study.
+
+[callback | narrator]
+So, could request nine have been saved? Yes. Allowed to split, the quick planner served it on its very last chance: one pair on each of two routes. Splitting helps when pairs are scarce. It hurts when messages get lost. And sometimes the rule meant to be fair is the one holding you back.
+
+[thanks | narrator]
+Thank you for watching. Now, let's walk through it together.

@@ -71,3 +71,8 @@ presentation/hyperframes/chapter-cards/.hyperframes/
 
 # The drag-and-drop Canvas hand-in folder (rebuilt from the repo; not committed)
 Canvas submission/
+
+# film build assets downloaded or generated (rebuildable)
+video/assets/polyhaven/
+video/style/*.log
+video/style/f2_crop.png
