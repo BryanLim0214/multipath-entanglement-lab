@@ -253,6 +253,29 @@ def agent_team():
     save(fig, "agent_team.png")
 
 
+def code_map():
+    """Which file does what, in order, for Part A and Part B."""
+    fig, ax = canvas(15.5, 6.4)
+    a = [("model.py", "makes the network,\nthe tries and\nthe requests"), ("sim.py", "runs window\nafter window"),
+         ("heuristic.py\nilp.py", "the planners\npropose a plan"), ("core.py", "the referee\nchecks the plan"),
+         ("results/", "tables of\nevery run"), ("make_figures.py", "charts and\nreport numbers")]
+    b = [("run_partB.py", "runs the\nexperiments"), ("topologies.py\nrouting.py", "the networks\nand the routes"),
+         ("budget.py", "tries left\non each link"), ("delivery.py", "builds each pair\nstep by step\nin QuNetSim"),
+         ("results/", "tables of\nevery run"), ("report_partB.py", "summary and\nthe chart")]
+    ax.text(0, 6.05, "Part A: our model (src/qmp/ and experiments/)", fontsize=13.5, fontweight="bold", color=BLUE)
+    ax.text(0, 2.75, "Part B: the QuNetSim simulator (partB_qunetsim/)", fontsize=13.5, fontweight="bold", color=GREEN)
+    for row, (items, y, col) in enumerate(((a, 3.55, BLUE), (b, 0.25, GREEN))):
+        for i, (t_, s_) in enumerate(items):
+            x = i * 2.62
+            box(ax, x, y, 2.4, 2.2, t_, ("\n" + s_) if "\n" in t_ else s_, col)
+            if i:
+                arrow(ax, (x - 0.3, y + 1.1), (x - 0.03, y + 1.1))
+    ax.text(7.8, -0.45, "run_all.py runs everything in order; export_story.py gathers the numbers for the talks and slides", ha="center", fontsize=11.5, color=INK)
+    ax.set_xlim(-0.2, 15.6)
+    ax.set_ylim(-0.7, 6.4)
+    save(fig, "code_map.png")
+
+
 if __name__ == "__main__":
     t = toys()
     grid_request9()
@@ -264,3 +287,4 @@ if __name__ == "__main__":
     who_did_what()
     pipeline()
     agent_team()
+    code_map()
