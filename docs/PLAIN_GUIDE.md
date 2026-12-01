@@ -1,6 +1,6 @@
 # Our project in plain English
 
-For Panhapiseth Lim and Victor Akinmade (UTPB). This guide explains the whole project in plain words, so you can understand it, present every slide and answer questions. Read sections 1 to 3 first (the project, the words, the hard ideas with pictures). Section 8 shows how to solve the two toy networks step by step. Section 9 goes through every slide: what is on it, what to say and what you may be asked. Section 13 is a quiz to test yourself.
+For Panhapiseth Lim and Victor Akinmade (UTPB). This guide explains the whole project in plain words, so you can understand it, present every slide and answer questions. Read sections 1 to 3 first (the project, the words, the hard ideas with pictures). Section 8 shows how to solve the two toy networks step by step, then how to work out every other number by hand (H1 to H11). Section 9 covers the explainer film and every slide: what is on it, what to say and what you may be asked. Section 13 is a quiz to test yourself. Section 14 goes through all 54 checklist items: what each means, the proof, and where this guide teaches it.
 
 **Who did the work.** We, the two students, directed the project and made the decisions. AI agents wrote the code, the tests and most first drafts. Automatic checks decided whether a result stands.
 
@@ -18,7 +18,7 @@ A pair can only be made across one link, between neighbours. To connect two far 
 1. Our AI agents, directed by us, rebuilt the paper's model and compared five planners on the same requests (Part A).
 2. We checked the idea in a quantum network simulator called QuNetSim (Part B).
 3. We changed one rule and tested it, with our prediction written down first (Part C).
-4. Automatic checks tested every answer; we made a report, slides and two 3D talks.
+4. Automatic checks tested every answer; we made a report, slides, two 3D talks and a 9-minute explainer film to play before the talk.
 
 **The numbers to remember**
 
@@ -268,6 +268,7 @@ J. Halder, E. Matus and G. Fettweis, "On the Concurrent Multipath Entanglement D
 - **The rules we gave them,** for example: "Touch only the files your task names." "Never weaken a test to make it pass." "Never guess a function name." "If you need a choice that has no A-number, stop and report it."
 - **Every piece of AI work** is a row in `AI_LOG.md` with our decision: 35 rows; 9 record a rejection.
 - **Mistakes we caught:** the report claimed every result was proven best when 193 cases had run out of time (fixed and rerun); Part B once ran 740 runs and saved nothing (fixed and rerun); an early "go" for QuNetSim was untested (more tests first); two teaching comparisons taught something false (rewritten).
+- **The film:** the same agents wrote the explainer film's animation and 3D code. Its narration is a synthetic copy of Panhapiseth's voice (Fish Audio), and the credits say so.
 - **The example for slide 13:** the AI's plan used QuNetSim's built-in link loss; our test (probe P3) and QuNetSim's own code showed it never affects entangled pairs, so we rejected the plan and gave each link a budget of tries instead.
 
 ## 7. The tools and the code, in plain words
@@ -287,7 +288,7 @@ J. Halder, E. Matus and G. Fettweis, "On the Concurrent Multipath Entanglement D
 
 Section 16 goes through every Python file: what it is for, its functions, and real lines translated into plain words.
 
-## 8. Solve the toy networks yourself
+## 8. Solve it yourself: the toys and every number
 
 The lab asks you to work out the best answer for a tiny network yourself and check that the best planner gets it. Our answers were worked out step by step with hints from an AI assistant, saved before any planner code existed, and confirmed by a program that tries every possible plan. Practice these steps once on paper, so you can do Toy 1 on the board if asked.
 
@@ -407,9 +408,103 @@ The same with the formula: w = (4 × 0.95 − 1) ÷ 3 = 0.933. A request needing
 
 **Practice:** what would Toy 2 score if the request only needed quality 0.78, like our main runs? (Answer: 5 links are allowed, so the long route is allowed. rA splits over both routes and is served; rB is then turned away. Score **1.0**, the same as "without the limit".)
 
+### Every other number, by hand
+
+The toys are not the only thing you can work out on paper. Every number below comes from our real results, and each takes one or two lines with a calculator. If someone asks "where does that number come from?", you can show them.
+
+**H1. How many short pairs does a link make?** (Part A, 6 tries per link, each works with chance q)
+- On average: tries × q. At q = 0.5: 6 × 0.5 = **3 short pairs** per link per window.
+- Chance of **no** pair at all: every try fails, 0.5 × 0.5 × 0.5 × 0.5 × 0.5 × 0.5 = 1/64 = **1.6%**.
+- Chance of **at least 2**: there are 64 equally likely outcomes; 1 has zero successes and 6 have exactly one, so 64 − 1 − 6 = 57 have at least 2: 57/64 = **89%**.
+- Chance of **at least 4**: outcomes with 4, 5 or 6 successes: 15 + 6 + 1 = 22, so 22/64 = **34%**. (15 is the number of ways to pick which 4 of the 6 tries work.)
+
+**H2. Why the sharing limit hurts so much** (a picture of request 9, as if it were alone in the network)
+- Request 9 needs 2 pairs over 2-link routes, at q = 0.5.
+- **Quick planner, one route:** with the sharing limit, a route may give one request at most half its weakest link. To give 2, the weakest link needs at least 2 × 2 = 4 pairs. Both links need at least 4: 34% × 34% = **12%** per window. Even with the other 2-link route as a backup, it is only 1 − 0.88 × 0.88 = **22%**.
+- **Quick planner, split 1 + 1:** each route gives 1, so each link needs at least 2 pairs. Four links: 89% × 89% × 89% × 89% = **63%** per window.
+- That is why splitting helps the quick planner so much: the limit asks less of each route when the pairs are spread out. (In the real runs other requests compete for the same links, so the real numbers are lower. This is a picture, not our result.)
+
+**H3. The share turned away in one run** (blocking ratio)
+- Run with seed 0, q = 0.5, the quick planner allowed to split: 60 requests, 25 never served.
+- Blocking ratio = 25 ÷ 60 = **41.7%**. It served 35.
+
+**H4. Gamma in one run** (the share of served requests that used more than one route)
+- Same run: 21 of the 35 served requests used two routes. Gamma = 21 ÷ 35 = **0.60**.
+
+**H5. The average and its 95% range** (the "± 0.02" in our tables)
+- The 30 runs for that planner at q = 0.5 turned away between 23 and 34 of the 60 requests. Their average is **47.7%**.
+- How much the runs spread (the standard deviation): **4.7 points**.
+- The 95% range is average ± t × spread ÷ √(number of runs). For 30 runs, t = 2.045 (from a t table; it is a little more than 2 because 30 runs is not very many).
+- 2.045 × 4.7 ÷ √30 = 2.045 × 4.7 ÷ 5.48 = **1.8 points**. So the true average very likely lies between **46% and 49%**. Our table prints this as 0.48 ± 0.02.
+
+**H6. A route's quality after L links** (section 3.7)
+- w = (4 × 0.95 − 1) ÷ 3 = 2.8 ÷ 3 = **0.933**.
+- 5 links: 0.933^5 = 0.708. Quality = (3 × 0.708 + 1) ÷ 4 = **0.781**: just above 0.78, allowed.
+- 6 links: 0.933^6 = 0.661. Quality = (3 × 0.661 + 1) ÷ 4 = **0.746**: too low.
+
+**H7. Priority, window by window** (section 3.6)
+- Priority = which chance this is ÷ how many chances the request has.
+- Request 9 has 5 chances: 1/5 = 0.2, 2/5 = 0.4, 3/5 = 0.6, 4/5 = 0.8, 5/5 = **1 (last chance)**.
+
+**H8. Part C's rule on one route** (section 3.8)
+- A route's weakest link has 3 pairs. A request needs 2 on one route.
+- **Old rule:** the route may give at most half of 3, rounded down = 1. Not enough: turned away.
+- **Our rule, on the request's last chance only:** no halving, so the route may give all 3. 3 ≥ 2: **served**.
+- In the code this is `delta_for` in `src/qmp/heuristic.py`: it returns 1 (no halving) when the priority is exactly 1, and 2 (halve) otherwise.
+
+**H9. Part C's results as percentages**
+- 47.7% turned away, down to 24.9%: 47.7 − 24.9 = **22.8 percentage points** fewer. Our bar, written before testing, was at least 3 points. The paired 95% range of that drop was 21.3 to 24.3 points, all above 3: **supported**.
+- "Points" is not "percent": 22.8 ÷ 47.7 = 48%, so it turned away **about half as many** requests.
+- How much of the gap to the best planner it closed: (47.7 − 24.9) ÷ (47.7 − 7.1) = 22.8 ÷ 40.6 = **56%**. Removing the limit everywhere (8.8%) closes (47.7 − 8.8) ÷ 40.6 = **96%**.
+
+**H10. Part B's two-branch result, from the math alone** (4 tries per link, q = 0.9, each branch has 3 links, the request needs 4 pairs)
+- **One route:** every one of its 3 links needs all 4 tries to work. One link: 0.9 × 0.9 × 0.9 × 0.9 = 0.656. Three links: 0.656 × 0.656 × 0.656 = **28%**. QuNetSim measured **31% ± 5%**.
+- **Split 2 + 2:** every link of both branches (6 links) needs at least 2 of its 4 tries. Failing that means 0 successes (0.1^4 = 0.0001) or exactly 1 (4 × 0.9 × 0.1^3 = 0.0036). So one link: 1 − 0.0001 − 0.0036 = 0.996. Six links: 0.996^6 = **98%**. QuNetSim measured **98%**.
+- This is the "simulator matched the exact math" check: `partB_qunetsim/analytic.py` does exactly these sums for all 22 settings, and every one agreed.
+
+**H11. Part B's chain, the sanity check** (2 links, 4 tries, q = 0.6, 1 pair)
+- Each link needs at least 1 success: 1 − 0.4^4 = 1 − 0.0256 = 0.974. Two links: 0.974 × 0.974 = **95%**. QuNetSim measured **96%**.
+
+**Practice (answers below)**
+1. At q = 0.7 with 6 tries, how many short pairs does a link make on average?
+2. A run turns away 12 of 60 requests. What is the blocking ratio?
+3. A request has 4 chances. What is its priority in window 3 of them?
+4. A route's weakest link has 5 pairs and a request needs 3. Is it served under the old rule? Under our last-chance rule?
+5. In Part B with q = 0.8 (two branches, 4 tries, 4 pairs), what is the chance one route succeeds?
+
+**Answers**
+1. 6 × 0.7 = 4.2.
+2. 12 ÷ 60 = 20%.
+3. 3/4 = 0.75.
+4. Old rule: half of 5, rounded down, is 2, less than 3: turned away. Last chance: all 5, at least 3: served.
+5. One link: 0.8^4 = 0.41. Three links: 0.41^3 = 0.069, about 7%. QuNetSim measured 8% ± 4%.
+
 ## 9. Your talk, slide by slide
 
 The instructor asks for 10 to 12 minutes and 10 to 14 slides in a fixed order. Our deck, `slides/final_presentation.pptx`, has 14 slides (about 45 seconds each), then backup slides. For each slide below: what is on it, what to say, the idea behind it, and what you may be asked.
+
+### Before the talk: the explainer film (9 minutes 25 seconds)
+
+A narrated film that plays **before** the talk, so the class arrives at slide 1 already knowing the words. It is not part of the 10 to 12 minutes.
+
+- **Where it is:** `video/deliverables/Multipath_entanglement_explainer_captioned.mp4` (with subtitles burned in) and the same film without subtitles, plus `.srt` and `.vtt` subtitle files. The video files are too big for GitHub; they are on Gofile at https://gofile.io/d/OrpKgEGZ. Play it from a downloaded copy, not over the classroom Wi-Fi.
+- **The story it tells,** following one real request, request 9 (station 6 to station 2, needs 2 pairs), from our run with q = 0.5 and seed 0:
+
+| Chapter | What you see | The point |
+|---|---|---|
+| Opening | request 9 turned away, in a 3D scene with coins, cords, a ticket and an hourglass | one request, one question: could it have been served? |
+| 1. What a network is made of | links, coin-toss tries, short pairs, swaps, windows | the words from sections 2 and 3 |
+| 2. Why splitting can help | the weakest link, the "need" of one long pair, the paper's claim | sections 3.3 and 3.4 |
+| 3. Part A | our rebuild; a die stands for the seed (same luck for every planner); the 1,372-window check; the results | section 5 |
+| 4. Part B | the QuNetSim logo, the two-branch network (31% against 98%), and lost messages reversing it (39% against 28%) | sections 3.11 and 5 |
+| 5. Part C | a padlock for the sharing limit; the prediction dated before the result; 48% down to 25% | sections 3.8 and 5 |
+| 6. What we can't claim | four honest limits | slide 12 |
+| 7. How we used AI | Claude Code and three helper roles as cards, Codex as outside critic, the builder's real rules, 35 logged decisions with 9 rejections, and the rejected QuNetSim plan | section 6 |
+| Ending | request 9 again: served on its last chance, one pair on each route | the callback to the opening |
+
+- **How it was made:** AI agents (Claude Code) wrote the animation code (Remotion) and the 3D scenes (Blender), to our directions. The music and sound effects are generated by a program, not copied. **The narration is a synthetic copy of Panhapiseth's voice** made with Fish Audio; the credits say so. Every number on screen is read from our results files, and a speech-recognition check confirmed the voice matches the script.
+- **If asked "is that your voice?":** "It is a synthetic copy of my voice, made with Fish Audio from my own recording; the credits say so."
+- **If asked "did you animate it?":** "AI agents wrote the animation and 3D code to our script and directions. We decided what it shows, checked every frame and every number, and rejected changes that would have cut what we needed."
 
 ### Slide 1: Title
 
@@ -622,24 +717,109 @@ Cover the answers and try each question out loud.
 | Name three checks. | a program that tries every answer, planted bugs, the 1,372-window check |
 | What can our results not claim? | anything about real quantum hardware; they depend on our settings |
 | What did AI do, and what did you do? | AI wrote the code and drafts; we directed, decided and checked |
-| What is still open? | a classmate rerunning our work, and a new backup video |
+| At q = 0.5, how many short pairs does a link make per window, on average? | 6 tries × 0.5 = 3 |
+| Where does "48% ± 2" come from? | the average of 30 runs, ± 2.045 × spread ÷ √30 (H5) |
+| Why did one route serve only 31% in Part B's two branches? | all 4 tries on all 3 links must work: 0.9^12 = 28% (H10) |
+| Our rule cut 47.7% to 24.9%. How many points, and what share? | 22.8 points; about half as many turned away (H9) |
+| What is still open? | a classmate rerunning our work, and a new backup video of the 3D talk |
 
-## 14. The lab's checklist, short
+## 14. The lab's checklist, item by item
 
-`tracker.yaml` lists every requirement from the lab handout, plus some of our own, and a program checks each one. **52 of 54 are done.**
+`tracker.yaml` lists every requirement from the lab handout, plus some of our own (marked "ours"). A program, `tools/check_tracker.py`, checks each one against a real file, a test or the git history. **52 of 54 are done. The 2 still open need people:** a classmate rerunning our code, and a new backup video of the talk.
 
-| The lab asked | Done |
-|---|---|
-| Notes on the paper in your own words, and every missing detail written down | `docs/paper_notes.md`, `ASSUMPTIONS.md` (27 choices) |
-| Find out what QuNetSim can do (routes, loss, speed) and fix its version | week 1 tests; version 0.1.3.post1 |
-| A one-page plan approved by the advisor, before any project code | `docs/scope_note.md`; approval recorded |
-| Part A: model with NetworkX; three planners; tiny networks solved first; quick never beats best; 30 runs; a chart | all done; figure F1 |
-| Part B: three networks; one route and 2 routes; loss settings; 20 runs; a chart and comparison with Part A | all done; figure F3 |
-| Part C: one extension agreed early; prediction before results; same comparisons and seeds; a chart | all done; figure F4 |
-| AI rules: keep an AI log; be able to explain everything; check library behaviour in its own code | all done |
-| Hand in: 3 to 5 charts; a 4 to 6 page honest report with limits; slides; a rerun from the README | all done (report: 5 pages) |
-| Another person reruns the code from the README | **still open: needs a classmate** |
-| (ours) A backup video of the talk | **still open: needs recording again** |
+For each item: what it means in plain words, the proof, and where this guide teaches it (or the number you can work out by hand).
+
+**Week 1: read the paper, test the simulator, fix the plan**
+
+| Item | In plain words | Proof | Learn it / show it |
+|---|---|---|---|
+| W1-notes | the paper's model, requests, both planners and test setup, in our own words | `docs/paper_notes.md` | section 4 |
+| W1-assumptions | every detail the paper leaves out, written down as our choice | `ASSUMPTIONS.md`, 27 choices (A1 to A27) | sections 3.12, 3.13, 11 |
+| W1-qns-routing | how QuNetSim picks a route, and whether we can plug in our own | `docs/qunetsim_feasibility.md`, Q1: yes, through its routing hook | B-multi below |
+| W1-qns-knobs | which loss, noise or memory settings QuNetSim has | same file, Q2: message loss (`packet_drop_rate`) and a memory limit; its link loss never touches pairs | section 3.11 |
+| W1-qns-runtime | how long one simulator run takes, and how it grows | figure F0 and its data file | section 11 (why the networks are small) |
+| W1-qns-failure-concurrency (ours) | test, with saved data, that we can make links fail and send split requests | probes P7 and P8 | section 12, questions 6 and 7 |
+| W1-qns-version | pin the QuNetSim version | `requirements.txt`: 0.1.3.post1 | section 7 |
+| W1-scope | a one-page plan: networks, measures, the extension, what we cut | `docs/scope_note.md` | slide 10 |
+| W1-approved | the advisor approves that plan | `docs/approvals/scope_approval.md` | |
+| W1-no-early-code | no project code before the approval | the git history: nothing in `src/` before that date | |
+
+**Part A: our model**
+
+| Item | In plain words | Proof | Learn it / show it |
+|---|---|---|---|
+| A-model | build the network with NetworkX, as the paper defines it; mark every choice | `src/qmp/model.py`, with A-numbers in the comments | sections 3.1 to 3.5, 16 |
+| A-methods | three planners: fewest stops, the best-possible one (ILP), the quick one (heuristic) | smoke tests pass | sections 3.8, 10 |
+| A-toy-first | solve tiny networks by hand **before** writing the best planner | `tests/toy_expected.md` was saved before `src/qmp/ilp.py` existed | section 8, Toy 1 and Toy 2 |
+| A-toy-match | the best planner gets the hand answer | `tests/test_toys.py` passes | Toy 1 scores 2, Toy 2 scores 0.5 |
+| A-heu-le-ilp | the quick planner never beats the best one | 1,372 windows checked; brute-force tests pass | Toy 1: quick 1, best 2 |
+| A-canaries (ours) | bugs planted on purpose are caught by the tests | `tests/test_canaries.py` passes | section 5 |
+| A-seeds | at least 30 seeds per setting; average with a 95% range | `tools/check_runs.py` | H5: 47.7% ± 1.8 |
+| A-plot | the share turned away against load, for every planner | figure F1 | section 5, slide 6 |
+| A-differences | put our plot next to the paper's; explain each gap | `docs/differences_from_paper.md` | section 5, slide 7, question 3 |
+
+**Part B: the quantum simulator**
+
+| Item | In plain words | Proof | Learn it / show it |
+|---|---|---|---|
+| B-topologies | a chain, two separate branches, a small grid | `partB_qunetsim/topologies.py` | H10, H11 |
+| B-single | one route, the shortest, as the baseline | `partB_qunetsim/routing.py` | slide 8 |
+| B-multi | our own routing: up to 2 routes that share no link, through QuNetSim's hook, without editing the library | same file | section 3.4 |
+| B-failure | set link loss or noise with the simulator's settings and write the values down | `docs/partB_setup.md`: message loss, the try budget, q | section 3.11 |
+| B-runs | record success, time and quality if available; at least 20 runs; average with a range | `results/partB.csv`, 20 seeds each | H10: 28% by hand, 31% measured |
+| B-plot | compare one route and splitting on at least two networks, plus a paragraph on how this differs from Part A | figure F3, `docs/partB_vs_partA.md` | section 3.11, slide 9 |
+| B-fallback | tell the advisor by week 2, day 3, if QuNetSim is too slow | feasibility reported "go"; no fallback needed | |
+
+**Part C: our extension**
+
+| Item | In plain words | Proof | Learn it / show it |
+|---|---|---|---|
+| C-agreed | pick one extension and agree on it in week 1 | `docs/scope_note.md`, "Extension" | section 3.8 |
+| C-hypothesis-first | write the prediction before running anything | the scope note (17 November) was saved before the first result (18 November) | H9 |
+| C-same-baselines | the same planners, seeds and runs as Part A | `tools/check_runs.py` with the same seeds | section 3.9 |
+| C-plot | one plot, plus whether the data supports the prediction | figure F4, `results/partC_verdict.md`: supported | H8, H9 |
+
+**AI rules**
+
+| Item | In plain words | Proof | Learn it / show it |
+|---|---|---|---|
+| AI-log | list what we asked the AI to do and what we changed or rejected | `AI_LOG.md`: 35 rows, 9 rejections | section 6 |
+| AI-explain | be able to explain every line and every result | `docs/explain_back/` weeks 2 to 4, and this guide | sections 8 and 16 |
+| AI-verify-lib | check the library's behaviour in its own code | the feasibility notes cite QuNetSim's own files | section 3.11, slide 13 |
+| AI-paper-text | don't paste the paper's text into tools not allowed for it | approved as written in the scope note | |
+
+**Quality bar (ours)**
+
+| Item | In plain words | Proof | Learn it / show it |
+|---|---|---|---|
+| Q-no-slop | no fake-looking AI style in anything we hand in | `tools/lint_slop.py` passes | |
+
+**What we hand in**
+
+| Item | In plain words | Proof | Learn it / show it |
+|---|---|---|---|
+| D-plots | 3 to 5 result plots | F1 to F4 | section 5 |
+| D-report | a 4 to 6 page report, honest about what did and didn't repeat | `report/main.pdf`, 5 pages | section 5 |
+| D-outline | the report has the sections the lab lists, including the AI statement | `report/main.tex` | |
+| D-limitations | say our model is simplified, QuNetSim is not real hardware, and results depend on our settings | the report's limitations section | slide 12, section 12 |
+| D-slides (ours) | the slide deck | `slides/final_presentation.pptx` | section 9 |
+| D-rerun | the whole project reruns from the README | `python run_all.py --quick` passes | section 7 |
+| D-rerun-human | **a real person** reruns it from the README | **still open: ask a classmate** | |
+
+**The live talks and the film (ours)**
+
+| Item | In plain words | Proof | Learn it / show it |
+|---|---|---|---|
+| P-story-data | every number in the 3D talk comes from our results | `export_story.py --check` | |
+| P-script | the 3D talk's script is complete | `tests/test_presentation.py` | |
+| P3-script | the second talk's script is complete, and its code excerpts match the real files | `tests/test_presentation_v3.py` | |
+| P-sources | every history date in the talk has a checked source | `presentation/story/sources.md` | |
+| P-storyboard | one storyboard that the checking agent compares against | `presentation/story/STORYBOARD.md` | |
+| P-assets | every 3D model and texture is free to use and credited | `presentation/assets/ATTRIBUTION.md` | |
+| P-handin-deck | a PowerPoint built from the same data | `slides/many_roads_or_one.pptx` | |
+| P-audit, P3-audit | a program checks every scene: nothing floating, nothing clipped, labels readable | audit reports: 0 failures | |
+| P-smoke, P3-smoke | every step renders on fast and slow graphics, with no errors | smoke reports: 0 failures | |
+| P-backup | **a recorded video of the 3D talk**, in case the classroom computer is slow | **still open: record it again** (the explainer film is a different video and does not count) | |
 
 ## 15. The whole thing again, short
 
@@ -650,7 +830,9 @@ Cover the answers and try each question out loud.
 - In the simulator, splitting helped when pairs were scarce, but not when messages were lost.
 - Lifting the sharing limit helped; removing it everywhere helped more.
 - AI agents wrote the code; we directed, decided and checked; automatic checks judged every result.
-- 52 of 54 checklist items are done; a classmate rerun and a backup video are still open.
+- You can work out every key number by hand: the toys, H1 to H11 in section 8.
+- 52 of 54 checklist items are done; a classmate rerun and a backup video of the 3D talk are still open.
+- A 9-minute explainer film plays before the talk; its voice is a synthetic copy of Panhapiseth's.
 
 ## 16. Every Python file, explained (reference)
 

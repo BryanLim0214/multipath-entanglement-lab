@@ -86,9 +86,9 @@ These rules are enforced by `tools/lint_slop.py`, which runs in CI and in the tr
 - **Screenshots:** taken at 2x, from the same window size, and cropped to content.
 - **Before shipping:** spell-check it, then read it once aloud.
 
-## Presentation exception (`presentation/` only)
+## Presentation exception (`presentation/` and the explainer film in `video/`)
 
-The live talk "Many Roads or One?" is a cinematic piece, so the visual rules above do not apply inside `presentation/`. Glow, particles, gradients, fog, film grain, camera flights, idle motion and music are allowed there. The report, the figures, the slides and QuantumLab keep every rule above.
+The live talk "Many Roads or One?" is a cinematic piece, so the visual rules above do not apply inside `presentation/`. Glow, particles, gradients, fog, film grain, camera flights, idle motion and music are allowed there. The same holds for the pre-talk explainer film in `video/`. The report, the figures, the slides and QuantumLab keep every rule above.
 
 What still applies inside `presentation/`:
 

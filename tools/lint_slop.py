@@ -10,10 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".venv", ".git", ".claude", ".ralphy", ".agent", "node_modules", "vendor"}
 SKIP_FILES = {"docs/DESIGN_RULES.md"}
+# Build output (gitignored): bundled third-party code, not ours.
+SKIP_PREFIXES = ("video/film/out/", "video/film/public/")
 TEXT_EXT = {".md", ".tex", ".html", ".js", ".css", ".txt"}
 # The cinematic presentation is exempt from the visual rules (DESIGN_RULES.md, "Presentation
 # exception") but not from the writing rules. Its story text also lives in JSON.
-PRESENTATION = "presentation/"
+PRESENTATION = ("presentation/", "video/")  # the 3D talks and the explainer film
 PRESENTATION_TEXT_DIRS = ("presentation/story/", "presentation/data/")
 STYLE_EXT = {".html", ".css", ".js"}
 
@@ -44,11 +46,12 @@ def files_to_check():
         rel = p.relative_to(ROOT)
         story_json = p.suffix == ".json" and rel.as_posix().startswith(PRESENTATION_TEXT_DIRS)
         if p.is_file() and (p.suffix in TEXT_EXT or story_json) and not (set(rel.parts) & SKIP_DIRS) \
-                and rel.as_posix() not in SKIP_FILES and not rel.as_posix().startswith("requirements"):
+                and rel.as_posix() not in SKIP_FILES and not rel.as_posix().startswith(("requirements",) + SKIP_PREFIXES):
             yield p, rel
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     findings = []
     for path, rel in files_to_check():
         styled = path.suffix in STYLE_EXT and not rel.as_posix().startswith(PRESENTATION)

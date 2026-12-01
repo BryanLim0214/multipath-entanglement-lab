@@ -11,7 +11,7 @@ I’m reviewing the supplied narration, not independently verifying the paper or
    “Rare” also clashes with the later success chance of nine tenths. The coin must represent an attempt, not a quantum particle.
 
    **Rewrite:**
-   > Request number nine is running out of time. Station six needs two linked quantum pairs with station two before its deadline: slot forty-five on the clock. A route is a path through the network. Using just one route, the request fails. Could splitting it across routes save it? Start with a link between neighbouring stations. In each time window—a round of attempts—it gets six tries to make a pair. Each coin toss represents a try: heads makes a pair; tails makes nothing. Tails. Tails again.
+   > Request number nine is running out of time. Station six needs two linked quantum pairs with station two before its deadline: slot forty-five on the clock. A route is a path through the network. Using just one route, the request fails. Could splitting it across routes save it? Start with a link between neighbouring stations. In each time window, a round of attempts, it gets six tries to make a pair. Each coin toss represents a try: heads makes a pair; tails makes nothing. Tails. Tails again.
 
    **Remaining gap:** The script never establishes how slots relate to windows. That relationship needs a verified explanation if it matters to the presentation. A clock graphic cannot supply missing narration.
 
@@ -22,7 +22,7 @@ I’m reviewing the supplied narration, not independently verifying the paper or
    **Panel:** Viewer: “You just asked a question. Stop advertising the answer.” College: “Are roads different from routes?”
 
    **Rewrite:**
-   > We rechecked a twenty twenty-four quantum network study. Its question: can splitting a request across routes help it succeed—and when does splitting fail?
+   > We rechecked a twenty twenty-four quantum network study. Its question: can splitting a request across routes help it succeed, and when does splitting fail?
 
    Use **route** consistently. Cutting “Stick around: by the end” pays for useful definitions elsewhere.
 
@@ -136,7 +136,7 @@ I’m reviewing the supplied narration, not independently verifying the paper or
     **Panel:** Everyone: “Both? There was only one request.” Professor: “Never beating the best is a consistency check, not proof that either implementation is correct.”
 
     **Rewrite:**
-    > Before trusting the results, we tested tiny networks with known answers. In a test involving a four-pair request, the best planner splits and serves both requests in that test. A separate program tries every possible plan and agrees. Across one thousand three hundred seventy-two windows, the quick planner never beats the best—a consistency check, not proof by itself.
+    > Before trusting the results, we tested tiny networks with known answers. In a test involving a four-pair request, the best planner splits and serves both requests in that test. A separate program tries every possible plan and agrees. Across one thousand three hundred seventy-two windows, the quick planner never beats the best, a consistency check, not proof by itself.
 
     **Unresolved:** This preserves the stated test outcome, but the second request remains unspecified. You cannot fully repair this example under the no-new-facts constraint. Either supply its verified setup or stop presenting it as the earlier example.
 
@@ -144,7 +144,7 @@ I’m reviewing the supplied narration, not independently verifying the paper or
 
     **Breakpoints:** “Then the results. Lower is better”; “The best planner went from eleven down to seven.”
 
-    **Panel:** School: “Lower what?” College: “Eleven what—and which condition comes first?” Viewer: “This is a scoreboard without labels.”
+    **Panel:** School: “Lower what?” College: “Eleven what, and which condition comes first?” Viewer: “This is a scoreboard without labels.”
 
     **Rewrite:**
     > Did splitting reduce rejected requests? With a success chance of one half per attempt, the quick planner rejected sixty-nine percent using one route and forty-eight percent when allowed to split. The best planner rejected eleven percent using one route and seven percent when allowed to split. Splitting helped at every setting we tried.
@@ -213,7 +213,7 @@ I’m reviewing the supplied narration, not independently verifying the paper or
     **Panel:** College: “Last chance before what?” School: “Is three percentage points the same as three percent?”
 
     **Rewrite:**
-    > We changed that rule: on a request’s last chance before its deadline, unlock the reserved capacity. Before running it, we predicted a drop of at least three percentage points in rejected requests—the difference between the old and new percentages. We saved that prediction the day before the first result.
+    > We changed that rule: on a request’s last chance before its deadline, open the reserved capacity. Before running it, we predicted a drop of at least three percentage points in rejected requests, the difference between the old and new percentages. We saved that prediction the day before the first result.
 
     This explains percentage points without adding a numerical example.
 
@@ -246,7 +246,7 @@ I’m reviewing the supplied narration, not independently verifying the paper or
     **Panel:** Professor: “Programs do not trust anything. You said the agents wrote the tests too. What made the checks meaningful?” Viewer: “This closing claim sounds like a press release unless I can actually find the log and rerun instructions.”
 
     **Rewrite:**
-    > Who wrote the code? A I agents wrote our code, tests and first drafts. We directed the work, set goals, made decisions, and checked every result with programs that tested the outputs. For example, the A I proposed using Q-Net-Sim’s built-in link loss. We read Q-Net-Sim’s code: that setting never affects entangled pairs. We rejected the plan and implemented our own success-or-failure trials—the coin flips. Every decision is in our log, and anyone can rerun the whole study.
+    > Who wrote the code? A I agents wrote our code, tests and first drafts. We directed the work, set goals, made decisions, and checked every result with programs that tested the outputs. For example, the A I proposed using Q-Net-Sim’s built-in link loss. We read Q-Net-Sim’s code: that setting never affects entangled pairs. We rejected the plan and implemented our own success-or-failure trials, the coin flips. Every decision is in our log, and anyone can rerun the whole study.
 
     Keep the authorship admission explicit. Keep the last sentence only if the log and rerunnable materials support it; wording cannot substitute for those artifacts.
 
@@ -280,7 +280,7 @@ Use the questions proposed above at the start of `seed`, `resultA`, `gap`, and `
 
 Pay for definitions by cutting “Stick around: by the end,” “like a puzzle,” “Then the results. Lower is better,” “splitting shines,” “Then came the surprise,” and the final fairness slogan. These swaps keep the revision broadly the same length. Do not pay for clarity by cutting the mismatch, the untested explanation, the limitations, or the AI disclosure.
 
-**TOP TWELVE changes — exact old → new text**
+**TOP TWELVE changes: exact old → new text**
 
 1. **Stop treating every attempt as a fair coin.**
 
